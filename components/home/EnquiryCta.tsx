@@ -1,0 +1,75 @@
+import Link from "next/link";
+import { ArrowRight, Mail, Phone } from "lucide-react";
+import { Reveal } from "@/components/ui/Reveal";
+import { site } from "@/lib/site";
+
+export function EnquiryCta() {
+  return (
+    <section className="relative overflow-hidden bg-white pb-20 lg:pb-28">
+      <div className="container-x">
+        <Reveal>
+          <div className="camo-field relative overflow-hidden px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
+            <div className="noise-layer" aria-hidden="true" />
+            <div className="tactical-grid-light absolute inset-0 opacity-50" aria-hidden="true" />
+            <div className="relative grid gap-10 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7">
+                <p className="eyebrow-light">Admission enquiry</p>
+                <h2 className="display-lg mt-5 text-white">
+                  The selection centre
+                  <br />
+                  does not wait.
+                </h2>
+                <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/60">
+                  Share the student's details and target entry. The admissions office responds with
+                  the next available batch, the screening appointment and the documents required at
+                  enrolment.
+                </p>
+                <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                  <Link href="/admission" className="btn-white group">
+                    Begin your journey
+                    <ArrowRight
+                      size={14}
+                      aria-hidden="true"
+                      className="transition-transform duration-300 group-hover:translate-x-1"
+                    />
+                  </Link>
+                  <Link href="/exams" className="btn-ghost-light">
+                    Browse examinations
+                  </Link>
+                </div>
+              </div>
+              <div className="lg:col-span-5 lg:pl-10">
+                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/40">
+                  Direct lines
+                </p>
+                <ul className="mt-5 space-y-4 border-t border-white/15 pt-5">
+                  <li>
+                    <a
+                      href={`mailto:${site.email}`}
+                      className="flex items-center gap-3 text-sm text-white/75 transition-colors hover:text-white"
+                    >
+                      <Mail size={15} className="text-olive" aria-hidden="true" />
+                      {site.email}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={site.phoneHref}
+                      className="flex items-center gap-3 text-sm text-white/75 transition-colors hover:text-white"
+                    >
+                      <Phone size={15} className="text-olive" aria-hidden="true" />
+                      {site.phone}
+                    </a>
+                  </li>
+                </ul>
+                <p className="mt-5 text-[11px] leading-relaxed text-white/35">
+                  Contact details are placeholders pending academy onboarding.
+                </p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

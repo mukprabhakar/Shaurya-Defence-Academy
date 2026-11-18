@@ -1,0 +1,125 @@
+"use client";
+
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { HeroScene } from "@/components/three/SceneShell";
+import { Counter } from "@/components/ui/Counter";
+import { programmeFacts } from "@/lib/records";
+
+const stats = programmeFacts.slice(0, 3);
+
+export function Hero() {
+  const reduce = useReducedMotion();
+
+  const rise = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 26 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] as const },
+        };
+
+  return (
+    <section className="relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden bg-forest">
+      <HeroScene className="opacity-90" />
+      <div
+        className="absolute inset-0 bg-gradient-to-r from-forest via-forest/85 to-forest/20"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-forest to-transparent"
+        aria-hidden="true"
+      />
+      <div className="noise-layer" aria-hidden="true" />
+
+      <div className="container-x relative flex flex-1 flex-col justify-center pb-10 pt-32 lg:pt-40">
+        <motion.div {...rise(0.15)} className="flex items-center gap-3">
+          <span className="h-px w-10 bg-olive" aria-hidden="true" />
+          <span className="font-mono text-[10px] uppercase tracking-mega text-white/55">
+            Indian defence · paramilitary · police · military schools
+          </span>
+        </motion.div>
+
+        <motion.h1 {...rise(0.25)} className="display-xl mt-7 max-w-4xl text-white text-shadow-deep">
+          Discipline.
+          <br />
+          Courage.
+          <br />
+          <span className="text-white/90">Honour.</span>
+        </motion.h1>
+
+        <motion.p
+          {...rise(0.4)}
+          className="mt-7 max-w-xl text-lg leading-relaxed text-white/70 sm:text-xl"
+        >
+          {`Prepare Today. Lead Tomorrow. Serve the Nation.`}
+        </motion.p>
+
+        <motion.p {...rise(0.5)} className="mt-4 max-w-xl text-sm leading-relaxed text-white/50">
+          Academic preparation, ground conditioning and SSB interview training for officer entries,
+          Agniveer and police recruitment, and defence boarding schools.
+        </motion.p>
+
+        <motion.div {...rise(0.6)} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Link href="/programs" className="btn-primary group">
+            Explore Our Programs
+            <ArrowRight
+              size={14}
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover:translate-x-1"
+            />
+          </Link>
+          <Link href="/admission" className="btn-ghost-light group">
+            Begin Your Journey
+            <ArrowRight
+              size={14}
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover:translate-x-1"
+            />
+          </Link>
+        </motion.div>
+      </div>
+
+      <div className="container-x relative">
+        <div className="grid grid-cols-2 gap-y-6 border-t border-white/15 py-7 sm:grid-cols-4">
+          {stats.map((fact) => (
+            <div key={fact.label} className="pr-4">
+              <p className="font-display text-3xl leading-none text-white sm:text-4xl">
+                <Counter value={fact.value} suffix={fact.suffix} />
+              </p>
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/45">
+                {fact.label}
+              </p>
+            </div>
+          ))}
+          <div className="pr-4">
+            <p className="font-display text-3xl leading-none text-white sm:text-4xl">
+              5<span className="text-olive"> Days</span>
+            </p>
+            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/45">
+              SSB assessment cycle
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center justify-between pb-7">
+          <Link
+            href="/exams"
+            className="group inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/50 transition-colors hover:text-white"
+          >
+            <ChevronDown
+              size={14}
+              aria-hidden="true"
+              className={`text-olive ${reduce ? "" : "animate-drift"}`}
+            />
+            Scroll to explore the directory
+          </Link>
+          <p className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-white/30 sm:block">
+            30° 19′ N · 78° 02′ E
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

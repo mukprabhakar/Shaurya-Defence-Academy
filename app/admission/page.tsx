@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, ClipboardList, Mail, Phone, ShieldAlert } from "lucide-react";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { AdmissionForm } from "@/components/forms/AdmissionForm";
+import { site } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Admission & Enquiry",
+  description:
+    "Submit an admission enquiry for the Foundation, Officer Entry or Soldier & Police batch. Age, qualification and physical benchmarks are confirmed before batch allotment.",
+  alternates: { canonical: "/admission" },
+  openGraph: { url: "/admission", title: "Admission & Enquiry | Shaurya Defence Academy" },
+};
+
+const steps = [
+  {
+    title: "Enquiry received",
+    detail: "The admissions office reads the target examination and the student's current level.",
+  },
+  {
+    title: "Eligibility confirmed",
+    detail: "Age, qualification and the physical benchmark for that entry are checked against the current notification.",
+  },
+  {
+    title: "Screening appointment",
+    detail: "Height, chest, feet, knees, carrying angle, eyesight and colour vision are recorded as preliminary guidance.",
+  },
+  {
+    title: "Batch allotment",
+    detail: "The track is agreed with the family, and the reporting date and enrolment details are issued.",
+  },
+];
+
+export default function AdmissionPage() {
+  return (
+    <>
+      <section className="camo-field relative overflow-hidden pb-16 pt-32 lg:pb-20 lg:pt-40">
+        <div className="tactical-grid-light absolute inset-0 opacity-40" aria-hidden="true" />
+        <div className="noise-layer" aria-hidden="true" />
+        <div className="container-x relative">
+          <Breadcrumbs tone="light" items={[{ label: "Admission" }]} />
+          <p className="eyebrow-light mt-8">Admission</p>
+          <h1 className="display-xl mt-5 max-w-3xl text-white">Begin your journey.</h1>
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
+            Share the student's details and the target examination. The admissions office confirms
+            eligibility and the physical benchmark before discussing a batch.
+          </p>
+        </div>
+      </section>
+
+      <section className="bg-paper py-14 lg:py-20">
+        <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7 xl:col-span-8">
+            <AdmissionForm />
+          </div>
+
+          <aside className="lg:col-span-5 xl:col-span-4">
+            <div className="space-y-6 lg:sticky lg:top-28">
+              <div className="border border-forest/12 bg-white p-6">
+                <div className="flex items-center gap-2.5">
+                  <ClipboardList size={17} className="text-olive" aria-hidden="true" />
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-forest/60">
+                    What happens next
+                  </p>
+                </div>
+                <ol className="mt-5 space-y-5">
+                  {steps.map((step, index) => (
+                    <li key={step.title} className="flex gap-3.5">
+                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center border border-olive/40 font-mono text-[9.5px] text-olive">
+                        {index + 1}
+                      </span>
+                      <div>
+                        <p className="font-display text-[13.5px] uppercase tracking-wide text-forest">
+                          {step.title}
+                        </p>
+                        <p className="mt-1 text-[12.5px] leading-relaxed text-steel">
+                          {step.detail}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className="bg-forest p-6 text-white">
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-white/40">
+                  Admissions office
+                </p>
+                <ul className="mt-4 space-y-3 text-[13.5px] text-white/75">
+                  <li>
+                    <a href={`mailto:${site.email}`} className="flex items-center gap-3 hover:text-white">
+                      <Mail size={15} className="text-olive" aria-hidden="true" />
+                      {site.email}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={site.phoneHref} className="flex items-center gap-3 hover:text-white">
+                      <Phone size={15} className="text-olive" aria-hidden="true" />
+                      {site.phone}
+                    </a>
+                  </li>
+                </ul>
+                <p className="mt-4 text-[11px] leading-relaxed text-white/35">
+                  Contact details are placeholders pending academy onboarding.
+                </p>
+                <Link
+                  href="/exams"
+                  className="mt-5 inline-flex items-center gap-2 border-b border-olive pb-1 font-mono text-[10px] uppercase tracking-[0.18em]"
+                >
+                  Check the directory
+                  <ArrowRight size={12} aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="border border-forest/15 bg-white p-6">
+                <div className="flex items-center gap-2.5">
+                  <ShieldAlert size={16} className="text-olive" aria-hidden="true" />
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-forest/60">
+                    Please note
+                  </p>
+                </div>
+                <p className="mt-3 text-[12.5px] leading-relaxed text-steel">
+                  An enquiry is not an admission offer. Preliminary screening is guidance only, not
+                  an official medical fitness certification, and the academy does not guarantee
+                  selection in any examination.
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}

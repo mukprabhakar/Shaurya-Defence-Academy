@@ -1,0 +1,316 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { Crest } from "@/components/ui/Crest";
+import { categories, examsByCategory, exams } from "@/lib/exams";
+import { primaryNav, site } from "@/lib/site";
+
+export function Header() {
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const onHome = pathname === "/";
+  const solid = scrolled || !onHome || megaOpen;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMegaOpen(false);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMegaOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
+  const openMega = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setMegaOpen(true);
+  };
+
+  const scheduleClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setMegaOpen(false), 140);
+  };
+
+  const textTone = solid ? "text-forest" : "text-white";
+  const navTone = solid
+    ? "text-forest/75 hover:text-olive"
+    : "text-white/75 hover:text-white";
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div
+        className={`hidden overflow-hidden border-b transition-all duration-500 lg:block ${
+          solid
+            ? "h-0 border-transparent bg-forest opacity-0"
+            : "h-9 border-white/10 bg-forest/40 opacity-100 backdrop-blur-sm"
+        }`}
+      >
+        <div className="container-x flex h-9 items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-white/60">
+          <p>Indian defence · paramilitary · police preparation</p>
+          <div className="flex items-center gap-6">
+            <span className="text-white/45">Admission enquiries open</span>
+            <Link href="/admission" className="text-white transition-colors hover:text-white/70">
+              Apply for counselling
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div
+        className={`relative transition-all duration-500 ${
+          solid
+            ? "border-b border-forest/10 bg-paper/95 backdrop-blur-md"
+            : "border-b border-transparent bg-transparent"
+        }`}
+        onMouseLeave={scheduleClose}
+      >
+        <div className="container-x flex h-[68px] items-center justify-between gap-6 lg:h-[78px]">
+          <Link
+            href="/"
+            className="group flex items-center gap-3.5"
+            aria-label={`${site.name} — home`}
+          >
+            <Crest className={`h-9 w-9 transition-colors ${textTone}`} />
+            <span className="leading-none">
+              <span
+                className={`block font-display text-[15px] font-semibold uppercase tracking-[0.2em] transition-colors ${textTone}`}
+              >
+                Shaurya
+              </span>
+              <span
+                className={`mt-1 block font-mono text-[9px] uppercase tracking-[0.3em] transition-colors ${
+                  solid ? "text-steel" : "text-white/55"
+                }`}
+              >
+                Defence Academy
+              </span>
+            </span>
+          </Link>
+
+          <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
+            {primaryNav.map((item) => {
+              const active =
+                item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              const isMega = item.href === "/exams";
+              return (
+                <div key={item.href} className="relative">
+                  {isMega ? (
+                    <button
+                      type="button"
+                      onMouseEnter={openMega}
+                      onFocus={openMega}
+                      onClick={() => setMegaOpen((value) => !value)}
+                      aria-expanded={megaOpen}
+                      aria-haspopup="true"
+                      className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors ${
+                        active || solid ? "text-olive" : "text-white"
+                      }`}
+                    >
+                      {item.label}
+                      <ChevronDown
+                        size={13}
+                        className={`transition-transform ${megaOpen ? "rotate-180" : ""}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`font-mono text-[11px] uppercase tracking-[0.2em] transition-colors ${
+                        active ? "text-olive" : navTone
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="hidden items-center gap-3 lg:flex">
+            <Link
+              href="/admission"
+              className={`btn px-5 py-3 text-[10px] ${
+                solid
+                  ? "border-olive bg-olive text-white hover:bg-forest"
+                  : "border-white bg-white text-forest hover:bg-paper"
+              }`}
+            >
+              Enquire Now
+              <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
+            className={`grid h-11 w-11 place-items-center border lg:hidden ${
+              solid ? "border-forest/20 text-forest" : "border-white/30 text-white"
+            }`}
+          >
+            <Menu size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        {megaOpen ? (
+          <div
+            className="absolute inset-x-0 top-full hidden border-b border-forest/15 bg-paper shadow-plaque lg:block"
+            onMouseEnter={openMega}
+            onMouseLeave={scheduleClose}
+          >
+            <div className="container-x grid grid-cols-12 gap-8 py-9">
+              <div className="col-span-3 border-r border-forest/10 pr-8">
+                <p className="eyebrow">Examination directory</p>
+                <p className="mt-4 font-display text-2xl uppercase leading-tight text-forest">
+                  {exams.length} entries across five families
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-steel">
+                  Filter by qualification, age band and force, then open any entry for its
+                  eligibility, physical standards and selection stages.
+                </p>
+                <Link
+                  href="/exams"
+                  className="mt-6 inline-flex items-center gap-2 border-b border-olive pb-1 font-mono text-[10.5px] uppercase tracking-[0.2em] text-olive"
+                >
+                  Browse all examinations
+                  <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="col-span-9 grid grid-cols-3 gap-x-8 gap-y-7">
+                {categories.map((category) => (
+                  <div key={category.id}>
+                    <Link
+                      href={`/exams?category=${category.id}`}
+                      className="flex items-baseline gap-2 font-display text-[13px] uppercase tracking-[0.12em] text-forest transition-colors hover:text-olive"
+                    >
+                      <span className="font-mono text-[10px] text-olive">{category.code}</span>
+                      {category.label}
+                    </Link>
+                    <ul className="mt-3 space-y-2">
+                      {examsByCategory(category.id).slice(0, 4).map((exam) => (
+                        <li key={exam.slug}>
+                          <Link
+                            href={`/exams/${exam.slug}`}
+                            className="text-[13px] leading-snug text-steel transition-colors hover:text-forest"
+                          >
+                            {exam.name}
+                          </Link>
+                        </li>
+                      ))}
+                      <li>
+                        <Link
+                          href={`/exams?category=${category.id}`}
+                          className="font-mono text-[10px] uppercase tracking-[0.16em] text-olive"
+                        >
+                          +{examsByCategory(category.id).length} entries
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+                ))}
+                <div className="col-span-2 flex items-center justify-between gap-6 border border-forest/12 bg-white px-6 py-5">
+                  <div>
+                    <p className="font-display text-sm uppercase tracking-wide text-forest">
+                      Not sure which entry fits?
+                    </p>
+                    <p className="mt-1 text-[13px] text-steel">
+                      Screening and counselling before batch allotment.
+                    </p>
+                  </div>
+                  <Link href="/admission" className="btn-primary shrink-0 px-4 py-2.5 text-[10px]">
+                    Enquire
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      {mobileOpen ? (
+        <div className="fixed inset-0 z-[60] flex flex-col bg-forest text-white lg:hidden">
+          <div className="container-x flex h-[68px] shrink-0 items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Crest className="h-8 w-8" />
+              <span className="font-display text-sm uppercase tracking-[0.2em]">Shaurya</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation menu"
+              className="grid h-11 w-11 place-items-center border border-white/25"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="container-x flex-1 overflow-y-auto pb-12">
+            <nav aria-label="Mobile" className="divide-y divide-white/10 border-y border-white/10">
+              {primaryNav.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center justify-between py-4 font-display text-xl uppercase tracking-wide"
+                >
+                  {item.label}
+                  <ArrowRight size={16} aria-hidden="true" className="text-white/40" />
+                </Link>
+              ))}
+            </nav>
+            <p className="eyebrow-light mt-8">Examination families</p>
+            <ul className="mt-4 space-y-3">
+              {categories.map((category) => (
+                <li key={category.id}>
+                  <Link
+                    href={`/exams?category=${category.id}`}
+                    className="flex items-baseline gap-3 text-sm text-white/75"
+                  >
+                    <span className="font-mono text-[10px] text-olive">{category.code}</span>
+                    {category.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/admission" className="btn-white mt-9 w-full">
+              Begin your journey
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
+              {site.phone} · {site.email}
+            </p>
+          </div>
+        </div>
+      ) : null}
+    </header>
+  );
+}
