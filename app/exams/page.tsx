@@ -4,8 +4,10 @@ import { Suspense } from "react";
 import { ArrowRight, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ExamDirectory } from "@/components/exams/ExamDirectory";
-import { categories, exams } from "@/lib/exams";
-import { site } from "@/lib/site";
+import { programLabelMap } from "@/lib/programs";
+import { published, readContent } from "@/lib/content/store";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Defence Examination Directory",
@@ -20,13 +22,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ExamsPage() {
+export default async function ExamsPage() {
+  const content = await readContent();
+  const { settings } = content;
+  const categories = published(content.categories);
+  const exams = published(content.exams);
+  const labels = programLabelMap(content.programs);
+
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: site.url },
-      { "@type": "ListItem", position: 2, name: "Examinations", item: `${site.url}/exams` },
+      { "@type": "ListItem", position: 1, name: "Home", item: settings.url },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Examinations",
+        item: `${settings.url}/exams`,
+      },
     ],
   };
 
@@ -96,7 +109,7 @@ export default function ExamsPage() {
               </div>
             }
           >
-            <ExamDirectory />
+            <ExamDirectory categories={categories} exams={exams} programLabels={labels} />
           </Suspense>
 
           <div className="mt-14 flex flex-col gap-4 border border-forest/15 bg-white p-6 sm:flex-row sm:items-start sm:gap-6">
@@ -105,7 +118,9 @@ export default function ExamsPage() {
               <p className="font-display text-sm uppercase tracking-wide text-forest">
                 Verification notice
               </p>
-              <p className="mt-2 text-[13px] leading-relaxed text-steel">{site.disclaimer}</p>
+              <p className="mt-2 text-[13px] leading-relaxed text-steel">
+                {settings.disclaimer}
+              </p>
               <div className="mt-4 flex flex-wrap gap-4">
                 <Link
                   href="/programs"

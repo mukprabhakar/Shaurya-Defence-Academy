@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { Crest } from "@/components/ui/Crest";
-import { categories } from "@/lib/exams";
-import { site } from "@/lib/site";
+import type { ExamCategory } from "@/lib/exams";
+import type { SiteSettings } from "@/lib/site";
 
 const academyLinks = [
   { label: "About the Academy", href: "/about" },
@@ -18,7 +18,13 @@ const academyLinks = [
   { label: "Admission Enquiry", href: "/admission" },
 ];
 
-export function Footer() {
+export function Footer({
+  settings,
+  categories,
+}: {
+  settings: SiteSettings;
+  categories: ExamCategory[];
+}) {
   return (
     <footer className="camo-field relative overflow-hidden text-white">
       <div className="noise-layer" aria-hidden="true" />
@@ -43,7 +49,7 @@ export function Footer() {
               discipline.
             </p>
             <p className="mt-6 font-display text-sm uppercase tracking-[0.24em] text-white/80">
-              {site.tagline}
+              {settings.tagline}
             </p>
           </div>
 
@@ -90,20 +96,20 @@ export function Footer() {
             <ul className="mt-5 space-y-4 text-sm text-white/70">
               <li className="flex items-start gap-3">
                 <Mail size={15} className="mt-0.5 shrink-0 text-olive" aria-hidden="true" />
-                <a href={`mailto:${site.email}`} className="transition-colors hover:text-white">
-                  {site.email}
+                <a href={`mailto:${settings.email}`} className="transition-colors hover:text-white">
+                  {settings.email}
                 </a>
               </li>
               <li className="flex items-start gap-3">
                 <Phone size={15} className="mt-0.5 shrink-0 text-olive" aria-hidden="true" />
-                <a href={site.phoneHref} className="transition-colors hover:text-white">
-                  {site.phone}
+                <a href={settings.phoneHref} className="transition-colors hover:text-white">
+                  {settings.phone}
                 </a>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin size={15} className="mt-0.5 shrink-0 text-olive" aria-hidden="true" />
                 <span>
-                  {site.addressLines.map((line) => (
+                  {settings.addressLines.map((line) => (
                     <span key={line} className="block">
                       {line}
                     </span>
@@ -111,7 +117,7 @@ export function Footer() {
                 </span>
               </li>
             </ul>
-            {site.contactIsPlaceholder ? (
+            {settings.contactIsPlaceholder ? (
               <p className="mt-4 text-[11px] leading-relaxed text-white/40">
                 Contact details are placeholders to be replaced by the academy administration.
               </p>
@@ -128,10 +134,10 @@ export function Footer() {
 
         <div className="mt-14 border-t border-white/12 pt-7">
           <p className="max-w-4xl text-[11.5px] leading-relaxed text-white/40">
-            {site.disclaimer}
+            {settings.disclaimer}
           </p>
           <div className="mt-6 flex flex-col gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-white/35 sm:flex-row sm:items-center sm:justify-between">
-            <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} {settings.name}. All rights reserved.</p>
             <div className="flex flex-wrap items-center gap-5">
               <Link href="/exams" className="transition-colors hover:text-white/70">
                 Examination directory

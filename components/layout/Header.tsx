@@ -5,10 +5,18 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { Crest } from "@/components/ui/Crest";
-import { categories, examsByCategory, exams } from "@/lib/exams";
-import { moreNav, primaryNav, site } from "@/lib/site";
+import { examsByCategory, type Exam, type ExamCategory } from "@/lib/exams";
+import { moreNav, primaryNav, type SiteSettings } from "@/lib/site";
 
-export function Header() {
+export function Header({
+  settings,
+  categories,
+  exams,
+}: {
+  settings: SiteSettings;
+  categories: ExamCategory[];
+  exams: Exam[];
+}) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -78,10 +86,15 @@ export function Header() {
         <div className="container-x flex h-9 items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-white/60">
           <p>Indian defence · paramilitary · police preparation</p>
           <div className="flex items-center gap-6">
-            <span className="text-white/45">Admission enquiries open</span>
-            <Link href="/admission" className="text-white transition-colors hover:text-white/70">
-              Apply for counselling
-            </Link>
+            <span className="text-white/45">{settings.announcement}</span>
+            {settings.announcementLinkLabel ? (
+              <Link
+                href={settings.announcementHref || "/admission"}
+                className="text-white transition-colors hover:text-white/70"
+              >
+                {settings.announcementLinkLabel}
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>
@@ -98,7 +111,7 @@ export function Header() {
           <Link
             href="/"
             className="group flex items-center gap-3.5"
-            aria-label={`${site.name} — home`}
+            aria-label={`${settings.name} — home`}
           >
             <Crest className={`h-9 w-9 transition-colors ${textTone}`} />
             <span className="leading-none">
@@ -259,7 +272,7 @@ export function Header() {
                       {category.label}
                     </Link>
                     <ul className="mt-3 space-y-2">
-                      {examsByCategory(category.id).slice(0, 4).map((exam) => (
+                      {examsByCategory(exams, category.id).slice(0, 4).map((exam) => (
                         <li key={exam.slug}>
                           <Link
                             href={`/exams/${exam.slug}`}
@@ -274,7 +287,7 @@ export function Header() {
                           href={`/exams?category=${category.id}`}
                           className="font-mono text-[10px] uppercase tracking-[0.16em] text-olive"
                         >
-                          +{examsByCategory(category.id).length} entries
+                          +{examsByCategory(exams, category.id).length} entries
                         </Link>
                       </li>
                     </ul>
@@ -347,7 +360,7 @@ export function Header() {
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
             <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
-              {site.phone} · {site.email}
+              {settings.phone} · {settings.email}
             </p>
           </div>
         </div>

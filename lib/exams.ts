@@ -117,9 +117,6 @@ export const categories: ExamCategory[] = [
   },
 ];
 
-export const categoryById = (id: CategoryId) =>
-  categories.find((category) => category.id === id)!;
-
 export const exams: Exam[] = [
   {
     slug: "upsc-nda",
@@ -847,10 +844,14 @@ export const exams: Exam[] = [
   },
 ];
 
-export const examBySlug = (slug: string) => exams.find((exam) => exam.slug === slug);
+export const examBySlug = (list: Exam[], slug: string) =>
+  list.find((exam) => exam.slug === slug);
 
-export const examsByCategory = (category: CategoryId) =>
-  exams.filter((exam) => exam.category === category);
+export const examsByCategory = (list: Exam[], category: CategoryId) =>
+  list.filter((exam) => exam.category === category);
+
+export const categoryById = (list: ExamCategory[], id: CategoryId) =>
+  list.find((category) => category.id === id) ?? list[0];
 
 export const forceOptions: Force[] = [
   "Army",
@@ -876,14 +877,7 @@ export const ageOptions: { id: AgeBand; label: string }[] = [
   { id: "25+", label: "25 and above" },
 ];
 
-export const programLabels: Record<ProgramSlug, string> = {
-  foundation: "Foundation Batch",
-  "officer-entry": "Officer Entry Batch",
-  "soldier-police": "Soldier, Sailor, Airman & Police Batch",
-  screening: "Pre-Admission Physical & Medical Screening",
-};
-
-export const relatedExams = (exam: Exam, limit = 3) =>
-  exams
+export const relatedExams = (list: Exam[], exam: Exam, limit = 3) =>
+  list
     .filter((candidate) => candidate.category === exam.category && candidate.slug !== exam.slug)
     .slice(0, limit);

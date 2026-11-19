@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { collectionById } from "@/lib/admin/collections";
+import { collectionById, settingFields } from "@/lib/admin/collections";
 import {
   authenticate,
   createSession,
@@ -11,6 +11,7 @@ import {
   requireAdmin,
   requireCollectionAccess,
   requireEnquiryAccess,
+  requireSettingsAccess,
 } from "@/lib/admin/auth";
 import {
   deleteEnquiry,
@@ -85,6 +86,21 @@ export async function saveItemAction(formData: FormData) {
         .split("\n")
         .map((line) => line.trim())
         .filter(Boolean);
+    } else if (field.type === "json") {
+      const text = String(raw ?? "").trim();
+      if (!text) {
+        values[field.name] = [];
+        continue;
+      }
+      try {
+        values[field.name] = JSON.parse(text);
+      } catch {
+        redirect(
+          `/admin/content/${collection}/${id || "new"}?error=${encodeURIComponent(
+            `${field.label} is not valid JSON`,
+          )}`,
+        );
+      }
     } else {
       values[field.name] = String(raw ?? "").trim();
     }
@@ -115,7 +131,11 @@ export async function saveItemAction(formData: FormData) {
     }
 
     if (isNew) {
-      list.push({ ...values, id: randomUUID() });
+      // Examination families are referenced by their id (officer, soldier…),
+      // so a new family keeps the chosen id instead of a random one.
+      const nextId =
+        collection === "categories" ? String(values.id ?? "").trim() : randomUUID();
+      list.push({ ...values, id: nextId || randomUUID() });
       return;
     }
 
@@ -149,6 +169,55 @@ export async function deleteItemAction(formData: FormData) {
   revalidatePath(config.publicHref.split("#")[0]);
 
   redirect(`/admin/content/${collection}?deleted=1`);
+}
+
+/** Values from a field list (shared by settings and collection saves). */
+function readFields(fields: typeof settingFields, formData: FormData) {
+  const values: Record<string, unknown> = {};
+
+  for (const field of fields) {
+    const raw = formData.get(field.name);
+
+    if (field.type === "checkbox") {
+      values[field.name] = raw === "on";
+    } else if (field.type === "number") {
+      const parsed = Number(String(raw ?? ""));
+      values[field.name] = Number.isFinite(parsed) ? parsed : 0;
+    } else if (field.type === "lines") {
+      values[field.name] = String(raw ?? "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+    } else {
+      values[field.name] = String(raw ?? "").trim();
+    }
+  }
+
+  return values;
+}
+
+export async function saveSettingsAction(formData: FormData) {
+  requireSettingsAccess();
+
+  const values = readFields(settingFields, formData);
+
+  const missing = settingFields.find(
+    (field) => field.required && !String(values[field.name] ?? "").trim(),
+  );
+  if (missing) {
+    redirect(`/admin/settings?error=${encodeURIComponent(missing.label)}`);
+  }
+
+  await updateContent((content) => {
+    content.settings = { ...content.settings, ...(values as Partial<typeof content.settings>) };
+  });
+
+  revalidatePath("/");
+  revalidatePath("/admin");
+  revalidatePath("/admin/settings");
+  revalidatePath("/sitemap.xml");
+
+  redirect("/admin/settings?saved=1");
 }
 
 export async function updateEnquiryAction(formData: FormData) {

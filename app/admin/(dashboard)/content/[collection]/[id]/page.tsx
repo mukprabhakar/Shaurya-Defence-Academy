@@ -78,6 +78,7 @@ export default async function ContentEditorPage({
                 className={
                   field.type === "textarea" ||
                   field.type === "lines" ||
+                  field.type === "json" ||
                   field.type === "image" ||
                   field.type === "checkbox"
                     ? "sm:col-span-2"

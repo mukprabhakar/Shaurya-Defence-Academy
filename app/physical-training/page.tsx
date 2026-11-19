@@ -5,9 +5,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TrainingCards } from "@/components/physical/TrainingCards";
-import { dailySchedule, fitnessProtocols, screeningChecks } from "@/lib/training";
 import { published, readContent } from "@/lib/content/store";
-import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +20,9 @@ export const metadata: Metadata = {
 export default async function PhysicalTrainingPage() {
   const content = await readContent();
   const facilities = published(content.facilities);
+  const fitnessProtocols = published(content.fitnessProtocols);
+  const screeningChecks = published(content.screeningChecks);
+  const dailySchedule = published(content.schedule);
 
   return (
     <>
@@ -67,7 +68,7 @@ export default async function PhysicalTrainingPage() {
             intro="Each module is scheduled against a specific test station. Open a module to see how it is trained."
           />
           <div className="mt-12">
-            <TrainingCards />
+            <TrainingCards modules={published(content.trainingModules)} />
           </div>
           <p className="mt-6 text-[12px] leading-relaxed text-steel/80">
             Emphasis percentages describe how the academy weights each discipline within its session
@@ -125,7 +126,7 @@ export default async function PhysicalTrainingPage() {
             </table>
           </div>
           <p className="mt-4 text-[12px] leading-relaxed text-white/40">
-            {site.disclaimer}
+            {content.settings.disclaimer}
           </p>
         </div>
       </section>
@@ -256,7 +257,7 @@ export default async function PhysicalTrainingPage() {
                   Guidance, not certification
                 </p>
                 <p className="mt-2 text-[12.5px] leading-relaxed text-white/60">
-                  {site.screeningDisclaimer}
+                  {content.settings.screeningDisclaimer}
                 </p>
                 <Link
                   href="/admission"

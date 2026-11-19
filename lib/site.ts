@@ -1,4 +1,37 @@
-export const site = {
+/**
+ * Site settings.
+ *
+ * These are the defaults. Everything here is editable in Admin → Site
+ * settings, so the academy identity, contact details, disclaimers and homepage
+ * hero copy can be corrected without a redeploy.
+ */
+
+export type SiteSettings = {
+  name: string;
+  shortName: string;
+  tagline: string;
+  promise: string;
+  description: string;
+  url: string;
+  email: string;
+  phone: string;
+  phoneHref: string;
+  addressLines: string[];
+  /** Shows the "replace before launch" note in the footer and admission page. */
+  contactIsPlaceholder: boolean;
+  disclaimer: string;
+  screeningDisclaimer: string;
+  announcement: string;
+  announcementLinkLabel: string;
+  announcementHref: string;
+  heroEyebrow: string;
+  heroTitle: string[];
+  heroPromise: string;
+  heroIntro: string;
+  heroCoordinates: string;
+};
+
+export const site: SiteSettings = {
   name: "Shaurya Defence Academy",
   shortName: "Shaurya",
   tagline: "Discipline. Courage. Honour.",
@@ -15,6 +48,15 @@ export const site = {
     "Eligibility, physical standards, syllabus and selection stages summarised on this website are compiled from a reference guide and are subject to change. Always verify against the latest official notification issued by UPSC, the Ministry of Defence, the Indian Armed Forces, SSC, the National Testing Agency or the relevant state recruitment board before applying.",
   screeningDisclaimer:
     "Pre-admission screening is preliminary guidance only. It is not an official medical fitness certification, and it does not guarantee eligibility, selection or appointment.",
+  announcement: "Admission enquiries open",
+  announcementLinkLabel: "Apply for counselling",
+  announcementHref: "/admission",
+  heroEyebrow: "Indian defence · paramilitary · police · military schools",
+  heroTitle: ["Discipline.", "Courage.", "Honour."],
+  heroPromise: "Prepare Today. Lead Tomorrow. Serve the Nation.",
+  heroIntro:
+    "Academic preparation, ground conditioning and SSB interview training for officer entries, Agniveer and police recruitment, and defence boarding schools.",
+  heroCoordinates: "30° 19′ N · 78° 02′ E",
 };
 
 export type NavItem = { label: string; href: string };

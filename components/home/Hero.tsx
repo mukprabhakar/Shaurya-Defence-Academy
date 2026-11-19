@@ -5,12 +5,18 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { HeroScene } from "@/components/three/SceneShell";
 import { Counter } from "@/components/ui/Counter";
-import { programmeFacts } from "@/lib/records";
+import type { SiteSettings } from "@/lib/site";
+import type { StatRecord } from "@/lib/content/types";
 
-const stats = programmeFacts.slice(0, 3);
-
-export function Hero() {
+export function Hero({
+  settings,
+  facts,
+}: {
+  settings: SiteSettings;
+  facts: StatRecord[];
+}) {
   const reduce = useReducedMotion();
+  const stats = facts.slice(0, 3);
 
   const rise = (delay: number) =>
     reduce
@@ -38,28 +44,31 @@ export function Hero() {
         <motion.div {...rise(0.15)} className="flex items-center gap-3">
           <span className="h-px w-10 bg-olive" aria-hidden="true" />
           <span className="font-mono text-[10px] uppercase tracking-mega text-white/55">
-            Indian defence · paramilitary · police · military schools
+            {settings.heroEyebrow}
           </span>
         </motion.div>
 
         <motion.h1 {...rise(0.25)} className="display-xl mt-7 max-w-4xl text-white text-shadow-deep">
-          Discipline.
-          <br />
-          Courage.
-          <br />
-          <span className="text-white/90">Honour.</span>
+          {settings.heroTitle.map((line, index) => (
+            <span key={`${line}-${index}`} className="block">
+              {index === settings.heroTitle.length - 1 ? (
+                <span className="text-white/90">{line}</span>
+              ) : (
+                line
+              )}
+            </span>
+          ))}
         </motion.h1>
 
         <motion.p
           {...rise(0.4)}
           className="mt-7 max-w-xl text-lg leading-relaxed text-white/70 sm:text-xl"
         >
-          {`Prepare Today. Lead Tomorrow. Serve the Nation.`}
+          {settings.heroPromise}
         </motion.p>
 
         <motion.p {...rise(0.5)} className="mt-4 max-w-xl text-sm leading-relaxed text-white/50">
-          Academic preparation, ground conditioning and SSB interview training for officer entries,
-          Agniveer and police recruitment, and defence boarding schools.
+          {settings.heroIntro}
         </motion.p>
 
         <motion.div {...rise(0.6)} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -116,7 +125,7 @@ export function Hero() {
             Scroll to explore the directory
           </Link>
           <p className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-white/30 sm:block">
-            30° 19′ N · 78° 02′ E
+            {settings.heroCoordinates}
           </p>
         </div>
       </div>

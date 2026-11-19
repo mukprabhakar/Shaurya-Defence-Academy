@@ -7,20 +7,21 @@ import { ArrowUpRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { TiltCard } from "@/components/ui/TiltCard";
 import {
   ageOptions,
-  categories,
   categoryById,
-  exams,
   forceOptions,
   levelOptions,
-  programLabels,
   type AgeBand,
   type CategoryId,
+  type Exam,
+  type ExamCategory,
   type Force,
   type Level,
 } from "@/lib/exams";
 
-const isCategory = (value: string | null): value is CategoryId =>
-  categories.some((category) => category.id === value);
+const isCategory = (
+  value: string | null,
+  list: ExamCategory[],
+): value is CategoryId => list.some((category) => category.id === value);
 
 const isForce = (value: string | null): value is Force =>
   forceOptions.includes(value as Force);
@@ -69,14 +70,22 @@ function CheckRow({
   );
 }
 
-export function ExamDirectory() {
+export function ExamDirectory({
+  categories,
+  exams,
+  programLabels,
+}: {
+  categories: ExamCategory[];
+  exams: Exam[];
+  programLabels: Record<string, string>;
+}) {
   const params = useSearchParams();
   const initialCategory = params.get("category");
   const initialForce = params.get("force");
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryId | "all">(
-    isCategory(initialCategory) ? initialCategory : "all",
+    isCategory(initialCategory, categories) ? initialCategory : "all",
   );
   const [forces, setForces] = useState<Force[]>(
     isForce(initialForce) ? [initialForce] : [],
@@ -113,7 +122,7 @@ export function ExamDirectory() {
         exam.age,
         exam.posts,
         exam.forces.join(" "),
-        categoryById(exam.category).label,
+        categoryById(categories, exam.category)?.label ?? "",
       ]
         .join(" ")
         .toLowerCase();
@@ -293,7 +302,7 @@ export function ExamDirectory() {
         ) : (
           <ul className="mt-8 grid gap-6 sm:grid-cols-2">
             {results.map((exam) => {
-              const family = categoryById(exam.category);
+              const family = categoryById(categories, exam.category);
               return (
                 <li key={exam.slug}>
                   <TiltCard intensity={4} className="h-full">
@@ -334,7 +343,9 @@ export function ExamDirectory() {
                           <dt className="w-20 shrink-0 font-mono text-[9.5px] uppercase tracking-[0.14em] text-steel/80">
                             Program
                           </dt>
-                          <dd className="text-forest/75">{programLabels[exam.program]}</dd>
+                          <dd className="text-forest/75">
+                            {programLabels[exam.program] ?? exam.program}
+                          </dd>
                         </div>
                       </dl>
                     </Link>

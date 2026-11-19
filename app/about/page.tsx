@@ -16,7 +16,6 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GlobeScene } from "@/components/three/SceneShell";
 import { published, readContent } from "@/lib/content/store";
-import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -557,7 +556,7 @@ export default async function AboutPage() {
             ))}
           </div>
           <p className="mt-6 max-w-3xl text-[12px] leading-relaxed text-steel/80">
-            {site.disclaimer}
+            {content.settings.disclaimer}
           </p>
         </div>
       </section>

@@ -2,9 +2,12 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { programs } from "@/lib/programs";
+import { published, readContent } from "@/lib/content/store";
 
-export function ProgramTracks() {
+export async function ProgramTracks() {
+  const content = await readContent();
+  const programs = published(content.programs);
+
   return (
     <section className="relative bg-paper py-20 lg:py-28">
       <div className="container-x">

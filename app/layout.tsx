@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Oswald, Rajdhani } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
-import { site } from "@/lib/site";
+import { published, readContent } from "@/lib/content/store";
 
 const display = Oswald({
   subsets: ["latin"],
@@ -24,47 +24,46 @@ const label = Rajdhani({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: {
-    default: `${site.name} — Discipline. Courage. Honour.`,
-    template: `%s | ${site.name}`,
-  },
-  description: site.description,
-  keywords: [
-    "defence academy",
-    "NDA coaching",
-    "CDS preparation",
-    "Agniveer training",
-    "SSB interview preparation",
-    "CAPF Assistant Commandant",
-    "Sainik School entrance",
-    "RIMC entrance",
-    "Indian Army preparation",
-  ],
-  authors: [{ name: site.name }],
-  creator: site.name,
-  publisher: site.name,
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: site.url,
-    siteName: site.name,
-    title: `${site.name} — Discipline. Courage. Honour.`,
-    description: site.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} — Discipline. Courage. Honour.`,
-    description: site.description,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  category: "education",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await readContent();
+  const title = `${settings.name} — ${settings.tagline}`;
+
+  return {
+    metadataBase: new URL(settings.url),
+    title: { default: title, template: `%s | ${settings.name}` },
+    description: settings.description,
+    keywords: [
+      "defence academy",
+      "NDA coaching",
+      "CDS preparation",
+      "Agniveer training",
+      "SSB interview preparation",
+      "CAPF Assistant Commandant",
+      "Sainik School entrance",
+      "RIMC entrance",
+      "Indian Army preparation",
+    ],
+    authors: [{ name: settings.name }],
+    creator: settings.name,
+    publisher: settings.name,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: settings.url,
+      siteName: settings.name,
+      title,
+      description: settings.description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: settings.description,
+    },
+    robots: { index: true, follow: true },
+    category: "education",
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#142B1E",
@@ -72,19 +71,22 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const content = await readContent();
+  const { settings } = content;
+
   const organisation = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
-    name: site.name,
-    description: site.description,
-    url: site.url,
-    email: site.email,
-    telephone: site.phone,
+    name: settings.name,
+    description: settings.description,
+    url: settings.url,
+    email: settings.email,
+    telephone: settings.phone,
     address: {
       "@type": "PostalAddress",
       addressCountry: "IN",
-      addressLocality: site.addressLines[0],
+      addressLocality: settings.addressLines[0],
     },
   };
 
@@ -97,7 +99,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <SiteChrome>{children}</SiteChrome>
+        <SiteChrome
+          settings={settings}
+          categories={published(content.categories)}
+          exams={published(content.exams)}
+        >
+          {children}
+        </SiteChrome>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organisation) }}

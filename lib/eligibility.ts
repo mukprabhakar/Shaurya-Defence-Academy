@@ -1,4 +1,4 @@
-import { exams, type Exam, type Level } from "@/lib/exams";
+import type { Exam, Level } from "@/lib/exams";
 
 /**
  * Eligibility rules used by the eligibility calculator.
@@ -240,7 +240,11 @@ export function ageInYears(dob: string, on = new Date()): number | null {
   return years + (on.getTime() - anniversary.getTime()) / (next.getTime() - anniversary.getTime());
 }
 
-export function evaluate(input: EligibilityInput, on = new Date()): EligibilityResult[] {
+export function evaluate(
+  input: EligibilityInput,
+  exams: Exam[],
+  on = new Date(),
+): EligibilityResult[] {
   const age = ageInYears(input.dob, on);
   const examBy = new Map(exams.map((exam) => [exam.slug, exam]));
 

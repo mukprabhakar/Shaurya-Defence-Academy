@@ -161,9 +161,17 @@ export const programs: Program[] = [
   },
 ];
 
-export const programBySlug = (slug: string) => programs.find((program) => program.slug === slug);
+export const programBySlug = (list: Program[], slug: string) =>
+  list.find((program) => program.slug === slug);
 
-export const comparisonRows: { label: string; values: Record<ProgramSlug, string> }[] = [
+/** Slug → title map used wherever a program is referenced by slug. */
+export const programLabelMap = (list: { slug: string; title: string }[]) =>
+  Object.fromEntries(list.map((program) => [program.slug, program.title])) as Record<
+    string,
+    string
+  >;
+
+export const comparisonRows: { label: string; values: Record<string, string> }[] = [
   {
     label: "Entry level",
     values: {

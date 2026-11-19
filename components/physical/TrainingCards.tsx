@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useRef } from "react";
 import { ChevronDown } from "lucide-react";
-import { trainingModules } from "@/lib/training";
+import type { TrainingModule } from "@/lib/training";
 
 function EmphasisBar({ value, label }: { value: number; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -29,12 +29,12 @@ function EmphasisBar({ value, label }: { value: number; label: string }) {
   );
 }
 
-export function TrainingCards() {
-  const [open, setOpen] = useState<string | null>(trainingModules[0]?.slug ?? null);
+export function TrainingCards({ modules }: { modules: TrainingModule[] }) {
+  const [open, setOpen] = useState<string | null>(modules[0]?.slug ?? null);
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
-      {trainingModules.map((module, index) => {
+      {modules.map((module, index) => {
         const isOpen = open === module.slug;
         return (
           <article

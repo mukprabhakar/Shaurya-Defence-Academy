@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Mail, Phone } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
-import { site } from "@/lib/site";
+import { readContent } from "@/lib/content/store";
 
-export function EnquiryCta() {
+export async function EnquiryCta() {
+  const { settings } = await readContent();
   return (
     <section className="relative overflow-hidden bg-white pb-20 lg:pb-28">
       <div className="container-x">
@@ -45,20 +46,20 @@ export function EnquiryCta() {
                 <ul className="mt-5 space-y-4 border-t border-white/15 pt-5">
                   <li>
                     <a
-                      href={`mailto:${site.email}`}
+                      href={`mailto:${settings.email}`}
                       className="flex items-center gap-3 text-sm text-white/75 transition-colors hover:text-white"
                     >
                       <Mail size={15} className="text-olive" aria-hidden="true" />
-                      {site.email}
+                      {settings.email}
                     </a>
                   </li>
                   <li>
                     <a
-                      href={site.phoneHref}
+                      href={settings.phoneHref}
                       className="flex items-center gap-3 text-sm text-white/75 transition-colors hover:text-white"
                     >
                       <Phone size={15} className="text-olive" aria-hidden="true" />
-                      {site.phone}
+                      {settings.phone}
                     </a>
                   </li>
                 </ul>

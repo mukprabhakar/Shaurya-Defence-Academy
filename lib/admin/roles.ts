@@ -23,6 +23,17 @@ export const allCollections: CollectionId[] = [
   "facilities",
   "blog",
   "news",
+  "categories",
+  "exams",
+  "programs",
+  "trainingModules",
+  "fitnessProtocols",
+  "screeningChecks",
+  "schedule",
+  "faqs",
+  "stats",
+  "batches",
+  "testimonials",
 ];
 
 export const roleLabels: Record<AdminRole, string> = {
@@ -32,8 +43,10 @@ export const roleLabels: Record<AdminRole, string> = {
 };
 
 export const roleDescriptions: Record<AdminRole, string> = {
-  SUPER_ADMIN: "Every section, including leadership desks and the enquiry inbox.",
-  MANAGING_LEAD: "Academy content and the enquiry inbox. Leadership desks stay with the Super Admin.",
+  SUPER_ADMIN:
+    "Every section, including leadership desks, academy settings and the enquiry inbox.",
+  MANAGING_LEAD:
+    "Academy content, directory and enquiry inbox. Leadership desks and site settings stay with the Super Admin.",
   BLOG_EDITOR: "Blog posts and news notices only.",
 };
 
@@ -43,7 +56,25 @@ export const roleDescriptions: Record<AdminRole, string> = {
  */
 const roleCollections: Record<AdminRole, CollectionId[]> = {
   SUPER_ADMIN: allCollections,
-  MANAGING_LEAD: ["team", "gallery", "results", "facilities", "blog", "news"],
+  MANAGING_LEAD: [
+    "team",
+    "gallery",
+    "results",
+    "facilities",
+    "blog",
+    "news",
+    "categories",
+    "exams",
+    "programs",
+    "trainingModules",
+    "fitnessProtocols",
+    "screeningChecks",
+    "schedule",
+    "faqs",
+    "stats",
+    "batches",
+    "testimonials",
+  ],
   BLOG_EDITOR: ["blog", "news"],
 };
 
@@ -58,4 +89,9 @@ export function managebleCollections(role: AdminRole): CollectionId[] {
 /** Only the Super Admin and Managing Lead see candidate contact details. */
 export function canViewEnquiries(role: AdminRole): boolean {
   return role !== "BLOG_EDITOR";
+}
+
+/** Academy identity and contact details are Super-Admin only. */
+export function canManageSettings(role: AdminRole): boolean {
+  return role === "SUPER_ADMIN";
 }

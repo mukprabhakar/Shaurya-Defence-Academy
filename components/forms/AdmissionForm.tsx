@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
-import { categories, examsByCategory } from "@/lib/exams";
-import { programs } from "@/lib/programs";
-import { site } from "@/lib/site";
+import { examsByCategory, type Exam, type ExamCategory } from "@/lib/exams";
+import type { Program } from "@/lib/programs";
 
 type FormState = {
   studentName: string;
@@ -79,7 +78,17 @@ const validate = (values: FormState): Errors => {
   return errors;
 };
 
-export function AdmissionForm() {
+export function AdmissionForm({
+  categories,
+  exams,
+  programs,
+  email,
+}: {
+  categories: ExamCategory[];
+  exams: Exam[];
+  programs: Program[];
+  email: string;
+}) {
   const [values, setValues] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -160,8 +169,8 @@ export function AdmissionForm() {
               Your enquiry is now in the academy's enquiry register for the admissions office to
               review. Outbound email notifications are not configured on this deployment, so if the
               matter is urgent, also call or email{" "}
-              <a href={`mailto:${site.email}`} className="text-olive underline">
-                {site.email}
+              <a href={`mailto:${email}`} className="text-olive underline">
+                {email}
               </a>
               .
             </p>
@@ -174,8 +183,8 @@ export function AdmissionForm() {
             <p className="mt-2 text-[13px] leading-relaxed text-steel">
               The form validated your details, but no enquiry inbox is connected in this
               environment, so nothing was sent. To reach admissions, email the same details to{" "}
-              <a href={`mailto:${site.email}`} className="text-olive underline">
-                {site.email}
+              <a href={`mailto:${email}`} className="text-olive underline">
+                {email}
               </a>
               . The academy administrator can connect delivery by setting{" "}
               <code className="bg-white px-1.5 py-0.5 font-mono text-[11px]">ENQUIRY_WEBHOOK_URL</code>.
@@ -368,7 +377,7 @@ export function AdmissionForm() {
             <option value="">Select examination</option>
             {categories.map((category) => (
               <optgroup key={category.id} label={category.label}>
-                {examsByCategory(category.id).map((exam) => (
+                {examsByCategory(exams, category.id).map((exam) => (
                   <option key={exam.slug} value={exam.name}>
                     {exam.name}
                   </option>

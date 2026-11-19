@@ -7,35 +7,39 @@ import { WhyChoose } from "@/components/home/WhyChoose";
 import { Achievements, Batches, Testimonials } from "@/components/home/ProofSections";
 import { FaqSection } from "@/components/home/FaqSection";
 import { EnquiryCta } from "@/components/home/EnquiryCta";
-import { faqs } from "@/lib/faq";
-import { site } from "@/lib/site";
+import { published, readContent } from "@/lib/content/store";
 
-export const metadata: Metadata = {
-  title: `${site.name} — Discipline. Courage. Honour.`,
-  description:
-    "Defence academy preparation for UPSC NDA, CDS, AFCAT, CAPF AC, Agniveer, Navy, Coast Guard, SSC, state police and defence boarding schools — written exams, ground conditioning and SSB training.",
-  alternates: { canonical: "/" },
-  openGraph: {
-    url: "/",
-    title: `${site.name} — Discipline. Courage. Honour.`,
-    description: site.description,
-  },
-};
+export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await readContent();
+  const title = `${settings.name} — ${settings.tagline}`;
+
+  return {
+    title,
+    description: settings.description,
+    alternates: { canonical: "/" },
+    openGraph: { url: "/", title, description: settings.description },
+  };
+}
+
+export default async function HomePage() {
+  const content = await readContent();
+  const faqs = published(content.faqs);
+
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: faqs.map((faq) => ({
       "@type": "Question",
-      name: faq.q,
-      acceptedAnswer: { "@type": "Answer", text: faq.a },
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
     })),
   };
 
   return (
     <>
-      <Hero />
+      <Hero settings={content.settings} facts={published(content.stats)} />
       <AcademyIntro />
       <ExamFamilies />
       <ProgramTracks />
@@ -45,10 +49,12 @@ export default function HomePage() {
       <Batches />
       <FaqSection />
       <EnquiryCta />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      {faqs.length > 0 ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      ) : null}
     </>
   );
 }

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ArrowRight, ClipboardList, Mail, Phone, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { AdmissionForm } from "@/components/forms/AdmissionForm";
-import { site } from "@/lib/site";
+import { published, readContent } from "@/lib/content/store";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Admission & Enquiry",
@@ -32,7 +34,10 @@ const steps = [
   },
 ];
 
-export default function AdmissionPage() {
+export default async function AdmissionPage() {
+  const content = await readContent();
+  const { settings } = content;
+
   return (
     <>
       <section className="camo-field relative overflow-hidden pb-16 pt-32 lg:pb-20 lg:pt-40">
@@ -52,7 +57,12 @@ export default function AdmissionPage() {
       <section className="bg-paper py-14 lg:py-20">
         <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7 xl:col-span-8">
-            <AdmissionForm />
+            <AdmissionForm
+              categories={published(content.categories)}
+              exams={published(content.exams)}
+              programs={published(content.programs)}
+              email={settings.email}
+            />
           </div>
 
           <aside className="lg:col-span-5 xl:col-span-4">
@@ -89,15 +99,21 @@ export default function AdmissionPage() {
                 </p>
                 <ul className="mt-4 space-y-3 text-[13.5px] text-white/75">
                   <li>
-                    <a href={`mailto:${site.email}`} className="flex items-center gap-3 hover:text-white">
+                    <a
+                      href={`mailto:${settings.email}`}
+                      className="flex items-center gap-3 hover:text-white"
+                    >
                       <Mail size={15} className="text-olive" aria-hidden="true" />
-                      {site.email}
+                      {settings.email}
                     </a>
                   </li>
                   <li>
-                    <a href={site.phoneHref} className="flex items-center gap-3 hover:text-white">
+                    <a
+                      href={settings.phoneHref}
+                      className="flex items-center gap-3 hover:text-white"
+                    >
                       <Phone size={15} className="text-olive" aria-hidden="true" />
-                      {site.phone}
+                      {settings.phone}
                     </a>
                   </li>
                 </ul>

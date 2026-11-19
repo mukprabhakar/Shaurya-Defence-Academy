@@ -3,7 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AdminRole, AdminUser } from "./roles";
-import { canManageCollection, canViewEnquiries } from "./roles";
+import { canManageCollection, canManageSettings, canViewEnquiries } from "./roles";
 import type { CollectionId } from "@/lib/content/types";
 
 /**
@@ -138,6 +138,13 @@ export function requireAdmin(): AdminUser {
 export function requireCollectionAccess(collection: CollectionId): AdminUser {
   const user = requireAdmin();
   if (!canManageCollection(user.role, collection)) redirect("/admin?error=forbidden");
+  return user;
+}
+
+/** Server-side guard for the academy settings singleton. */
+export function requireSettingsAccess(): AdminUser {
+  const user = requireAdmin();
+  if (!canManageSettings(user.role)) redirect("/admin?error=forbidden");
   return user;
 }
 

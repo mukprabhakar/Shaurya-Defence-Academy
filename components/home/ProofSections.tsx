@@ -3,9 +3,13 @@ import { ArrowRight, CalendarDays, Quote, ShieldCheck } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { Counter } from "@/components/ui/Counter";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { achievements, programmeFacts, testimonials, upcomingBatches } from "@/lib/records";
+import { achievements } from "@/lib/records";
+import { published, readContent } from "@/lib/content/store";
 
-export function Achievements() {
+export async function Achievements() {
+  const content = await readContent();
+  const programmeFacts = published(content.stats);
+
   return (
     <section className="relative overflow-hidden bg-forest py-20 lg:py-24">
       <div className="tactical-grid-light absolute inset-0 opacity-40" aria-hidden="true" />
@@ -53,7 +57,10 @@ export function Achievements() {
   );
 }
 
-export function Testimonials() {
+export async function Testimonials() {
+  const content = await readContent();
+  const testimonials = published(content.testimonials);
+
   return (
     <section className="relative bg-paper py-20 lg:py-24">
       <div className="container-x">
@@ -117,7 +124,10 @@ export function Testimonials() {
   );
 }
 
-export function Batches() {
+export async function Batches() {
+  const content = await readContent();
+  const upcomingBatches = published(content.batches);
+
   return (
     <section className="relative bg-white py-20 lg:py-24">
       <div className="container-x">

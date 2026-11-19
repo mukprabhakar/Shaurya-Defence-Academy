@@ -4,9 +4,10 @@ import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { comparisonRows, programs } from "@/lib/programs";
-import { programLabels, type ProgramSlug } from "@/lib/exams";
-import { site } from "@/lib/site";
+import { comparisonRows, programLabelMap } from "@/lib/programs";
+import { published, readContent } from "@/lib/content/store";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Training Programs",
@@ -18,7 +19,11 @@ export const metadata: Metadata = {
 
 const trackTones = ["bg-paper", "bg-white", "bg-paper", "bg-white"];
 
-export default function ProgramsPage() {
+export default async function ProgramsPage() {
+  const content = await readContent();
+  const programs = published(content.programs);
+  const programLabels = programLabelMap(programs);
+
   return (
     <>
       <section className="camo-field relative overflow-hidden pb-16 pt-32 lg:pb-20 lg:pt-40">
@@ -125,7 +130,7 @@ export default function ProgramsPage() {
 
               {program.slug === "screening" ? (
                 <p className="mt-6 border border-olive/25 bg-olive/[0.06] p-5 text-[12.5px] leading-relaxed text-forest/80">
-                  {site.screeningDisclaimer}
+                  {content.settings.screeningDisclaimer}
                 </p>
               ) : null}
             </div>
@@ -155,7 +160,7 @@ export default function ProgramsPage() {
                       scope="col"
                       className="px-5 py-4 font-display text-[13px] font-medium uppercase tracking-wide text-white"
                     >
-                      {programLabels[program.slug as ProgramSlug]}
+                      {programLabels[program.slug] ?? program.title}
                     </th>
                   ))}
                 </tr>

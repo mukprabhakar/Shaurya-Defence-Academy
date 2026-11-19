@@ -4,8 +4,9 @@ import { ArrowRight, Calculator, Info, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EligibilityCalculator } from "@/components/calculator/EligibilityCalculator";
-import { exams } from "@/lib/exams";
-import { site } from "@/lib/site";
+import { published, readContent } from "@/lib/content/store";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Eligibility Calculator",
@@ -33,7 +34,11 @@ const steps = [
   },
 ];
 
-export default function EligibilityCalculatorPage() {
+export default async function EligibilityCalculatorPage() {
+  const content = await readContent();
+  const exams = published(content.exams);
+  const programs = published(content.programs);
+
   return (
     <>
       <section className="camo-field relative overflow-hidden pb-16 pt-32 lg:pb-20 lg:pt-40">
@@ -67,7 +72,7 @@ export default function EligibilityCalculatorPage() {
 
       <section className="bg-paper py-14 lg:py-20">
         <div className="container-x">
-          <EligibilityCalculator />
+          <EligibilityCalculator exams={exams} programs={programs} />
         </div>
       </section>
 
@@ -119,7 +124,9 @@ export default function EligibilityCalculatorPage() {
                 </li>
               ))}
             </ol>
-            <p className="mt-5 text-[12px] leading-relaxed text-steel/80">{site.disclaimer}</p>
+            <p className="mt-5 text-[12px] leading-relaxed text-steel/80">
+              {content.settings.disclaimer}
+            </p>
           </div>
         </div>
       </section>

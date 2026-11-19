@@ -1,0 +1,315 @@
+// Shaurya Defence Academy — Prisma schema
+// MySQL 8 with utf8mb4. Every record that used to live in data/content.json
+// now lives here. Nested lists (exam papers, program phases, facility specs)
+// are stored in JSON columns.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// Singleton row (id = "site") holding academy identity, contact details,
+/// disclaimers and homepage hero copy.
+model SiteSettings {
+  id                    String  @id @default("site")
+  name                  String
+  shortName             String  @db.Text
+  tagline               String  @db.Text
+  promise               String  @db.Text
+  description           String  @db.Text
+  url                   String  @db.Text
+  email                 String
+  phone                 String
+  phoneHref             String
+  addressLines          Json
+  contactIsPlaceholder  Boolean @default(true)
+  disclaimer            String  @db.Text
+  screeningDisclaimer   String  @db.Text
+  announcement          String  @db.Text
+  announcementLinkLabel String  @db.Text
+  announcementHref      String  @db.Text
+  heroEyebrow           String  @db.Text
+  heroTitle             Json
+  heroPromise           String  @db.Text
+  heroIntro             String  @db.Text
+  heroCoordinates       String  @db.Text
+
+  @@map("site_settings")
+}
+
+model LeadershipDesk {
+  id          String  @id
+  role        String  @db.Text
+  name        String  @db.Text
+  appointment String  @db.Text
+  message     String  @db.Text
+  photo       String  @db.Text
+  order       Int     @default(0)
+  active      Boolean @default(true)
+
+  @@map("leadership_desks")
+}
+
+model TeamMember {
+  id         String  @id
+  name       String  @db.Text
+  role       String  @db.Text
+  department String
+  focus      String  @db.Text
+  bio        String  @db.Text
+  photo      String  @db.Text
+  email      String
+  phone      String
+  order      Int     @default(0)
+  active     Boolean @default(true)
+
+  @@map("team_members")
+}
+
+model GalleryItem {
+  id       String  @id
+  title    String  @db.Text
+  caption  String  @db.Text
+  category String
+  image    String  @db.Text
+  aspect   String  @default("landscape")
+  year     String
+  order    Int     @default(0)
+  active   Boolean @default(true)
+
+  @@map("gallery_items")
+}
+
+model ResultEntry {
+  id          String  @id
+  studentName String  @db.Text
+  exam        String  @db.Text
+  year        String
+  achievement String  @db.Text
+  note        String  @db.Text
+  photo       String  @db.Text
+  order       Int     @default(0)
+  active      Boolean @default(true)
+
+  @@map("result_entries")
+}
+
+model Facility {
+  id       String  @id
+  title    String  @db.Text
+  category String
+  detail   String  @db.Text
+  specs    Json
+  image    String  @db.Text
+  order    Int     @default(0)
+  active   Boolean @default(true)
+
+  @@map("facilities")
+}
+
+model BlogPost {
+  id         String  @id
+  title      String  @db.Text
+  slug       String  @unique
+  category   String
+  excerpt    String  @db.Text
+  body       String  @db.Text
+  author     String  @db.Text
+  authorRole String  @db.Text
+  date       String
+  image      String  @db.Text
+  featured   Boolean @default(false)
+  order      Int     @default(0)
+  active     Boolean @default(true)
+
+  @@map("blog_posts")
+}
+
+model NewsItem {
+  id      String  @id
+  title   String  @db.Text
+  slug    String  @unique
+  category String
+  summary String  @db.Text
+  body    String  @db.Text
+  date    String
+  pinned  Boolean @default(false)
+  order   Int     @default(0)
+  active  Boolean @default(true)
+
+  @@map("news_items")
+}
+
+model Category {
+  id     String  @id
+  code   String
+  label  String  @db.Text
+  title  String  @db.Text
+  blurb  String  @db.Text
+  detail String  @db.Text
+  order  Int     @default(0)
+  active Boolean @default(true)
+
+  @@map("exam_categories")
+}
+
+model Exam {
+  id            String  @id
+  slug          String  @unique
+  name          String  @db.Text
+  short         String  @db.Text
+  category      String
+  forces        Json
+  body          String  @db.Text
+  posts         String  @db.Text
+  age           String  @db.Text
+  ageBands      Json
+  qualification String  @db.Text
+  levels        Json
+  written       Json
+  selection     Json
+  interview     String  @db.Text
+  physical      Json
+  medical       String  @db.Text
+  program       String
+  summary       String  @db.Text
+  notes         Json?
+  verify        String? @db.Text
+  order         Int     @default(0)
+  active        Boolean @default(true)
+
+  @@index([category])
+  @@map("exams")
+}
+
+model Program {
+  id       String  @id
+  slug     String  @unique
+  index    String
+  title    String  @db.Text
+  subtitle String  @db.Text
+  entry    String  @db.Text
+  exams    Json
+  summary  String  @db.Text
+  phases   Json
+  outcomes Json
+  order    Int     @default(0)
+  active   Boolean @default(true)
+
+  @@map("programs")
+}
+
+model TrainingModule {
+  id       String  @id
+  slug     String  @unique
+  title    String  @db.Text
+  eyebrow  String  @db.Text
+  body     String  @db.Text
+  emphasis Int     @default(0)
+  detail   Json
+  order    Int     @default(0)
+  active   Boolean @default(true)
+
+  @@map("training_modules")
+}
+
+model FitnessProtocol {
+  id     String  @id
+  force  String  @db.Text
+  test   String  @db.Text
+  detail Json
+  order  Int     @default(0)
+  active Boolean @default(true)
+
+  @@map("fitness_protocols")
+}
+
+model ScreeningCheck {
+  id     String  @id
+  title  String  @db.Text
+  detail String  @db.Text
+  order  Int     @default(0)
+  active Boolean @default(true)
+
+  @@map("screening_checks")
+}
+
+model ScheduleSlot {
+  id     String  @id
+  slot   String
+  block  String  @db.Text
+  detail String  @db.Text
+  order  Int     @default(0)
+  active Boolean @default(true)
+
+  @@map("schedule_slots")
+}
+
+model Faq {
+  id       String  @id
+  question String  @db.Text
+  answer   String  @db.Text
+  faqGroup String  @map("faq_group")
+  order    Int     @default(0)
+  active   Boolean @default(true)
+
+  @@map("faqs")
+}
+
+model Stat {
+  id     String  @id
+  label  String  @db.Text
+  value  Int     @default(0)
+  suffix String
+  detail String  @db.Text
+  order  Int     @default(0)
+  active Boolean @default(true)
+
+  @@map("programme_stats")
+}
+
+model Batch {
+  id     String  @id
+  title  String  @db.Text
+  entry  String  @db.Text
+  status String  @db.Text
+  note   String  @db.Text
+  order  Int     @default(0)
+  active Boolean @default(true)
+
+  @@map("batches")
+}
+
+model Testimonial {
+  id    String  @id
+  quote String  @db.Text
+  name  String  @db.Text
+  entry String  @db.Text
+  year  String
+  order Int     @default(0)
+  active Boolean @default(true)
+
+  @@map("testimonials")
+}
+
+model Enquiry {
+  id            String   @id
+  createdAt     DateTime @default(now())
+  studentName   String   @db.Text
+  email         String
+  mobile        String
+  dob           String
+  qualification String   @db.Text
+  exam          String   @db.Text
+  program       String   @db.Text
+  message       String   @db.Text
+  status        String   @default("NEW")
+
+  @@index([createdAt])
+  @@index([status])
+  @@map("enquiries")
+}

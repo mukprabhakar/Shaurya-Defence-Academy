@@ -6,12 +6,24 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { BootLoader } from "@/components/layout/BootLoader";
+import type { Exam, ExamCategory } from "@/lib/exams";
+import type { SiteSettings } from "@/lib/site";
 
 /**
  * Mounts the public site chrome. The admin panel renders its own shell, so the
  * academy header, footer, boot sequence and scroll control are skipped there.
  */
-export function SiteChrome({ children }: { children: ReactNode }) {
+export function SiteChrome({
+  settings,
+  categories,
+  exams,
+  children,
+}: {
+  settings: SiteSettings;
+  categories: ExamCategory[];
+  exams: Exam[];
+  children: ReactNode;
+}) {
   const pathname = usePathname();
 
   if (pathname?.startsWith("/admin")) {
@@ -21,9 +33,9 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <BootLoader />
-      <Header />
+      <Header settings={settings} categories={categories} exams={exams} />
       <main id="main">{children}</main>
-      <Footer />
+      <Footer settings={settings} categories={categories} />
       <ScrollToTop />
     </>
   );

@@ -18,8 +18,8 @@ import {
   type Gender,
   type Stream,
 } from "@/lib/eligibility";
-import type { Level } from "@/lib/exams";
-import { programs } from "@/lib/programs";
+import type { Exam, Level } from "@/lib/exams";
+import type { Program } from "@/lib/programs";
 
 type FormState = {
   dob: string;
@@ -148,7 +148,13 @@ function ResultCard({ result }: { result: EligibilityResult }) {
   );
 }
 
-export function EligibilityCalculator() {
+export function EligibilityCalculator({
+  exams,
+  programs,
+}: {
+  exams: Exam[];
+  programs: Program[];
+}) {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [error, setError] = useState("");
   const [results, setResults] = useState<EligibilityResult[] | null>(null);
@@ -191,14 +197,17 @@ export function EligibilityCalculator() {
       return;
     }
 
-    const computed = evaluate({
-      dob: form.dob,
-      level: form.level,
-      stream: form.stream,
-      gender: form.gender,
-      height: form.height ? Number(form.height) : undefined,
-      chest: form.chest ? Number(form.chest) : undefined,
-    });
+    const computed = evaluate(
+      {
+        dob: form.dob,
+        level: form.level,
+        stream: form.stream,
+        gender: form.gender,
+        height: form.height ? Number(form.height) : undefined,
+        chest: form.chest ? Number(form.chest) : undefined,
+      },
+      exams,
+    );
 
     setResults(computed);
   };

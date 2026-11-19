@@ -6,7 +6,6 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ResultsTable } from "@/components/results/ResultsTable";
 import { published, readContent } from "@/lib/content/store";
-import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +37,9 @@ const publicationSteps = [
 
 export default async function ResultsPage() {
   const content = await readContent();
+  const { settings } = content;
   const results = published(content.results);
+  const examList = published(content.exams);
   const exams = Array.from(new Set(results.map((result) => result.exam).filter(Boolean)));
   const years = Array.from(new Set(results.map((result) => result.year).filter(Boolean))).sort(
     (a, b) => Number(b) - Number(a),
@@ -87,11 +88,11 @@ export default async function ResultsPage() {
             intro="Filter by examination or cycle. Each entry links back to the entry it belongs to, so the selection process can be checked."
           />
           <div className="mt-10">
-            <ResultsTable entries={results} />
+            <ResultsTable entries={results} exams={examList} />
           </div>
           <p className="mt-6 max-w-3xl text-[12px] leading-relaxed text-steel/80">
-            {site.disclaimer} Nothing on this page is an offer of admission, and a past result is not a
-            prediction of any other candidate's outcome.
+            {settings.disclaimer} Nothing on this page is an offer of admission, and a past result is
+            not a prediction of any other candidate's outcome.
           </p>
         </div>
       </section>
@@ -129,7 +130,7 @@ export default async function ResultsPage() {
               document reference to the admissions office. Publication always requires your written
               consent.
             </p>
-            <a href={`mailto:${site.email}`} className="btn-ghost-dark shrink-0">
+            <a href={`mailto:${settings.email}`} className="btn-ghost-dark shrink-0">
               Share a result
               <ArrowRight size={14} aria-hidden="true" />
             </a>

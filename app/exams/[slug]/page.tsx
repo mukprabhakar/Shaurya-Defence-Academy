@@ -6,21 +6,19 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import {
   categoryById,
   examBySlug,
-  exams,
-  programLabels,
   relatedExams,
   type Exam,
 } from "@/lib/exams";
-import { site } from "@/lib/site";
+import { programLabelMap } from "@/lib/programs";
+import { published, readContent } from "@/lib/content/store";
 
 type PageProps = { params: { slug: string } };
 
-export function generateStaticParams() {
-  return exams.map((exam) => ({ slug: exam.slug }));
-}
+export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const exam = examBySlug(params.slug);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const content = await readContent();
+  const exam = examBySlug(published(content.exams), params.slug);
   if (!exam) return { title: "Examination not found" };
 
   return {
@@ -57,12 +55,16 @@ function Section({
   );
 }
 
-export default function ExamDetailPage({ params }: PageProps) {
-  const exam = examBySlug(params.slug);
+export default async function ExamDetailPage({ params }: PageProps) {
+  const content = await readContent();
+  const { settings } = content;
+  const exams = published(content.exams);
+  const exam = examBySlug(exams, params.slug);
   if (!exam) notFound();
 
-  const family = categoryById(exam.category);
-  const related = relatedExams(exam, 3);
+  const family = categoryById(published(content.categories), exam.category);
+  const related = relatedExams(exams, exam, 3);
+  const programLabels = programLabelMap(content.programs);
   const breadcrumbs = [
     { label: "Examinations", href: "/exams" },
     { label: exam.name },
@@ -75,14 +77,14 @@ export default function ExamDetailPage({ params }: PageProps) {
     description: exam.summary,
     provider: {
       "@type": "EducationalOrganization",
-      name: site.name,
-      url: site.url,
+      name: settings.name,
+      url: settings.url,
     },
     educationalCredentialAwarded: "Preparation for a government recruitment examination",
     hasCourseInstance: {
       "@type": "CourseInstance",
       courseMode: "onsite",
-      courseWorkload: programLabels[exam.program],
+      courseWorkload: programLabels[exam.program] ?? exam.program,
     },
   };
 
@@ -124,7 +126,7 @@ export default function ExamDetailPage({ params }: PageProps) {
                 />
               </Link>
               <Link href={`/programs#${exam.program}`} className="btn-ghost-light">
-                {programLabels[exam.program]}
+                {programLabels[exam.program] ?? exam.program}
               </Link>
             </div>
           </div>
@@ -256,7 +258,7 @@ export default function ExamDetailPage({ params }: PageProps) {
                       Related program
                     </p>
                     <p className="mt-2 font-display text-lg uppercase tracking-wide text-forest">
-                      {programLabels[exam.program]}
+                      {programLabels[exam.program] ?? exam.program}
                     </p>
                     <p className="mt-2 text-[13px] leading-relaxed text-steel">
                       Written preparation, physical conditioning and interview training for this
@@ -273,7 +275,9 @@ export default function ExamDetailPage({ params }: PageProps) {
 
               <div className="mt-4 flex items-start gap-3 border border-forest/15 bg-white p-5">
                 <ShieldAlert size={18} className="mt-0.5 shrink-0 text-olive" aria-hidden="true" />
-                <p className="text-[12.5px] leading-relaxed text-steel">{site.disclaimer}</p>
+                <p className="text-[12.5px] leading-relaxed text-steel">
+                  {settings.disclaimer}
+                </p>
               </div>
             </div>
 

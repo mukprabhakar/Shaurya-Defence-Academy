@@ -14,14 +14,15 @@ import {
 } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { TiltCard } from "@/components/ui/TiltCard";
-import { exams } from "@/lib/exams";
+import type { Exam } from "@/lib/exams";
+import { published, readContent } from "@/lib/content/store";
 
 type Family = {
   title: string;
   detail: string;
   href: string;
   icon: LucideIcon;
-  count: (value: typeof exams) => number;
+  count: (value: Exam[]) => number;
 };
 
 const families: Family[] = [
@@ -90,7 +91,10 @@ const families: Family[] = [
   },
 ];
 
-export function ExamFamilies() {
+export async function ExamFamilies() {
+  const content = await readContent();
+  const exams = published(content.exams);
+
   return (
     <section className="relative overflow-hidden bg-forest py-20 lg:py-28">
       <div className="tactical-grid-light absolute inset-0 opacity-40" aria-hidden="true" />

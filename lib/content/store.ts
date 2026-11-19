@@ -1,118 +1,543 @@
 import "server-only";
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
+import type { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { defaults } from "./defaults";
 import type {
+  BatchRecord,
+  BlogPost,
+  CategoryRecord,
   CollectionId,
   Enquiry,
   EnquiryStatus,
+  ExamRecord,
+  Facility,
+  FaqRecord,
+  FaqGroup,
+  FitnessProtocolRecord,
+  GalleryItem,
+  LeadershipDesk,
+  NewsItem,
+  ProgramRecord,
+  ResultEntry,
+  ScheduleSlot,
+  ScreeningCheck,
   SiteContent,
+  StatRecord,
+  TeamDepartment,
+  TeamMember,
+  TestimonialRecord,
+  TrainingModuleRecord,
 } from "./types";
 
 /**
- * File-backed content store.
+ * MySQL content store (Prisma).
  *
- * The admin panel writes to `data/content.json`; public pages read from it on
- * every request. Writes are serialised through a promise chain and committed
- * with a temporary file + rename so a half-written file is never served.
+ * Public pages read from MySQL on every request; the admin panel writes back
+ * through these functions. Writes are serialised in-process and every save is
+ * committed as a single transaction, so a half-applied edit is never served.
  *
- * This is intentionally dependency-free. It is suited to a single long-running
- * Node process (local or a VPS/PM2 deploy). A serverless host with an ephemeral
- * filesystem needs a database behind these same functions.
+ * Nested lists (exam papers, program phases, facility specs) live in JSON
+ * columns; everything else is a normal column so it can be queried, indexed
+ * and dumped like any other MySQL table.
  */
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const FILE = path.join(DATA_DIR, "content.json");
+const asStrings = (value: Prisma.JsonValue | null): string[] => {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is string => typeof entry === "string");
+};
 
-let lock: Promise<unknown> = Promise.resolve();
+const asRecords = <T>(value: Prisma.JsonValue | null): T[] =>
+  Array.isArray(value) ? (value as unknown as T[]) : [];
 
-function normalize(raw: Partial<SiteContent>): SiteContent {
+const asStringsOrUndefined = (value: Prisma.JsonValue | null): string[] | undefined =>
+  Array.isArray(value) ? asStrings(value) : undefined;
+
+// ---------------------------------------------------------------- row mapping
+
+const readSettings = async (): Promise<SiteContent["settings"]> => {
+  const row = await prisma.siteSettings.findUnique({ where: { id: "site" } });
+  if (!row) return structuredClone(defaults.settings);
   return {
-    leadership: Array.isArray(raw.leadership) ? raw.leadership : defaults.leadership,
-    team: Array.isArray(raw.team) ? raw.team : defaults.team,
-    gallery: Array.isArray(raw.gallery) ? raw.gallery : defaults.gallery,
-    results: Array.isArray(raw.results) ? raw.results : defaults.results,
-    facilities: Array.isArray(raw.facilities) ? raw.facilities : defaults.facilities,
-    blog: Array.isArray(raw.blog) ? raw.blog : defaults.blog,
-    news: Array.isArray(raw.news) ? raw.news : defaults.news,
-    enquiries: Array.isArray(raw.enquiries) ? raw.enquiries : defaults.enquiries,
+    name: row.name,
+    shortName: row.shortName,
+    tagline: row.tagline,
+    promise: row.promise,
+    description: row.description,
+    url: row.url,
+    email: row.email,
+    phone: row.phone,
+    phoneHref: row.phoneHref,
+    addressLines: asStrings(row.addressLines),
+    contactIsPlaceholder: row.contactIsPlaceholder,
+    disclaimer: row.disclaimer,
+    screeningDisclaimer: row.screeningDisclaimer,
+    announcement: row.announcement,
+    announcementLinkLabel: row.announcementLinkLabel,
+    announcementHref: row.announcementHref,
+    heroEyebrow: row.heroEyebrow,
+    heroTitle: asStrings(row.heroTitle),
+    heroPromise: row.heroPromise,
+    heroIntro: row.heroIntro,
+    heroCoordinates: row.heroCoordinates,
+  };
+};
+
+const settingsCreate = (
+  settings: SiteContent["settings"],
+): Prisma.SiteSettingsCreateInput => ({
+  id: "site",
+  ...settings,
+  addressLines: settings.addressLines,
+  heroTitle: settings.heroTitle,
+});
+
+// --------------------------------------------------------------- read content
+
+/** Reads the whole content model from MySQL. */
+export async function readContent(): Promise<SiteContent> {
+  const [
+    settings,
+    leadership,
+    team,
+    gallery,
+    results,
+    facilities,
+    blog,
+    news,
+    categories,
+    exams,
+    programs,
+    trainingModules,
+    fitnessProtocols,
+    screeningChecks,
+    schedule,
+    faqs,
+    stats,
+    batches,
+    testimonials,
+    enquiries,
+  ] = await Promise.all([
+    readSettings(),
+    prisma.leadershipDesk.findMany({ orderBy: { order: "asc" } }),
+    prisma.teamMember.findMany({ orderBy: { order: "asc" } }),
+    prisma.galleryItem.findMany({ orderBy: { order: "asc" } }),
+    prisma.resultEntry.findMany({ orderBy: { order: "asc" } }),
+    prisma.facility.findMany({ orderBy: { order: "asc" } }),
+    prisma.blogPost.findMany({ orderBy: { order: "asc" } }),
+    prisma.newsItem.findMany({ orderBy: { order: "asc" } }),
+    prisma.category.findMany({ orderBy: { order: "asc" } }),
+    prisma.exam.findMany({ orderBy: { order: "asc" } }),
+    prisma.program.findMany({ orderBy: { order: "asc" } }),
+    prisma.trainingModule.findMany({ orderBy: { order: "asc" } }),
+    prisma.fitnessProtocol.findMany({ orderBy: { order: "asc" } }),
+    prisma.screeningCheck.findMany({ orderBy: { order: "asc" } }),
+    prisma.scheduleSlot.findMany({ orderBy: { order: "asc" } }),
+    prisma.faq.findMany({ orderBy: { order: "asc" } }),
+    prisma.stat.findMany({ orderBy: { order: "asc" } }),
+    prisma.batch.findMany({ orderBy: { order: "asc" } }),
+    prisma.testimonial.findMany({ orderBy: { order: "asc" } }),
+    prisma.enquiry.findMany({ orderBy: { createdAt: "desc" } }),
+  ]);
+
+  return {
+    settings,
+    leadership: leadership as LeadershipDesk[],
+    team: team.map((row) => ({
+      ...row,
+      department: row.department as TeamDepartment,
+    })) as TeamMember[],
+    gallery: gallery.map((row) => ({
+      ...row,
+      category: row.category as GalleryItem["category"],
+      aspect: row.aspect as GalleryItem["aspect"],
+    })) as GalleryItem[],
+    results: results as ResultEntry[],
+    facilities: facilities.map((row) => ({
+      ...row,
+      specs: asStrings(row.specs),
+    })) as Facility[],
+    blog: blog.map((row) => ({
+      ...row,
+      category: row.category as BlogPost["category"],
+    })) as BlogPost[],
+    news: news.map((row) => ({
+      ...row,
+      category: row.category as NewsItem["category"],
+    })) as NewsItem[],
+    categories: categories.map((row) => ({
+      ...row,
+      id: row.id as CategoryRecord["id"],
+    })) as CategoryRecord[],
+    exams: exams.map((row) => ({
+      ...row,
+      category: row.category as ExamRecord["category"],
+      program: row.program as ExamRecord["program"],
+      forces: asStrings(row.forces),
+      ageBands: asStrings(row.ageBands),
+      levels: asStrings(row.levels),
+      written: asRecords(row.written),
+      selection: asStrings(row.selection),
+      physical: asRecords(row.physical),
+      notes: asStringsOrUndefined(row.notes),
+      verify: row.verify ?? undefined,
+    })) as ExamRecord[],
+    programs: programs.map((row) => ({
+      ...row,
+      slug: row.slug as ProgramRecord["slug"],
+      exams: asStrings(row.exams),
+      phases: asRecords(row.phases),
+      outcomes: asStrings(row.outcomes),
+    })) as ProgramRecord[],
+    trainingModules: trainingModules.map((row) => ({
+      ...row,
+      detail: asStrings(row.detail),
+    })) as TrainingModuleRecord[],
+    fitnessProtocols: fitnessProtocols.map((row) => ({
+      ...row,
+      detail: asStrings(row.detail),
+    })) as FitnessProtocolRecord[],
+    screeningChecks: screeningChecks as ScreeningCheck[],
+    schedule: schedule as ScheduleSlot[],
+    faqs: faqs.map((row) => ({
+      id: row.id,
+      question: row.question,
+      answer: row.answer,
+      group: row.faqGroup as FaqGroup,
+      order: row.order,
+      active: row.active,
+    })) as FaqRecord[],
+    stats: stats as StatRecord[],
+    batches: batches as BatchRecord[],
+    testimonials: testimonials as TestimonialRecord[],
+    enquiries: enquiries.map((row) => ({
+      ...row,
+      createdAt: row.createdAt.toISOString(),
+      status: row.status as EnquiryStatus,
+    })) as Enquiry[],
   };
 }
 
-async function readFile(): Promise<SiteContent> {
-  try {
-    const raw = await fs.readFile(FILE, "utf8");
-    return normalize(JSON.parse(raw) as Partial<SiteContent>);
-  } catch {
-    return structuredClone(defaults);
+// -------------------------------------------------------------- write content
+
+/** Replaces one collection's rows in a single transaction. */
+async function replaceCollection(id: CollectionId, raw: unknown) {
+  switch (id) {
+    case "leadership": {
+      const data = (raw as LeadershipDesk[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.leadershipDesk.deleteMany(),
+        prisma.leadershipDesk.createMany({ data }),
+      ]);
+      return;
+    }
+    case "team": {
+      const data = (raw as TeamMember[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.teamMember.deleteMany(),
+        prisma.teamMember.createMany({ data }),
+      ]);
+      return;
+    }
+    case "gallery": {
+      const data = (raw as GalleryItem[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.galleryItem.deleteMany(),
+        prisma.galleryItem.createMany({ data }),
+      ]);
+      return;
+    }
+    case "results": {
+      const data = (raw as ResultEntry[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.resultEntry.deleteMany(),
+        prisma.resultEntry.createMany({ data }),
+      ]);
+      return;
+    }
+    case "facilities": {
+      const data = (raw as Facility[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        specs: rest.specs,
+      }));
+      await prisma.$transaction([
+        prisma.facility.deleteMany(),
+        prisma.facility.createMany({ data }),
+      ]);
+      return;
+    }
+    case "blog": {
+      const data = (raw as BlogPost[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.blogPost.deleteMany(),
+        prisma.blogPost.createMany({ data }),
+      ]);
+      return;
+    }
+    case "news": {
+      const data = (raw as NewsItem[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.newsItem.deleteMany(),
+        prisma.newsItem.createMany({ data }),
+      ]);
+      return;
+    }
+    case "categories": {
+      const data = (raw as CategoryRecord[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.category.deleteMany(),
+        prisma.category.createMany({ data }),
+      ]);
+      return;
+    }
+    case "exams": {
+      const data = (raw as ExamRecord[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        forces: rest.forces,
+        ageBands: rest.ageBands,
+        levels: rest.levels,
+        written: rest.written,
+        selection: rest.selection,
+        physical: rest.physical,
+        notes: rest.notes ?? undefined,
+        verify: rest.verify ?? null,
+      }));
+      await prisma.$transaction([
+        prisma.exam.deleteMany(),
+        prisma.exam.createMany({ data }),
+      ]);
+      return;
+    }
+    case "programs": {
+      const data = (raw as ProgramRecord[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        exams: rest.exams,
+        phases: rest.phases,
+        outcomes: rest.outcomes,
+      }));
+      await prisma.$transaction([
+        prisma.program.deleteMany(),
+        prisma.program.createMany({ data }),
+      ]);
+      return;
+    }
+    case "trainingModules": {
+      const data = (raw as TrainingModuleRecord[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        detail: rest.detail,
+      }));
+      await prisma.$transaction([
+        prisma.trainingModule.deleteMany(),
+        prisma.trainingModule.createMany({ data }),
+      ]);
+      return;
+    }
+    case "fitnessProtocols": {
+      const data = (raw as FitnessProtocolRecord[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        detail: rest.detail,
+      }));
+      await prisma.$transaction([
+        prisma.fitnessProtocol.deleteMany(),
+        prisma.fitnessProtocol.createMany({ data }),
+      ]);
+      return;
+    }
+    case "screeningChecks": {
+      const data = (raw as ScreeningCheck[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.screeningCheck.deleteMany(),
+        prisma.screeningCheck.createMany({ data }),
+      ]);
+      return;
+    }
+    case "schedule": {
+      const data = (raw as ScheduleSlot[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.scheduleSlot.deleteMany(),
+        prisma.scheduleSlot.createMany({ data }),
+      ]);
+      return;
+    }
+    case "faqs": {
+      const data = (raw as FaqRecord[]).map(({ id: rowId, group, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        faqGroup: group,
+      }));
+      await prisma.$transaction([
+        prisma.faq.deleteMany(),
+        prisma.faq.createMany({ data }),
+      ]);
+      return;
+    }
+    case "stats": {
+      const data = (raw as StatRecord[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.stat.deleteMany(),
+        prisma.stat.createMany({ data }),
+      ]);
+      return;
+    }
+    case "batches": {
+      const data = (raw as BatchRecord[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.batch.deleteMany(),
+        prisma.batch.createMany({ data }),
+      ]);
+      return;
+    }
+    case "testimonials": {
+      const data = (raw as TestimonialRecord[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.testimonial.deleteMany(),
+        prisma.testimonial.createMany({ data }),
+      ]);
+      return;
+    }
   }
 }
 
-async function writeFile(content: SiteContent) {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const temporary = `${FILE}.${process.pid}.tmp`;
-  await fs.writeFile(temporary, JSON.stringify(content, null, 2), "utf8");
-  await fs.rename(temporary, FILE);
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Writes only the collections the mutation actually changed. */
+async function persistDiff(before: SiteContent, after: SiteContent) {
+  if (!same(before.settings, after.settings)) {
+    await prisma.siteSettings.upsert({
+      where: { id: "site" },
+      create: settingsCreate(after.settings),
+      update: {
+        ...after.settings,
+        addressLines: after.settings.addressLines,
+        heroTitle: after.settings.heroTitle,
+      },
+    });
+  }
+
+  for (const id of collectionIds) {
+    if (!same(before[id], after[id])) {
+      await replaceCollection(id, after[id]);
+    }
+  }
+
+  if (!same(before.enquiries, after.enquiries)) {
+    const data = after.enquiries.map(({ id: rowId, createdAt, ...rest }) => ({
+      id: rowId,
+      ...rest,
+      createdAt: new Date(createdAt),
+    }));
+    await prisma.$transaction([
+      prisma.enquiry.deleteMany(),
+      prisma.enquiry.createMany({ data }),
+    ]);
+  }
 }
 
-/** Reads the current content, falling back to the seed when no file exists. */
-export async function readContent(): Promise<SiteContent> {
-  return readFile();
-}
+let lock: Promise<unknown> = Promise.resolve();
 
 /** Serialises a read-modify-write cycle so concurrent saves cannot overwrite. */
 export async function updateContent(
   mutate: (content: SiteContent) => void,
 ): Promise<SiteContent> {
-  const run = lock
-    .catch(() => undefined)
-    .then(async () => {
-      const content = await readFile();
-      mutate(content);
-      await writeFile(content);
-      return content;
-    });
+  const run = lock.catch(() => undefined).then(async () => {
+    const before = await readContent();
+    const next = structuredClone(before);
+    mutate(next);
+    await persistDiff(before, next);
+    return next;
+  });
 
   lock = run.catch(() => undefined);
   return run;
 }
 
+export const collectionIds: CollectionId[] = [
+  "leadership",
+  "team",
+  "gallery",
+  "results",
+  "facilities",
+  "blog",
+  "news",
+  "categories",
+  "exams",
+  "programs",
+  "trainingModules",
+  "fitnessProtocols",
+  "screeningChecks",
+  "schedule",
+  "faqs",
+  "stats",
+  "batches",
+  "testimonials",
+];
+
 export const isCollection = (value: string): value is CollectionId =>
-  ["leadership", "team", "gallery", "results", "facilities", "blog", "news"].includes(
-    value,
-  );
+  collectionIds.includes(value as CollectionId);
 
 export function sortByOrder<T extends { order?: number }>(items: T[]): T[] {
   return [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
+// ------------------------------------------------------------------ enquiries
+
 export async function addEnquiry(
   input: Omit<Enquiry, "id" | "createdAt" | "status">,
 ): Promise<string> {
   const id = randomUUID();
-  await updateContent((content) => {
-    content.enquiries.unshift({
-      ...input,
-      id,
-      createdAt: new Date().toISOString(),
-      status: "NEW",
-    });
+  await prisma.enquiry.create({
+    data: { ...input, id, status: "NEW" },
   });
   return id;
 }
 
 export async function setEnquiryStatus(id: string, status: EnquiryStatus) {
-  await updateContent((content) => {
-    const record = content.enquiries.find((item) => item.id === id);
-    if (record) record.status = status;
-  });
+  await prisma.enquiry.update({ where: { id }, data: { status } });
 }
 
 export async function deleteEnquiry(id: string) {
-  await updateContent((content) => {
-    content.enquiries = content.enquiries.filter((item) => item.id !== id);
-  });
+  await prisma.enquiry.delete({ where: { id } });
 }
 
 /** Published (active) records, ordered for display. */

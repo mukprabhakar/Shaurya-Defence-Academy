@@ -61,6 +61,23 @@ export function AdminField({ field, value }: { field: Field; value: unknown }) {
           aria-describedby={field.help ? `${id}-help` : undefined}
           className={textareaClass}
         />
+      ) : field.type === "json" ? (
+        <textarea
+          id={id}
+          name={field.name}
+          rows={8}
+          defaultValue={
+            typeof value === "string"
+              ? value
+              : value === undefined || value === null
+                ? ""
+                : JSON.stringify(value, null, 2)
+          }
+          placeholder={field.placeholder ?? "[]"}
+          spellCheck={false}
+          aria-describedby={field.help ? `${id}-help` : undefined}
+          className={`${textareaClass} font-mono text-[12px]`}
+        />
       ) : field.type === "lines" ? (
         <textarea
           id={id}
@@ -90,7 +107,11 @@ export function AdminField({ field, value }: { field: Field; value: unknown }) {
           id={id}
           name={field.name}
           type={field.type === "number" ? "number" : "text"}
-          defaultValue={asString(value) || (field.type === "number" ? "0" : "")}
+          defaultValue={
+            field.type === "number"
+              ? String(typeof value === "number" ? value : Number(value) || 0)
+              : asString(value)
+          }
           placeholder={field.placeholder}
           aria-describedby={field.help ? `${id}-help` : undefined}
           className={inputClass}

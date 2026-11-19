@@ -6,6 +6,11 @@
  * academy has not confirmed simply stays unpublished.
  */
 
+import type { Exam, ExamCategory } from "@/lib/exams";
+import type { Program } from "@/lib/programs";
+import type { FitnessProtocol, TrainingModule } from "@/lib/training";
+import type { SiteSettings } from "@/lib/site";
+
 export type CollectionId =
   | "leadership"
   | "team"
@@ -13,7 +18,18 @@ export type CollectionId =
   | "results"
   | "facilities"
   | "blog"
-  | "news";
+  | "news"
+  | "categories"
+  | "exams"
+  | "programs"
+  | "trainingModules"
+  | "fitnessProtocols"
+  | "screeningChecks"
+  | "schedule"
+  | "faqs"
+  | "stats"
+  | "batches"
+  | "testimonials";
 
 export type LeadershipDesk = {
   id: string;
@@ -129,7 +145,87 @@ export type Enquiry = {
   status: EnquiryStatus;
 };
 
+/** An examination family (officer, soldier, CAPF, state police, school). */
+export type CategoryRecord = ExamCategory & { order: number; active: boolean };
+
+/** A directory entry. Nested arrays are stored as structured JSON. */
+export type ExamRecord = Exam & { id: string; order: number; active: boolean };
+
+/** A training track with its phases and outcomes. */
+export type ProgramRecord = Program & { id: string; order: number; active: boolean };
+
+export type TrainingModuleRecord = TrainingModule & {
+  id: string;
+  order: number;
+  active: boolean;
+};
+
+export type FitnessProtocolRecord = FitnessProtocol & {
+  id: string;
+  order: number;
+  active: boolean;
+};
+
+export type ScreeningCheck = {
+  id: string;
+  title: string;
+  detail: string;
+  order: number;
+  active: boolean;
+};
+
+export type ScheduleSlot = {
+  id: string;
+  slot: string;
+  block: string;
+  detail: string;
+  order: number;
+  active: boolean;
+};
+
+export type FaqGroup = "admission" | "exams" | "training";
+
+export type FaqRecord = {
+  id: string;
+  question: string;
+  answer: string;
+  group: FaqGroup;
+  order: number;
+  active: boolean;
+};
+
+export type StatRecord = {
+  id: string;
+  label: string;
+  value: number;
+  suffix: string;
+  detail: string;
+  order: number;
+  active: boolean;
+};
+
+export type BatchRecord = {
+  id: string;
+  title: string;
+  entry: string;
+  status: string;
+  note: string;
+  order: number;
+  active: boolean;
+};
+
+export type TestimonialRecord = {
+  id: string;
+  quote: string;
+  name: string;
+  entry: string;
+  year: string;
+  order: number;
+  active: boolean;
+};
+
 export type SiteContent = {
+  settings: SiteSettings;
   leadership: LeadershipDesk[];
   team: TeamMember[];
   gallery: GalleryItem[];
@@ -137,6 +233,17 @@ export type SiteContent = {
   facilities: Facility[];
   blog: BlogPost[];
   news: NewsItem[];
+  categories: CategoryRecord[];
+  exams: ExamRecord[];
+  programs: ProgramRecord[];
+  trainingModules: TrainingModuleRecord[];
+  fitnessProtocols: FitnessProtocolRecord[];
+  screeningChecks: ScreeningCheck[];
+  schedule: ScheduleSlot[];
+  faqs: FaqRecord[];
+  stats: StatRecord[];
+  batches: BatchRecord[];
+  testimonials: TestimonialRecord[];
   enquiries: Enquiry[];
 };
 
@@ -168,4 +275,10 @@ export const newsCategoryLabels: Record<NewsCategory, string> = {
   Admission: "Admission",
   Examination: "Examination",
   Academy: "Academy",
+};
+
+export const faqGroupLabels: Record<FaqGroup, string> = {
+  admission: "Admission",
+  exams: "Examinations",
+  training: "Training",
 };

@@ -3,13 +3,19 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search, Trophy } from "lucide-react";
-import { exams } from "@/lib/exams";
+import type { Exam } from "@/lib/exams";
 import type { ResultEntry } from "@/lib/content/types";
 
-const slugFor = (examName: string) =>
-  exams.find((exam) => exam.name === examName || exam.short === examName)?.slug;
+export function ResultsTable({
+  entries,
+  exams,
+}: {
+  entries: ResultEntry[];
+  exams: Exam[];
+}) {
+  const slugFor = (examName: string) =>
+    exams.find((exam) => exam.name === examName || exam.short === examName)?.slug;
 
-export function ResultsTable({ entries }: { entries: ResultEntry[] }) {
   const [year, setYear] = useState("All");
   const [exam, setExam] = useState("All");
   const [query, setQuery] = useState("");

@@ -1,3 +1,14 @@
+import { site } from "@/lib/site";
+import { categories, exams } from "@/lib/exams";
+import { programs } from "@/lib/programs";
+import {
+  dailySchedule,
+  fitnessProtocols,
+  screeningChecks,
+  trainingModules,
+} from "@/lib/training";
+import { faqs } from "@/lib/faq";
+import { programmeFacts, testimonials, upcomingBatches } from "@/lib/records";
 import type { SiteContent } from "./types";
 
 /**
@@ -521,7 +532,31 @@ Admissions are handled by the academy office, not by agents. Every enquiry submi
   },
 ];
 
+/** Stable id from a label, used for seed records that have no natural id. */
+const seedId = (prefix: string, value: string) =>
+  `${prefix}-${value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")}`;
+
+const ordered = <T extends object>(items: T[]) =>
+  items.map((item, index) => ({
+    ...item,
+    id:
+      (item as { id?: string }).id ??
+      (item as { slug?: string }).slug ??
+      `record-${index + 1}`,
+    order: index + 1,
+    active: true,
+  }));
+
+/**
+ * Seed content. Everything below can be edited in the admin panel; these
+ * values are what the site shows until the academy publishes its own records.
+ */
 export const defaults: SiteContent = {
+  settings: site,
   leadership,
   team,
   gallery,
@@ -529,5 +564,53 @@ export const defaults: SiteContent = {
   facilities,
   blog,
   news,
+  categories: ordered(categories),
+  exams: ordered(exams),
+  programs: ordered(programs),
+  trainingModules: ordered(trainingModules),
+  fitnessProtocols: fitnessProtocols.map((protocol, index) => ({
+    ...protocol,
+    id: seedId("protocol", protocol.force),
+    order: index + 1,
+    active: true,
+  })),
+  screeningChecks: screeningChecks.map((check, index) => ({
+    ...check,
+    id: seedId("check", check.title),
+    order: index + 1,
+    active: true,
+  })),
+  schedule: dailySchedule.map((slot, index) => ({
+    ...slot,
+    id: seedId("slot", `${slot.slot}-${slot.block}`),
+    order: index + 1,
+    active: true,
+  })),
+  faqs: faqs.map((faq, index) => ({
+    id: seedId("faq", faq.q.slice(0, 40)),
+    question: faq.q,
+    answer: faq.a,
+    group: faq.group,
+    order: index + 1,
+    active: true,
+  })),
+  stats: programmeFacts.map((fact, index) => ({
+    ...fact,
+    id: seedId("stat", fact.label),
+    order: index + 1,
+    active: true,
+  })),
+  batches: upcomingBatches.map((batch, index) => ({
+    ...batch,
+    id: seedId("batch", batch.title),
+    order: index + 1,
+    active: true,
+  })),
+  testimonials: testimonials.map((testimonial, index) => ({
+    ...testimonial,
+    id: seedId("testimonial", testimonial.name || String(index + 1)),
+    order: index + 1,
+    active: true,
+  })),
   enquiries: [],
 };

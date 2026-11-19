@@ -4,15 +4,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
+  Activity,
+  BarChart3,
+  CalendarDays,
+  ClipboardList,
+  Clock,
   Dumbbell,
   ExternalLink,
   FileText,
+  Gauge,
+  GraduationCap,
+  HelpCircle,
   Images,
   Inbox,
+  Layers,
   LayoutDashboard,
+  ListChecks,
   LogOut,
   Megaphone,
+  MessageSquareQuote,
   Quote,
+  Settings,
   ShieldCheck,
   Trophy,
   UsersRound,
@@ -20,7 +32,12 @@ import {
 import { logoutAction } from "@/app/admin/actions";
 import { Crest } from "@/components/ui/Crest";
 import type { AdminRole } from "@/lib/admin/roles";
-import { canManageCollection, canViewEnquiries, roleLabels } from "@/lib/admin/roles";
+import {
+  canManageCollection,
+  canManageSettings,
+  canViewEnquiries,
+  roleLabels,
+} from "@/lib/admin/roles";
 import type { CollectionId } from "@/lib/content/types";
 
 const NAV: {
@@ -30,14 +47,27 @@ const NAV: {
   exact?: boolean;
   collection?: CollectionId;
   enquiries?: boolean;
+  settings?: boolean;
 }[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, enquiries: true },
+  { href: "/admin/settings", label: "Site settings", icon: Settings, settings: true },
   { href: "/admin/content/leadership", label: "Leadership desks", icon: Quote, collection: "leadership" },
   { href: "/admin/content/team", label: "Team profiles", icon: UsersRound, collection: "team" },
   { href: "/admin/content/gallery", label: "Gallery", icon: Images, collection: "gallery" },
   { href: "/admin/content/results", label: "Results", icon: Trophy, collection: "results" },
   { href: "/admin/content/facilities", label: "Training estate", icon: Dumbbell, collection: "facilities" },
+  { href: "/admin/content/exams", label: "Examinations", icon: ClipboardList, collection: "exams" },
+  { href: "/admin/content/categories", label: "Exam families", icon: Layers, collection: "categories" },
+  { href: "/admin/content/programs", label: "Programs", icon: GraduationCap, collection: "programs" },
+  { href: "/admin/content/trainingModules", label: "Training modules", icon: Activity, collection: "trainingModules" },
+  { href: "/admin/content/fitnessProtocols", label: "Fitness protocols", icon: Gauge, collection: "fitnessProtocols" },
+  { href: "/admin/content/screeningChecks", label: "Screening checks", icon: ListChecks, collection: "screeningChecks" },
+  { href: "/admin/content/schedule", label: "Daily schedule", icon: Clock, collection: "schedule" },
+  { href: "/admin/content/faqs", label: "FAQs", icon: HelpCircle, collection: "faqs" },
+  { href: "/admin/content/stats", label: "Programme facts", icon: BarChart3, collection: "stats" },
+  { href: "/admin/content/batches", label: "Upcoming batches", icon: CalendarDays, collection: "batches" },
+  { href: "/admin/content/testimonials", label: "Testimonials", icon: MessageSquareQuote, collection: "testimonials" },
   { href: "/admin/content/blog", label: "Blog", icon: FileText, collection: "blog" },
   { href: "/admin/content/news", label: "News", icon: Megaphone, collection: "news" },
 ];
@@ -58,6 +88,7 @@ export function AdminShell({
   const visibleNav = NAV.filter((item) => {
     if (item.collection) return canManageCollection(user.role, item.collection);
     if (item.enquiries) return canViewEnquiries(user.role);
+    if (item.settings) return canManageSettings(user.role);
     return true;
   });
 

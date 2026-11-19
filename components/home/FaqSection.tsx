@@ -2,9 +2,12 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Accordion } from "@/components/ui/Accordion";
 import { Reveal } from "@/components/ui/Reveal";
-import { faqs } from "@/lib/faq";
+import { published, readContent } from "@/lib/content/store";
 
-export function FaqSection() {
+export async function FaqSection() {
+  const content = await readContent();
+  const faqs = published(content.faqs).map((faq) => ({ q: faq.question, a: faq.answer }));
+
   return (
     <section className="relative bg-paper py-20 lg:py-28">
       <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">
