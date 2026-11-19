@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { addEnquiry } from "@/lib/content/store";
 
 export const runtime = "nodejs";
 
@@ -82,10 +83,39 @@ export async function POST(request: Request) {
     );
   }
 
+  // Every valid enquiry is written to the academy inbox first, so it survives
+  // even when no delivery webhook is configured.
+  let stored = false;
+  try {
+    await addEnquiry({
+      studentName,
+      email,
+      mobile,
+      dob,
+      qualification,
+      exam,
+      program,
+      message,
+    });
+    stored = true;
+  } catch {
+    stored = false;
+  }
+
   const webhook = process.env.ENQUIRY_WEBHOOK_URL;
 
   if (!webhook) {
-    return NextResponse.json({ ok: true, delivered: false });
+    if (!stored) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "The enquiry inbox could not be written on this deployment. Please email the admissions office directly.",
+        },
+        { status: 503 },
+      );
+    }
+    return NextResponse.json({ ok: true, delivered: false, stored: true });
   }
 
   try {
@@ -113,7 +143,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ ok: true, delivered: true });
+    return NextResponse.json({ ok: true, delivered: true, stored });
   } catch {
     return NextResponse.json(
       { ok: false, error: "The enquiry service is unreachable. Please try again." },

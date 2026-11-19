@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Oswald, Rajdhani } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { ScrollToTop } from "@/components/layout/ScrollToTop";
-import { BootLoader } from "@/components/layout/BootLoader";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { site } from "@/lib/site";
 
 const display = Oswald({
@@ -100,11 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <BootLoader />
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <ScrollToTop />
+        <SiteChrome>{children}</SiteChrome>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organisation) }}

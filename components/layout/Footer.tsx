@@ -6,9 +6,15 @@ import { site } from "@/lib/site";
 
 const academyLinks = [
   { label: "About the Academy", href: "/about" },
+  { label: "Our Team", href: "/team" },
   { label: "Training Programs", href: "/programs" },
   { label: "Physical Training", href: "/physical-training" },
   { label: "Examination Directory", href: "/exams" },
+  { label: "Blog", href: "/blog" },
+  { label: "News", href: "/news" },
+  { label: "Results", href: "/results" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Eligibility Calculator", href: "/eligibility-calculator" },
   { label: "Admission Enquiry", href: "/admission" },
 ];
 
@@ -129,6 +135,15 @@ export function Footer() {
             <div className="flex flex-wrap items-center gap-5">
               <Link href="/exams" className="transition-colors hover:text-white/70">
                 Examination directory
+              </Link>
+              <Link href="/blog" className="transition-colors hover:text-white/70">
+                Blog
+              </Link>
+              <Link href="/news" className="transition-colors hover:text-white/70">
+                News
+              </Link>
+              <Link href="/gallery" className="transition-colors hover:text-white/70">
+                Gallery
               </Link>
               <Link href="/admission" className="transition-colors hover:text-white/70">
                 Admission

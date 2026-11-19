@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Schematic of the obstacle course, ditch and jump area">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a3327"/>
+      <stop offset="1" stop-color="#0b1410"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#F4F6F2" stroke-opacity=".05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <g fill="none" stroke="#556B2F" stroke-opacity=".4" stroke-width="1.3">
+    <path d="M-40 300c220-70 360-40 520 10s360 54 760-14"/>
+    <path d="M-40 348c230-60 370-30 530 18s350 44 750-22"/>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".55" stroke-width="3" fill="none">
+    <path d="M700 560V330h170v230"/>
+    <path d="M700 380h170M700 430h170M700 480h170M700 530h170"/>
+    <path d="M700 330l170 230M870 330L700 560"/>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".5" stroke-width="2.4" fill="none">
+    <path d="M120 610h260M120 610v-46M380 610v-46"/>
+    <path d="M120 700h260M120 700v46M380 700v46"/>
+  </g>
+  <g fill="#F4F6F2" fill-opacity=".5">
+    <path d="M180 566l40-26 40 26z"/>
+  </g>
+  <g stroke="#556B2F" stroke-width="2" fill="none" stroke-dasharray="6 6">
+    <path d="M1180 610 900 610"/>
+    <path d="M1180 700 900 700"/>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".5" font-size="13" letter-spacing="2">
+    <text x="140" y="590">LONG JUMP PIT</text>
+    <text x="140" y="682">HIGH JUMP APPROACH</text>
+    <text x="700" y="596">CLIMBING WALL / ROPE NET</text>
+    <text x="470" y="672">9-FT DITCH</text>
+    <text x="470" y="696" fill-opacity=".3">CLEARANCE DRILL</text>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".3" stroke-width="1.5" fill="none">
+    <path d="M420 610h30v90h-30M450 640h40"/>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".4" font-size="15" letter-spacing="3">
+    <text x="56" y="742">PLATE 03</text>
+    <text x="56" y="768" font-size="12" fill-opacity=".28">OBSTACLE &amp; JUMP AREA · SCHEMATIC</text>
+  </g>
+</svg>

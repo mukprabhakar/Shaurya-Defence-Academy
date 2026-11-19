@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Schematic of an academy instruction room">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a3327"/>
+      <stop offset="1" stop-color="#0c1510"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#F4F6F2" stroke-opacity=".05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <g stroke="#F4F6F2" stroke-opacity=".5" stroke-width="2.6" fill="none">
+    <path d="M150 240h900v320H150z"/>
+    <path d="M150 560l-40 120M1050 560l40 120"/>
+    <path d="M260 240v320M940 240v320"/>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".35" stroke-width="2" fill="none">
+    <path d="M300 340h180M300 380h120M620 340h140M620 380h200M620 420h90"/>
+  </g>
+  <g fill="none" stroke="#F4F6F2" stroke-opacity=".45" stroke-width="2.2">
+    <path d="M230 620h100v50H230zM400 620h100v50H400zM570 620h100v50H570zM740 620h100v50H740z"/>
+    <path d="M230 670v50M330 670v50M400 670v50M500 670v50M570 670v50M670 670v50M740 670v50M840 670v50"/>
+  </g>
+  <g fill="#556B2F" fill-opacity=".5">
+    <rect x="150" y="240" width="6" height="320"/>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".5" font-size="13" letter-spacing="2">
+    <text x="150" y="214">INSTRUCTION WALL · PAPER PATTERN</text>
+    <text x="230" y="600">DESK ROWS</text>
+    <text x="150" y="742">CAPACITY BY BATCH · MOCK TEST LAYOUT</text>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".4" font-size="15" letter-spacing="3">
+    <text x="56" y="742">PLATE 05</text>
+    <text x="56" y="768" font-size="12" fill-opacity=".28">INSTRUCTION ROOM · SCHEMATIC</text>
+  </g>
+</svg>

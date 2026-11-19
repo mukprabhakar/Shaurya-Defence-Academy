@@ -84,6 +84,7 @@ export function AdmissionForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [delivered, setDelivered] = useState(true);
+  const [stored, setStored] = useState(false);
   const [serverError, setServerError] = useState("");
 
   const update = (field: keyof FormState) => (
@@ -114,6 +115,7 @@ export function AdmissionForm() {
       const payload = (await response.json()) as {
         ok?: boolean;
         delivered?: boolean;
+        stored?: boolean;
         error?: string;
       };
       if (!response.ok || !payload.ok) {
@@ -122,6 +124,7 @@ export function AdmissionForm() {
         return;
       }
       setDelivered(payload.delivered ?? false);
+      setStored(payload.stored ?? false);
       setStatus("success");
     } catch {
       setServerError("Network error. Check your connection and try again.");
@@ -148,6 +151,21 @@ export function AdmissionForm() {
             The admissions office will respond on {values.email} or {values.mobile} with the next
             available batch and screening slot.
           </p>
+        ) : stored ? (
+          <div className="mt-5 border border-forest/20 bg-paper p-5">
+            <p className="font-display text-sm uppercase tracking-wide text-forest">
+              Recorded in the academy inbox
+            </p>
+            <p className="mt-2 text-[13px] leading-relaxed text-steel">
+              Your enquiry is now in the academy's enquiry register for the admissions office to
+              review. Outbound email notifications are not configured on this deployment, so if the
+              matter is urgent, also call or email{" "}
+              <a href={`mailto:${site.email}`} className="text-olive underline">
+                {site.email}
+              </a>
+              .
+            </p>
+          </div>
         ) : (
           <div className="mt-5 border border-forest/20 bg-paper p-5">
             <p className="font-display text-sm uppercase tracking-wide text-forest">

@@ -6,7 +6,10 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TrainingCards } from "@/components/physical/TrainingCards";
 import { dailySchedule, fitnessProtocols, screeningChecks } from "@/lib/training";
+import { published, readContent } from "@/lib/content/store";
 import { site } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Physical Training",
@@ -16,7 +19,10 @@ export const metadata: Metadata = {
   openGraph: { url: "/physical-training", title: "Physical Training | Shaurya Defence Academy" },
 };
 
-export default function PhysicalTrainingPage() {
+export default async function PhysicalTrainingPage() {
+  const content = await readContent();
+  const facilities = published(content.facilities);
+
   return (
     <>
       <section className="camo-field relative overflow-hidden pb-16 pt-32 lg:pb-20 lg:pt-40">
@@ -120,6 +126,64 @@ export default function PhysicalTrainingPage() {
           </div>
           <p className="mt-4 text-[12px] leading-relaxed text-white/40">
             {site.disclaimer}
+          </p>
+        </div>
+      </section>
+
+      <section id="training-estate" className="bg-paper py-20 lg:py-24">
+        <div className="container-x">
+          <SectionHeading
+            eyebrow="Training estate"
+            title="Ground, track and equipment."
+            intro="Every station below exists because a service measures something at it. Dimensions and equipment inventories are confirmed at the campus visit; the plates show what each environment is set up to do."
+          />
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {facilities.map((facility, index) => (
+              <Reveal
+                as="article"
+                key={facility.id}
+                delay={Math.min(index * 0.05, 0.2)}
+                className="group flex flex-col overflow-hidden border border-forest/12 bg-white"
+              >
+                <div className="relative aspect-[16/9] overflow-hidden bg-forest">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={facility.image}
+                    alt={`${facility.title} — schematic plate`}
+                    loading={index < 2 ? "eager" : "lazy"}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-tactical group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute left-4 top-4 border border-white/25 bg-forest/75 px-2.5 py-1 font-mono text-[8.5px] uppercase tracking-[0.18em] text-white/75 backdrop-blur-sm">
+                    {facility.category}
+                  </span>
+                  <span className="absolute bottom-4 right-4 font-mono text-[8.5px] uppercase tracking-[0.2em] text-white/45">
+                    Plate {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-6 lg:p-7">
+                  <h3 className="font-display text-lg uppercase tracking-wide text-forest">
+                    {facility.title}
+                  </h3>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-steel">{facility.detail}</p>
+                  <ul className="mt-5 flex-1 space-y-2 border-t border-forest/10 pt-4">
+                    {facility.specs.map((spec) => (
+                      <li
+                        key={spec}
+                        className="flex gap-2.5 text-[12.5px] leading-relaxed text-forest/75"
+                      >
+                        <span className="mt-2 h-1 w-1 shrink-0 bg-olive" aria-hidden="true" />
+                        {spec}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <p className="mt-8 max-w-3xl text-[12px] leading-relaxed text-steel/80">
+            Equipment lists describe the standard the training programme requires at each station.
+            The academy publishes a facility only once it is available to a batch, and the admissions
+            office confirms the current campus provision before enrolment.
           </p>
         </div>
       </section>

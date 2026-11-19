@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Schematic elevation of the academy campus entrance">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#162e22"/>
+      <stop offset="1" stop-color="#0a120e"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#F4F6F2" stroke-opacity=".05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <g fill="none" stroke="#556B2F" stroke-opacity=".4" stroke-width="1.3">
+    <path d="M-40 660c200-70 360-40 540 12s380 50 740-30"/>
+    <path d="M-40 712c220-60 380-30 560 20s360 40 720-40"/>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".5" stroke-width="2.6" fill="none">
+    <path d="M120 560V330h240v230M860 560V330h240v230"/>
+    <path d="M120 330h240M860 330h240"/>
+    <path d="M360 560V420h240v140M600 560V420h240v140"/>
+    <path d="M360 420h480"/>
+    <path d="M120 560h960"/>
+    <path d="M600 420v-70"/>
+  </g>
+  <g fill="#556B2F" fill-opacity=".65">
+    <rect x="150" y="370" width="180" height="120"/>
+    <rect x="890" y="370" width="180" height="120"/>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".4" stroke-width="2" fill="none">
+    <path d="M480 560v-70h220v70M480 520h220"/>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".25" stroke-width="1.6" stroke-dasharray="6 8" fill="none">
+    <path d="M600 700l-180-140M600 700l180-140"/>
+    <path d="M540 700h120"/>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".5" font-size="13" letter-spacing="2">
+    <text x="120" y="310">GATEHOUSE</text>
+    <text x="860" y="310">GATEHOUSE</text>
+    <text x="440" y="600">APPROACH ROAD · SPEED LIMIT 20</text>
+    <text x="120" y="624" fill-opacity=".3">VISITOR REGISTER · SECURITY POST</text>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".4" font-size="15" letter-spacing="3">
+    <text x="56" y="742">PLATE 06</text>
+    <text x="56" y="768" font-size="12" fill-opacity=".28">CAMPUS ENTRANCE · ELEVATION</text>
+  </g>
+</svg>

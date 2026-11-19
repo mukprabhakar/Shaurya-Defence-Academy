@@ -6,12 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { Crest } from "@/components/ui/Crest";
 import { categories, examsByCategory, exams } from "@/lib/exams";
-import { primaryNav, site } from "@/lib/site";
+import { moreNav, primaryNav, site } from "@/lib/site";
 
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -27,6 +28,7 @@ export function Header() {
 
   useEffect(() => {
     setMegaOpen(false);
+    setMoreOpen(false);
     setMobileOpen(false);
   }, [pathname]);
 
@@ -34,6 +36,7 @@ export function Header() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMegaOpen(false);
+        setMoreOpen(false);
         setMobileOpen(false);
       }
     };
@@ -154,6 +157,44 @@ export function Header() {
                 </div>
               );
             })}
+
+            <div className="relative">
+              <button
+                type="button"
+                onMouseEnter={() => setMoreOpen(true)}
+                onFocus={() => setMoreOpen(true)}
+                onClick={() => setMoreOpen((value) => !value)}
+                aria-expanded={moreOpen}
+                aria-haspopup="true"
+                className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors ${
+                  moreOpen || solid ? "text-olive" : "text-white"
+                }`}
+              >
+                More
+                <ChevronDown
+                  size={13}
+                  className={`transition-transform ${moreOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+              {moreOpen ? (
+                <div
+                  className="absolute right-[-16px] top-full w-[248px] border border-forest/15 bg-paper p-2 shadow-plaque"
+                  onMouseLeave={() => setMoreOpen(false)}
+                >
+                  {moreNav.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="block px-3 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-forest/75 transition-colors hover:bg-white hover:text-olive"
+                      aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex">
@@ -276,7 +317,7 @@ export function Header() {
           </div>
           <div className="container-x flex-1 overflow-y-auto pb-12">
             <nav aria-label="Mobile" className="divide-y divide-white/10 border-y border-white/10">
-              {primaryNav.map((item) => (
+              {[...primaryNav, ...moreNav].map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}

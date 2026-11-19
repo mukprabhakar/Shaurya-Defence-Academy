@@ -1,0 +1,176 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { collectionById } from "@/lib/admin/collections";
+import {
+  authenticate,
+  createSession,
+  destroySession,
+  requireAdmin,
+  requireCollectionAccess,
+  requireEnquiryAccess,
+} from "@/lib/admin/auth";
+import {
+  deleteEnquiry,
+  isCollection,
+  setEnquiryStatus,
+  updateContent,
+} from "@/lib/content/store";
+import type { EnquiryStatus } from "@/lib/content/types";
+
+const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+
+/** Keeps public URLs unique inside a collection without changing an existing record's slug. */
+function uniqueSlug(list: Array<Record<string, unknown>>, slugField: string, desired: string, id?: string) {
+  const taken = new Set(
+    list
+      .filter((item) => item.id !== id)
+      .map((item) => String(item[slugField] ?? "").toLowerCase()),
+  );
+  let candidate = desired || "entry";
+  let suffix = 2;
+  while (taken.has(candidate.toLowerCase())) {
+    candidate = `${desired || "entry"}-${suffix}`;
+    suffix += 1;
+  }
+  return candidate;
+}
+
+export async function loginAction(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+
+  if (!email || !password) redirect("/admin/login?error=missing");
+
+  const account = authenticate(email, password);
+  if (!account) redirect("/admin/login?error=invalid");
+
+  createSession(account);
+  redirect("/admin");
+}
+
+export async function logoutAction() {
+  destroySession();
+  redirect("/admin/login");
+}
+
+export async function saveItemAction(formData: FormData) {
+  const collection = String(formData.get("collection") ?? "");
+  const id = String(formData.get("id") ?? "");
+  const config = collectionById(collection);
+  if (!config || !isCollection(collection)) redirect("/admin");
+
+  requireCollectionAccess(collection);
+
+  const values: Record<string, unknown> = {};
+
+  for (const field of config.fields) {
+    const raw = formData.get(field.name);
+
+    if (field.type === "checkbox") {
+      values[field.name] = raw === "on";
+    } else if (field.type === "number") {
+      const parsed = Number(String(raw ?? ""));
+      values[field.name] = Number.isFinite(parsed) ? parsed : 0;
+    } else if (field.type === "lines") {
+      values[field.name] = String(raw ?? "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+    } else {
+      values[field.name] = String(raw ?? "").trim();
+    }
+  }
+
+  const missing = config.fields.find(
+    (field) => field.required && !String(values[field.name] ?? "").trim(),
+  );
+
+  if (missing) {
+    redirect(`/admin/content/${collection}/${id || "new"}?error=${encodeURIComponent(missing.label)}`);
+  }
+
+  const isNew = !id || id === "new";
+
+  await updateContent((content) => {
+    const list = content[collection] as unknown as Array<Record<string, unknown>>;
+
+    if (config.slugField) {
+      const supplied = slugify(String(values[config.slugField] ?? ""));
+      const fallback = slugify(String(values[config.titleField] ?? "")) || "entry";
+      values[config.slugField] = uniqueSlug(
+        list,
+        config.slugField,
+        supplied || fallback,
+        isNew ? undefined : id,
+      );
+    }
+
+    if (isNew) {
+      list.push({ ...values, id: randomUUID() });
+      return;
+    }
+
+    const index = list.findIndex((item) => item.id === id);
+    if (index >= 0) list[index] = { ...list[index], ...values, id };
+  });
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/content/${collection}`);
+  revalidatePath(config.publicHref.split("#")[0]);
+
+  redirect(`/admin/content/${collection}?saved=1`);
+}
+
+export async function deleteItemAction(formData: FormData) {
+  const collection = String(formData.get("collection") ?? "");
+  const id = String(formData.get("id") ?? "");
+  const config = collectionById(collection);
+  if (!config || !isCollection(collection)) redirect("/admin");
+
+  requireCollectionAccess(collection);
+
+  await updateContent((content) => {
+    const list = content[collection] as unknown as Array<Record<string, unknown>>;
+    const index = list.findIndex((item) => item.id === id);
+    if (index >= 0) list.splice(index, 1);
+  });
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/content/${collection}`);
+  revalidatePath(config.publicHref.split("#")[0]);
+
+  redirect(`/admin/content/${collection}?deleted=1`);
+}
+
+export async function updateEnquiryAction(formData: FormData) {
+  requireEnquiryAccess();
+
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "") as EnquiryStatus;
+  if (!id || !["NEW", "CONTACTED", "CLOSED"].includes(status)) redirect("/admin/enquiries");
+
+  await setEnquiryStatus(id, status);
+  revalidatePath("/admin/enquiries");
+  revalidatePath("/admin");
+  redirect("/admin/enquiries?saved=1");
+}
+
+export async function deleteEnquiryAction(formData: FormData) {
+  requireEnquiryAccess();
+
+  const id = String(formData.get("id") ?? "");
+  if (id) await deleteEnquiry(id);
+
+  revalidatePath("/admin/enquiries");
+  revalidatePath("/admin");
+  redirect("/admin/enquiries?deleted=1");
+}

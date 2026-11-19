@@ -11,6 +11,9 @@ next-env.d.ts
 # production
 /build
 
+# runtime content written by the admin panel (contains enquiry data)
+/data/
+
 # local env files
 .env*.local
 .env

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Schematic of the morning flag ceremony formation">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b3527"/>
+      <stop offset="1" stop-color="#0b1410"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#F4F6F2" stroke-opacity=".05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <g fill="none" stroke="#556B2F" stroke-opacity=".4" stroke-width="1.3">
+    <path d="M-40 620c200-60 380-30 560 18s380 46 740-26"/>
+    <path d="M-40 676c220-52 390-22 570 22s360 38 720-34"/>
+    <path d="M-40 730c240-42 400-12 580 26s350 30 710-42"/>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".55" stroke-width="4" fill="none">
+    <path d="M760 190v380"/>
+    <path d="M742 570h36"/>
+  </g>
+  <g fill="#F4F6F2" fill-opacity=".08" stroke="#F4F6F2" stroke-opacity=".45" stroke-width="2">
+    <rect x="762" y="198" width="132" height="28"/>
+    <rect x="762" y="226" width="132" height="28"/>
+    <rect x="762" y="254" width="132" height="28"/>
+  </g>
+  <g stroke="#556B2F" stroke-width="1.6" fill="none" stroke-opacity=".8">
+    <path d="M762 212h132M762 240h132M762 268h132"/>
+  </g>
+  <g fill="#F4F6F2" fill-opacity=".55">
+    <circle cx="220" cy="520" r="4"/><circle cx="270" cy="520" r="4"/><circle cx="320" cy="520" r="4"/><circle cx="370" cy="520" r="4"/><circle cx="420" cy="520" r="4"/>
+    <circle cx="220" cy="548" r="4"/><circle cx="270" cy="548" r="4"/><circle cx="320" cy="548" r="4"/><circle cx="370" cy="548" r="4"/><circle cx="420" cy="548" r="4"/>
+    <circle cx="220" cy="576" r="4"/><circle cx="270" cy="576" r="4"/><circle cx="320" cy="576" r="4"/><circle cx="370" cy="576" r="4"/><circle cx="420" cy="576" r="4"/>
+    <circle cx="220" cy="604" r="4"/><circle cx="270" cy="604" r="4"/><circle cx="320" cy="604" r="4"/><circle cx="370" cy="604" r="4"/><circle cx="420" cy="604" r="4"/>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".2" stroke-width="1.2" fill="none">
+    <path d="M200 660h620"/>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".5" font-size="13" letter-spacing="2">
+    <text x="220" y="496">BATCH FORMATION</text>
+    <text x="760" y="330">FLAG MAST</text>
+    <text x="220" y="690" fill-opacity=".3">MORNING ASSEMBLY · 06:15</text>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".4" font-size="15" letter-spacing="3">
+    <text x="56" y="742">PLATE 07</text>
+    <text x="56" y="768" font-size="12" fill-opacity=".28">FLAG CEREMONY · SCHEMATIC</text>
+  </g>
+</svg>

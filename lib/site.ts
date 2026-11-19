@@ -28,5 +28,14 @@ export const primaryNav: NavItem[] = [
   { label: "Admission", href: "/admission" },
 ];
 
+export const moreNav: NavItem[] = [
+  { label: "Blog", href: "/blog" },
+  { label: "News", href: "/news" },
+  { label: "Results", href: "/results" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Our Team", href: "/team" },
+  { label: "Eligibility Calculator", href: "/eligibility-calculator" },
+];
+
 export const contactNote =
   "Contact details shown here are placeholders for the academy administration to replace before launch.";

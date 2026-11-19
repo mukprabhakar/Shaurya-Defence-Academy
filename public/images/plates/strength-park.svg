@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Schematic of the outdoor pull-up and strength park">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172f22"/>
+      <stop offset="1" stop-color="#0b1410"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#F4F6F2" stroke-opacity=".05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <g fill="none" stroke="#556B2F" stroke-opacity=".45" stroke-width="1.4">
+    <path d="M-40 640c200-80 360-50 540 10s380 60 740-30"/>
+    <path d="M-40 700c220-70 380-40 560 20s360 50 720-40"/>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".55" stroke-width="4" fill="none">
+    <path d="M180 560V250h300v310"/>
+    <path d="M180 300h300"/>
+    <path d="M240 300v-30M330 300v-30M420 300v-30"/>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".45" stroke-width="3" fill="none">
+    <path d="M620 560V400h230v160"/>
+    <path d="M640 440h190M640 480h190"/>
+    <path d="M760 560v-80h60v80"/>
+  </g>
+  <g stroke="#556B2F" stroke-opacity=".9" stroke-width="2" fill="none">
+    <path d="M180 560h300M620 560h230"/>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".5" font-size="13" letter-spacing="2">
+    <text x="180" y="596">PULL-UP BARS · 3 GRIPS</text>
+    <text x="620" y="596">PARALLEL BARS &amp; BENCHES</text>
+    <text x="180" y="620" fill-opacity=".3">DEAD HANG · ASSISTED LADDER</text>
+    <text x="620" y="620" fill-opacity=".3">CHEST EXPANSION · CORE</text>
+  </g>
+  <g stroke="#F4F6F2" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="5 7" fill="none">
+    <path d="M520 250v310"/>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".4" font-size="15" letter-spacing="3">
+    <text x="56" y="742">PLATE 04</text>
+    <text x="56" y="768" font-size="12" fill-opacity=".28">STRENGTH PARK · SCHEMATIC</text>
+  </g>
+</svg>

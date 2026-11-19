@@ -1,16 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, Compass, Flag, HeartHandshake, Shield, Target } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Compass,
+  Flag,
+  HeartHandshake,
+  Quote,
+  Shield,
+  Target,
+  Users,
+} from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GlobeScene } from "@/components/three/SceneShell";
+import { published, readContent } from "@/lib/content/store";
 import { site } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "About the Academy",
   description:
-    "The academy's mission, vision, core values, academic and physical training methodology, mentorship structure and facility standards.",
+    "The academy's vision, mission, values and leadership — messages from the Chairman, Managing Director and directors, plus the academic and physical training methodology.",
   alternates: { canonical: "/about" },
   openGraph: { url: "/about", title: "About the Academy | Shaurya Defence Academy" },
 };
@@ -41,6 +54,20 @@ const values = [
     body: "Service is the purpose of the training, not a slogan attached to it. Every batch is oriented to the responsibility of uniform.",
     icon: Target,
   },
+];
+
+const missionPoints = [
+  "Verify age, qualification, stream and physical measurement before a batch is allotted.",
+  "Teach to the notified paper pattern and mark weight of the target examination.",
+  "Condition the ground to the exact distances and stations each service measures.",
+  "State plainly what the academy can influence and what the selection authority decides.",
+];
+
+const visionPoints = [
+  "A candidate and a family understand the entry before they pay for preparation.",
+  "Eligibility is screened early, so no one trains for a post they cannot hold.",
+  "Physical standards are treated as published criteria, not as motivation.",
+  "Selection claims are published only where a record exists to support them.",
 ];
 
 const academicMethod = [
@@ -89,7 +116,11 @@ const physicalMethod = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const content = await readContent();
+  const desks = published(content.leadership);
+  const teamCount = published(content.team).length;
+
   return (
     <>
       <section className="camo-field relative overflow-hidden pb-16 pt-32 lg:pb-20 lg:pt-40">
@@ -108,6 +139,15 @@ export default function AboutPage() {
             Armed Police Forces, state police and military schools — organised around how each
             authority actually selects.
           </p>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link href="/team" className="btn-white">
+              Meet the team
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <Link href="#leadership" className="btn-ghost-light">
+              From the desks
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -144,8 +184,7 @@ export default function AboutPage() {
           </div>
           <div className="lg:col-span-5">
             <Reveal delay={0.1}>
-              <div className="border border-forest/12 bg-forest p-6">
-                <div className="tactical-grid-light absolute inset-0 opacity-0" aria-hidden="true" />
+              <div className="relative border border-forest/12 bg-forest p-6">
                 <p className="font-mono text-[9.5px] uppercase tracking-[0.24em] text-white/40">
                   Training philosophy
                 </p>
@@ -177,28 +216,154 @@ export default function AboutPage() {
       </section>
 
       <section className="bg-white py-20 lg:py-24">
-        <div className="container-x grid gap-px border border-forest/12 bg-forest/12 md:grid-cols-2">
-          <div className="bg-white p-8 lg:p-10">
-            <span className="eyebrow">Mission</span>
-            <h2 className="mt-4 font-display text-2xl uppercase leading-tight tracking-wide text-forest">
-              Accurate preparation, honestly delivered.
-            </h2>
-            <p className="mt-4 text-[14.5px] leading-relaxed text-steel">
-              To prepare candidates for defence, paramilitary, police and military-school entries
-              through notification-aligned academic teaching, disciplined physical conditioning and
-              interview coaching — while stating clearly what the academy can and cannot influence.
-            </p>
+        <div className="container-x">
+          <SectionHeading
+            eyebrow="Vision & mission"
+            title="What the academy is for."
+            intro="A statement of purpose that the admissions office, the classroom and the ground are held to."
+          />
+
+          <div className="mt-12 grid gap-px border border-forest/12 bg-forest/12 lg:grid-cols-2">
+            <div className="bg-white p-8 lg:p-10">
+              <div className="flex items-center justify-between gap-4">
+                <span className="eyebrow">Mission</span>
+                <span className="font-mono text-[10px] tracking-[0.2em] text-forest/25">01</span>
+              </div>
+              <h2 className="mt-4 font-display text-2xl uppercase leading-tight tracking-wide text-forest">
+                Accurate preparation, honestly delivered.
+              </h2>
+              <p className="mt-4 text-[14.5px] leading-relaxed text-steel">
+                To prepare candidates for defence, paramilitary, police and military-school entries
+                through notification-aligned academic teaching, disciplined physical conditioning and
+                interview coaching — while stating clearly what the academy can and cannot influence.
+              </p>
+              <ul className="mt-6 space-y-3 border-t border-forest/10 pt-5">
+                {missionPoints.map((point) => (
+                  <li key={point} className="flex gap-3 text-[13.5px] leading-relaxed text-steel">
+                    <span className="mt-2 h-1 w-1 shrink-0 bg-olive" aria-hidden="true" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-paper p-8 lg:p-10">
+              <div className="flex items-center justify-between gap-4">
+                <span className="eyebrow">Vision</span>
+                <span className="font-mono text-[10px] tracking-[0.2em] text-forest/25">02</span>
+              </div>
+              <h2 className="mt-4 font-display text-2xl uppercase leading-tight tracking-wide text-forest">
+                A trusted first step into uniform.
+              </h2>
+              <p className="mt-4 text-[14.5px] leading-relaxed text-steel">
+                To be the academy a family turns to when a young candidate needs a structured path from
+                school classroom to selection centre — with eligibility verified before training
+                begins, and no promise of a result the candidate must still earn.
+              </p>
+              <ul className="mt-6 space-y-3 border-t border-forest/10 pt-5">
+                {visionPoints.map((point) => (
+                  <li key={point} className="flex gap-3 text-[13.5px] leading-relaxed text-steel">
+                    <span className="mt-2 h-1 w-1 shrink-0 bg-olive" aria-hidden="true" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <div className="bg-white p-8 lg:p-10">
-            <span className="eyebrow">Vision</span>
-            <h2 className="mt-4 font-display text-2xl uppercase leading-tight tracking-wide text-forest">
-              A trusted first step into uniform.
-            </h2>
-            <p className="mt-4 text-[14.5px] leading-relaxed text-steel">
-              To be the academy a family turns to when a young candidate needs a structured path from
-              school classroom to selection centre — with eligibility verified before training
-              begins, and no promise of a result the candidate must still earn.
+        </div>
+      </section>
+
+      <section id="leadership" className="camo-field relative overflow-hidden py-20 text-white lg:py-28">
+        <div className="noise-layer" aria-hidden="true" />
+        <div className="tactical-grid-light absolute inset-0 opacity-50" aria-hidden="true" />
+        <div className="container-x relative">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-olive" aria-hidden="true" />
+                <span className="eyebrow-light">From the desks</span>
+              </div>
+              <h2 className="display-lg mt-5 text-white">
+                The people accountable
+                <br />
+                for the standard.
+              </h2>
+              <p className="mt-5 text-[15px] leading-relaxed text-white/60">
+                Government, operations, academics and training each carry a distinct responsibility.
+                These notes state what each desk is answerable for — not a message drafted for a
+                brochure.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 border border-white/15 px-5 py-4">
+              <Users size={18} className="text-white/50" aria-hidden="true" />
+              <div>
+                <p className="font-display text-xl leading-none">{teamCount || "—"}</p>
+                <p className="mt-1 font-mono text-[8.5px] uppercase tracking-[0.18em] text-white/40">
+                  Appointments published
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-px border border-white/15 bg-white/15 lg:grid-cols-2">
+            {desks.map((desk, index) => (
+              <Reveal
+                as="article"
+                key={desk.id}
+                delay={Math.min(index * 0.06, 0.24)}
+                className="relative bg-[#112117] p-7 lg:p-9"
+              >
+                <span className="font-mono text-[9.5px] tracking-[0.22em] text-white/30">
+                  DESK {String(index + 1).padStart(2, "0")}
+                </span>
+                <Quote size={22} className="mt-6 text-olive" aria-hidden="true" />
+                <h3 className="mt-4 font-display text-xl uppercase tracking-wide text-white">
+                  {desk.role}
+                </h3>
+                {desk.name ? (
+                  <p className="mt-1 font-display text-sm uppercase tracking-[0.16em] text-olive">
+                    {desk.name}
+                  </p>
+                ) : null}
+                <p className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.18em] text-white/40">
+                  {desk.appointment}
+                </p>
+                <div className="mt-5 space-y-3 text-[13.5px] leading-relaxed text-white/65">
+                  {desk.message
+                    .split(/\n{2,}/)
+                    .filter(Boolean)
+                    .map((paragraph) => (
+                      <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+                    ))}
+                </div>
+                <div className="mt-6 flex items-center gap-3 border-t border-white/12 pt-4">
+                  <span className="h-px flex-1 bg-white/15" aria-hidden="true" />
+                  <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/40">
+                    Office of the {desk.role}
+                  </span>
+                </div>
+              </Reveal>
+            ))}
+            {desks.length === 0 ? (
+              <p className="bg-[#112117] p-8 text-[13.5px] text-white/50 lg:col-span-2">
+                Leadership notes have not been published yet.
+              </p>
+            ) : null}
+          </div>
+
+          <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/12 pt-6 sm:flex-row sm:items-center">
+            <p className="max-w-xl text-[12px] leading-relaxed text-white/40">
+              Names, photographs and formal designations are published only after the academy confirms
+              each appointment. Desk notes are reviewed whenever eligibility rules or training
+              standards change.
             </p>
+            <Link
+              href="/team"
+              className="inline-flex items-center gap-2 border-b border-olive pb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-white hover:text-white/70"
+            >
+              Team & appointments
+              <ArrowRight size={12} aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
@@ -309,6 +474,13 @@ export default function AboutPage() {
               cannot verify. Teaching staff are introduced at counselling and at the start of each
               batch.
             </p>
+            <Link
+              href="/team"
+              className="mt-6 inline-flex items-center gap-2 border-b border-olive pb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-forest hover:text-olive"
+            >
+              Appointments and responsibilities
+              <ArrowRight size={12} aria-hidden="true" />
+            </Link>
           </div>
           <div className="lg:col-span-7">
             <div className="grid gap-px border border-forest/12 bg-forest/12 sm:grid-cols-3">
@@ -347,6 +519,12 @@ export default function AboutPage() {
             eyebrow="Infrastructure & facilities"
             title="What the programme requires."
             intro="Training dictates the facility. These are the environments the four tracks depend on; the specific campus provision is confirmed during counselling and at the campus visit."
+            action={
+              <Link href="/physical-training#training-estate" className="btn-ghost-dark">
+                Training estate
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            }
           />
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {[

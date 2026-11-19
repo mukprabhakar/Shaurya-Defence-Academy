@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Schematic of the measured running track with distance markers">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#162d21"/>
+      <stop offset="1" stop-color="#0a120e"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#F4F6F2" stroke-opacity=".05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <g fill="none" stroke="#556B2F" stroke-opacity=".45" stroke-width="1.4">
+    <path d="M-40 610c220-90 380-60 560 0s400 70 720-40"/>
+    <path d="M-40 664c230-80 390-50 570 10s390 60 710-50"/>
+    <path d="M-40 718c240-70 400-40 580 20s380 50 700-60"/>
+  </g>
+  <g fill="none" stroke="#F4F6F2" stroke-opacity=".5" stroke-width="2.2">
+    <path d="M170 520c0-150 150-230 340-230s330 80 330 230-140 220-330 220-340-70-340-220Z"/>
+    <path d="M215 520c0-128 132-196 300-196s292 68 292 196-124 188-292 188-300-60-300-188Z"/>
+    <path d="M260 520c0-106 114-162 260-162s254 56 254 162-108 156-254 156-260-50-260-156Z"/>
+    <path d="M305 520c0-84 96-128 220-128s216 44 216 128-92 124-216 124-220-40-220-124Z"/>
+  </g>
+  <g stroke="#556B2F" stroke-opacity=".9" stroke-width="2" stroke-dasharray="8 8" fill="none">
+    <path d="M170 520h690"/>
+  </g>
+  <g fill="#F4F6F2" fill-opacity=".55">
+    <circle cx="170" cy="520" r="5"/><circle cx="860" cy="520" r="5"/>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".55" font-size="14" letter-spacing="2">
+    <text x="196" y="500">START / FINISH</text>
+    <text x="620" y="742">1.6 KM · 2.4 KM · 4.8 KM · 5 KM MEASURED EFFORTS</text>
+  </g>
+  <g font-family="ui-monospace, monospace" fill="#F4F6F2" fill-opacity=".4" font-size="15" letter-spacing="3">
+    <text x="56" y="742">PLATE 02</text>
+    <text x="56" y="768" font-size="12" fill-opacity=".28">RUNNING TRACK · SCHEMATIC</text>
+  </g>
+</svg>

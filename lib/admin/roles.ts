@@ -1,0 +1,61 @@
+import type { CollectionId } from "@/lib/content/types";
+
+/**
+ * Administration roles.
+ *
+ * Kept free of server-only imports so the admin shell (a client component) can
+ * filter its navigation with the same rules the server enforces.
+ */
+
+export type AdminRole = "SUPER_ADMIN" | "MANAGING_LEAD" | "BLOG_EDITOR";
+
+export type AdminUser = {
+  email: string;
+  name: string;
+  role: AdminRole;
+};
+
+export const allCollections: CollectionId[] = [
+  "leadership",
+  "team",
+  "gallery",
+  "results",
+  "facilities",
+  "blog",
+  "news",
+];
+
+export const roleLabels: Record<AdminRole, string> = {
+  SUPER_ADMIN: "Super Admin",
+  MANAGING_LEAD: "Managing Lead",
+  BLOG_EDITOR: "Blog Editor",
+};
+
+export const roleDescriptions: Record<AdminRole, string> = {
+  SUPER_ADMIN: "Every section, including leadership desks and the enquiry inbox.",
+  MANAGING_LEAD: "Academy content and the enquiry inbox. Leadership desks stay with the Super Admin.",
+  BLOG_EDITOR: "Blog posts and news notices only.",
+};
+
+/**
+ * Collections each role may edit. The server checks this on every save and
+ * delete, and the navigation is filtered from the same map.
+ */
+const roleCollections: Record<AdminRole, CollectionId[]> = {
+  SUPER_ADMIN: allCollections,
+  MANAGING_LEAD: ["team", "gallery", "results", "facilities", "blog", "news"],
+  BLOG_EDITOR: ["blog", "news"],
+};
+
+export function canManageCollection(role: AdminRole, collection: CollectionId): boolean {
+  return roleCollections[role]?.includes(collection) ?? false;
+}
+
+export function managebleCollections(role: AdminRole): CollectionId[] {
+  return roleCollections[role] ?? [];
+}
+
+/** Only the Super Admin and Managing Lead see candidate contact details. */
+export function canViewEnquiries(role: AdminRole): boolean {
+  return role !== "BLOG_EDITOR";
+}
