@@ -5,6 +5,8 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
 import {
   teamDepartmentLabels,
   type TeamDepartment,
@@ -109,6 +111,7 @@ function MemberCard({ member, index }: { member: TeamMember; index: number }) {
 
 export default async function TeamPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "team");
   const members = published(content.team);
 
   const grouped = departmentOrder
@@ -125,17 +128,11 @@ export default async function TeamPage() {
         <div className="noise-layer" aria-hidden="true" />
         <div className="container-x relative">
           <Breadcrumbs tone="light" items={[{ label: "Our Team" }]} />
-          <p className="eyebrow-light mt-8">Appointments & responsibilities</p>
+          <p className="eyebrow-light mt-8">{copy.eyebrow}</p>
           <h1 className="display-xl mt-5 max-w-3xl text-white">
-            One cadet.
-            <br />
-            Three mentors.
+            <HeadlineLines lines={copy.headline} />
           </h1>
-          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-            Academic teaching, ground instruction and interview preparation are delivered by separate
-            appointments that work from the same candidate record. This page lists the roles the
-            academy runs, not a directory of claims.
-          </p>
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">{copy.intro}</p>
           <div className="mt-10 grid max-w-2xl grid-cols-2 gap-px border border-white/15 bg-white/15 sm:grid-cols-4">
             {[
               { value: String(members.length).padStart(2, "0"), label: "Appointments" },

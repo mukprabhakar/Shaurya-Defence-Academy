@@ -4,6 +4,8 @@ import { ArrowRight, Bell, CalendarDays } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { byNewest, formatDate } from "@/lib/content/presentation";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
 import type { NewsItem } from "@/lib/content/types";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +20,7 @@ export const metadata: Metadata = {
 
 export default async function NewsPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "news");
   const items = byNewest(published(content.news));
   const pinned = items.filter((item) => item.pinned);
   const rest = items.filter((item) => !item.pinned);
@@ -30,17 +33,11 @@ export default async function NewsPage() {
         <div className="noise-layer" aria-hidden="true" />
         <div className="container-x relative">
           <Breadcrumbs tone="light" items={[{ label: "News" }]} />
-          <p className="eyebrow-light mt-8">Academy notices</p>
+          <p className="eyebrow-light mt-8">{copy.eyebrow}</p>
           <h1 className="display-xl mt-5 max-w-4xl text-white">
-            Notices,
-            <br />
-            dated and on the record.
+            <HeadlineLines lines={copy.headline} />
           </h1>
-          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-            Admission updates, examination notices and administrative announcements from the academy
-            office. Every notice carries the date it was published — and is edited or withdrawn when
-            the position changes, never quietly rewritten.
-          </p>
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">{copy.intro}</p>
           <div className="mt-10 flex flex-wrap items-center gap-5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
             <span className="flex items-center gap-2">
               <Bell size={14} className="text-olive" aria-hidden="true" />

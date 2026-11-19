@@ -6,6 +6,9 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ExamDirectory } from "@/components/exams/ExamDirectory";
 import { programLabelMap } from "@/lib/programs";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
+import { jsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +27,7 @@ export const metadata: Metadata = {
 
 export default async function ExamsPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "exams");
   const { settings } = content;
   const categories = published(content.categories);
   const exams = published(content.exams);
@@ -52,13 +56,11 @@ export default async function ExamsPage() {
           <Breadcrumbs tone="light" items={[{ label: "Examinations" }]} />
           <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <p className="eyebrow-light">Directory</p>
-              <h1 className="display-xl mt-5 text-white">Defence examinations.</h1>
-              <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-                Every entry the academy prepares for, organised by tier: officer-level, soldier,
-                sailor and airman, paramilitary, state police and defence boarding schools. Filter
-                by qualification, age band or force, then open an entry for its full detail.
-              </p>
+              <p className="eyebrow-light">{copy.eyebrow}</p>
+              <h1 className="display-xl mt-5 text-white">
+                <HeadlineLines lines={copy.headline} />
+              </h1>
+              <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">{copy.intro}</p>
             </div>
             <div className="lg:col-span-4">
               <div className="grid grid-cols-2 gap-px border border-white/15 bg-white/15">
@@ -144,7 +146,7 @@ export default async function ExamsPage() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}
       />
     </>
   );

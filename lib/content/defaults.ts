@@ -9,6 +9,9 @@ import {
 } from "@/lib/training";
 import { faqs } from "@/lib/faq";
 import { programmeFacts, testimonials, upcomingBatches } from "@/lib/records";
+import { feePlans, feeTerms, scholarships } from "@/lib/fees";
+import { handbookRules, kitItems, messMenu } from "@/lib/handbook";
+import { pageCopySeeds } from "./page-copy";
 import type { SiteContent } from "./types";
 
 /**
@@ -609,6 +612,48 @@ export const defaults: SiteContent = {
   testimonials: testimonials.map((testimonial, index) => ({
     ...testimonial,
     id: seedId("testimonial", testimonial.name || String(index + 1)),
+    order: index + 1,
+    active: true,
+  })),
+  fees: feePlans.map((plan, index) => ({
+    ...plan,
+    id: seedId("fee", plan.title),
+    order: index + 1,
+    active: true,
+  })),
+  feeTerms: feeTerms.map((term, index) => ({
+    ...term,
+    id: seedId("term", term.title),
+    order: index + 1,
+    active: true,
+  })),
+  scholarships: scholarships.map((scholarship, index) => ({
+    ...scholarship,
+    id: seedId("scholarship", scholarship.category),
+    order: index + 1,
+    active: true,
+  })),
+  rules: handbookRules.map((rule, index) => ({
+    ...rule,
+    id: seedId("rule", rule.title),
+    order: index + 1,
+    active: true,
+  })),
+  messMenu: messMenu.map((day, index) => ({
+    ...day,
+    id: seedId("mess", day.day),
+    order: index + 1,
+    active: true,
+  })),
+  kitItems: kitItems.map((item, index) => ({
+    ...item,
+    id: seedId("kit", item.item.slice(0, 40)),
+    order: index + 1,
+    active: true,
+  })),
+  pages: pageCopySeeds.map((page, index) => ({
+    ...page,
+    key: page.id,
     order: index + 1,
     active: true,
   })),

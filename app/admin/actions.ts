@@ -1,14 +1,17 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { collectionById, settingFields } from "@/lib/admin/collections";
 import {
   authenticate,
+  clearLoginFailures,
   createSession,
   destroySession,
-  requireAdmin,
+  isLoginThrottled,
+  loginKey,
+  recordLoginFailure,
   requireCollectionAccess,
   requireEnquiryAccess,
   requireSettingsAccess,
@@ -46,14 +49,21 @@ function uniqueSlug(list: Array<Record<string, unknown>>, slugField: string, des
 }
 
 export async function loginAction(formData: FormData) {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
+  const email = String(formData.get("email") ?? "").trim().slice(0, 160);
+  const password = String(formData.get("password") ?? "").slice(0, 200);
 
   if (!email || !password) redirect("/admin/login?error=missing");
 
-  const account = authenticate(email, password);
-  if (!account) redirect("/admin/login?error=invalid");
+  const key = loginKey(email);
+  if (isLoginThrottled(key)) redirect("/admin/login?error=throttled");
 
+  const account = authenticate(email, password);
+  if (!account) {
+    recordLoginFailure(key);
+    redirect("/admin/login?error=invalid");
+  }
+
+  clearLoginFailures(key);
   createSession(account);
   redirect("/admin");
 }
@@ -114,6 +124,21 @@ export async function saveItemAction(formData: FormData) {
     redirect(`/admin/content/${collection}/${id || "new"}?error=${encodeURIComponent(missing.label)}`);
   }
 
+  // Guard against oversized pasted content (the store is shared by every page).
+  const MAX_FIELD_LENGTH = 20_000;
+  const tooLong = config.fields.find(
+    (field) =>
+      typeof values[field.name] === "string" &&
+      (values[field.name] as string).length > MAX_FIELD_LENGTH,
+  );
+  if (tooLong) {
+    redirect(
+      `/admin/content/${collection}/${id || "new"}?error=${encodeURIComponent(
+        `${tooLong.label} is too long`,
+      )}`,
+    );
+  }
+
   const isNew = !id || id === "new";
 
   await updateContent((content) => {
@@ -143,6 +168,7 @@ export async function saveItemAction(formData: FormData) {
     if (index >= 0) list[index] = { ...list[index], ...values, id };
   });
 
+  revalidateTag("content");
   revalidatePath("/admin");
   revalidatePath(`/admin/content/${collection}`);
   revalidatePath(config.publicHref.split("#")[0]);
@@ -164,6 +190,7 @@ export async function deleteItemAction(formData: FormData) {
     if (index >= 0) list.splice(index, 1);
   });
 
+  revalidateTag("content");
   revalidatePath("/admin");
   revalidatePath(`/admin/content/${collection}`);
   revalidatePath(config.publicHref.split("#")[0]);
@@ -212,6 +239,7 @@ export async function saveSettingsAction(formData: FormData) {
     content.settings = { ...content.settings, ...(values as Partial<typeof content.settings>) };
   });
 
+  revalidateTag("content");
   revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/admin/settings");
@@ -228,6 +256,7 @@ export async function updateEnquiryAction(formData: FormData) {
   if (!id || !["NEW", "CONTACTED", "CLOSED"].includes(status)) redirect("/admin/enquiries");
 
   await setEnquiryStatus(id, status);
+  revalidateTag("content");
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
   redirect("/admin/enquiries?saved=1");
@@ -239,6 +268,7 @@ export async function deleteEnquiryAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (id) await deleteEnquiry(id);
 
+  revalidateTag("content");
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
   redirect("/admin/enquiries?deleted=1");

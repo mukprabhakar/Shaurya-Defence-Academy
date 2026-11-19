@@ -34,6 +34,13 @@ export const allCollections: CollectionId[] = [
   "stats",
   "batches",
   "testimonials",
+  "fees",
+  "feeTerms",
+  "scholarships",
+  "rules",
+  "messMenu",
+  "kitItems",
+  "pages",
 ];
 
 export const roleLabels: Record<AdminRole, string> = {
@@ -74,6 +81,13 @@ const roleCollections: Record<AdminRole, CollectionId[]> = {
     "stats",
     "batches",
     "testimonials",
+    "fees",
+    "feeTerms",
+    "scholarships",
+    "rules",
+    "messMenu",
+    "kitItems",
+    "pages",
   ],
   BLOG_EDITOR: ["blog", "news"],
 };

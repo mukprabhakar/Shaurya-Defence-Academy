@@ -12,6 +12,7 @@ export const metadata = { title: "Sign in" };
 const errorMessages: Record<string, string> = {
   missing: "Enter both your email address and password.",
   invalid: "Those credentials do not match an academy administrator account.",
+  throttled: "Too many failed attempts. Wait 15 minutes before trying again.",
 };
 
 export default function AdminLoginPage({

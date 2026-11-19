@@ -21,7 +21,7 @@ export async function EnquiryCta() {
                   does not wait.
                 </h2>
                 <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/60">
-                  Share the student's details and target entry. The admissions office responds with
+                  Share the student&apos;s details and target entry. The admissions office responds with
                   the next available batch, the screening appointment and the documents required at
                   enrolment.
                 </p>

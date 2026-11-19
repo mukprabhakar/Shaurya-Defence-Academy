@@ -4,6 +4,8 @@ import { ArrowRight, ClipboardList, Mail, Phone, ShieldAlert } from "lucide-reac
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { AdmissionForm } from "@/components/forms/AdmissionForm";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,7 @@ const steps = [
 
 export default async function AdmissionPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "admission");
   const { settings } = content;
 
   return (
@@ -45,12 +48,11 @@ export default async function AdmissionPage() {
         <div className="noise-layer" aria-hidden="true" />
         <div className="container-x relative">
           <Breadcrumbs tone="light" items={[{ label: "Admission" }]} />
-          <p className="eyebrow-light mt-8">Admission</p>
-          <h1 className="display-xl mt-5 max-w-3xl text-white">Begin your journey.</h1>
-          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-            Share the student's details and the target examination. The admissions office confirms
-            eligibility and the physical benchmark before discussing a batch.
-          </p>
+          <p className="eyebrow-light mt-8">{copy.eyebrow}</p>
+          <h1 className="display-xl mt-5 max-w-3xl text-white">
+            <HeadlineLines lines={copy.headline} />
+          </h1>
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">{copy.intro}</p>
         </div>
       </section>
 

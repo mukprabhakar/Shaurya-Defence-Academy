@@ -4,6 +4,8 @@ import { ArrowRight, CalendarDays, FileText, Timer } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
 import { byNewest, formatDate, readingMinutes } from "@/lib/content/presentation";
 import type { BlogPost } from "@/lib/content/types";
 
@@ -34,6 +36,7 @@ function MetaLine({ post }: { post: BlogPost }) {
 
 export default async function BlogPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "blog");
   const posts = byNewest(published(content.blog));
   const featured = posts.find((post) => post.featured) ?? posts[0];
   const rest = featured ? posts.filter((post) => post.id !== featured.id) : [];
@@ -46,17 +49,11 @@ export default async function BlogPage() {
         <div className="noise-layer" aria-hidden="true" />
         <div className="container-x relative">
           <Breadcrumbs tone="light" items={[{ label: "Blog" }]} />
-          <p className="eyebrow-light mt-8">Guidance notes</p>
+          <p className="eyebrow-light mt-8">{copy.eyebrow}</p>
           <h1 className="display-xl mt-5 max-w-4xl text-white">
-            Preparation,
-            <br />
-            written down properly.
+            <HeadlineLines lines={copy.headline} />
           </h1>
-          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-            Eligibility, physical standards, written work and the interview stage — explained by the
-            desk accountable for each subject. No promises, no invented numbers; where a criterion
-            comes from an official notification, it is quoted as such.
-          </p>
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">{copy.intro}</p>
           <div className="mt-10 flex flex-wrap items-center gap-5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
             <span className="flex items-center gap-2">
               <FileText size={14} className="text-olive" aria-hidden="true" />

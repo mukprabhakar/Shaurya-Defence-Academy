@@ -55,7 +55,7 @@ export function ResultsTable({
             No verified results published yet.
           </h3>
           <p className="mt-3 max-w-lg text-[13.5px] leading-relaxed text-steel">
-            The academy publishes a selection record only after it holds the candidate's
+            The academy publishes a selection record only after it holds the candidate&apos;s
             recommendation or merit-list document, and only with consent. This page will list those
             records as each cycle is verified — it is not filled with illustrative entries in the
             meantime.

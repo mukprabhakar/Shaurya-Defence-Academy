@@ -148,71 +148,140 @@ export const trainingModules: TrainingModule[] = [
   },
 ];
 
+/** Residential cadet routine, transcribed from the cadet handbook. */
 export const dailySchedule = [
   {
-    slot: "05:45",
-    block: "Morning ground",
+    slot: "04:30",
+    block: "Wake-up call & freshen-up",
     detail:
-      "Warm-up, endurance run at prescribed distance, cool-down and stretch. Distance and pace are set per entry — 1.6 km, 2.4 km, 4.8 km or 5 km.",
+      "Bed-making with hospital corners, room tidying, a glass of lukewarm water and a kit check before the parade ground.",
   },
   {
-    slot: "07:30",
-    block: "Strength & measurement",
+    slot: "05:00 – 06:45",
+    block: "Morning PT & ground drills",
     detail:
-      "Pull-up ladder, push-ups, sit-ups, squats, chest expansion and posture work, followed by measurement review where scheduled.",
+      "1.6 km or 5 km endurance running, warm-up, pull-ups, push-ups, sit-ups, obstacle course and stamina drills.",
   },
   {
-    slot: "10:00",
-    block: "Academic block",
+    slot: "06:45 – 07:45",
+    block: "Bath, turnout & breakfast",
     detail:
-      "Written-examination classes: mathematics, reasoning, language and general studies, mapped to the candidate's target paper pattern.",
+      "Shower, change into the academy classroom uniform, and the morning mess breakfast.",
   },
   {
-    slot: "16:00",
-    block: "Skill & interview",
+    slot: "08:00 – 08:15",
+    block: "Assembly & current affairs",
     detail:
-      "SSB module work for officer-entry cadets — OIR practice, PPDT, psychological tests and GTO task briefings — or viva-voce grooming for the foundation batch.",
+      "Parade fall-in, national anthem, uniform inspection and the daily headline and defence-news quiz.",
   },
   {
-    slot: "18:00",
-    block: "Evening ground",
+    slot: "08:15 – 13:15",
+    block: "Classroom academic sessions",
     detail:
-      "Agility, jumps, obstacle technique and a recovery run. Timed test simulations are scheduled at the end of each training block.",
+      "Four lectures on the core syllabus — mathematics, English, general studies and science, reasoning or Hindi — with a 15-minute mid-break.",
+  },
+  {
+    slot: "13:15 – 14:30",
+    block: "Lunch & afternoon rest",
+    detail: "A balanced meal in the mess followed by quiet rest in the hostel or rest lounge.",
+  },
+  {
+    slot: "14:30 – 16:00",
+    block: "Doubt clearing, SSB & spoken English",
+    detail:
+      "OIR practice, PPDT / TAT / WAT workshops, group discussions, lecturettes and Hindi-to-English fluency drills.",
+  },
+  {
+    slot: "16:15 – 17:45",
+    block: "Evening sports & GTO tasks",
+    detail:
+      "Team games — football, basketball, volleyball — long and high jump, rope climbing and chest expansion drills.",
+  },
+  {
+    slot: "18:00 – 19:30",
+    block: "Wash-up & supervised self-study",
+    detail:
+      "Daily homework, daily practice problems, and vocabulary and formula revision.",
+  },
+  {
+    slot: "19:30 – 20:30",
+    block: "Dinner & night roll call",
+    detail: "Mess dinner followed by mandatory attendance roll call by the hostel warden.",
+  },
+  {
+    slot: "20:30 – 22:00",
+    block: "Night revision & kit preparation",
+    detail:
+      "Newspaper notes, weak-topic revision, shoe polishing and laying out the PT kit for the morning.",
+  },
+  {
+    slot: "22:15",
+    block: "Lights out",
+    detail: "Complete silence in all dormitories, with a corridor and room check by duty staff.",
   },
 ];
 
+/** Pre-admission screening parameters, transcribed from the admission form. */
 export const screeningChecks = [
   {
-    title: "Height measurement",
+    title: "Height measurement (barefoot)",
     detail:
       "Recorded against the minimum height for the target service, branch and category, including the hill-region relaxations stated in the guide.",
   },
   {
-    title: "Chest expansion",
+    title: "Chest measurement & expansion",
     detail:
-      "Chest measured with the minimum expansion required by the entry — 5 cm for Agniveer Vayu, Navy and Coast Guard; 77 cm plus 5 cm for Army Agniveer.",
+      "Unexpanded and expanded chest recorded; the minimum expansion is 5 cm, and Army Agniveer requires 77 cm plus 5 cm expansion.",
   },
   {
-    title: "Flat feet screening",
+    title: "Weight & BMI",
     detail:
-      "Preliminary observation of the arch, so a candidate can seek a professional opinion well before the recruitment medical.",
+      "Weight recorded with BMI, and a corrective diet and exercise plan where the reading is outside the target band.",
   },
   {
-    title: "Knock knees screening",
+    title: "Distant & near vision",
     detail:
-      "Alignment check performed standing and walking, flagged for professional assessment where alignment appears off.",
+      "Vision recorded eye by eye against the 6/6 unaided reference and the permissible limits for the target branch.",
   },
   {
-    title: "Carrying angle",
-    detail: "Observation of the arm's carrying angle, referenced against service medical standards.",
-  },
-  {
-    title: "Eyesight assessment",
-    detail: "Vision checked against the 6/6 reference used in the guide.",
-  },
-  {
-    title: "Colour vision screening",
+    title: "Colour vision (Ishihara)",
     detail:
-      "Colour blindness screening, which affects branch eligibility in several services.",
+      "Screened against the CP-II / CP-III standard; red-green deficiency restricts several branches and trades.",
+  },
+  {
+    title: "Knock knees (genu valgum)",
+    detail:
+      "Inter-malleolar gap assessed with the knees together; a gap under 5 cm is the benchmark for a clear result.",
+  },
+  {
+    title: "Bow legs & flat foot",
+    detail: "Plantar arch and tibial alignment observed, with no bowing recorded for a clear result.",
+  },
+  {
+    title: "Carrying angle (elbow)",
+    detail:
+      "A carrying angle of 10°–15° is normal; cubitus valgus beyond that range is flagged for review.",
+  },
+  {
+    title: "Spine & scoliosis",
+    detail: "Spinal alignment checked for straight posture, with no kyphosis or scoliosis recorded.",
+  },
+  {
+    title: "Varicose veins & tremors",
+    detail: "Leg veins examined for tortuosity and outstretched hands checked for tremor.",
+  },
+  {
+    title: "ENT & dental points",
+    detail: "Tympanic membrane checked and dental points recorded against the minimum of 14.",
+  },
+  {
+    title: "Permanent body tattoos",
+    detail:
+      "Tattoos are permitted only on the inner forearm or the dorsum of the hand; anything else is flagged.",
+  },
+  {
+    title: "Past surgery & chronic illness",
+    detail:
+      "History of asthma, epilepsy, hernia, hydrocele or fractures is recorded for the service medical board.",
   },
 ];

@@ -1,9 +1,12 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { unstable_cache } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { defaults } from "./defaults";
 import type {
+  PageCopyRecord,
+  PageSectionCopy,
   BatchRecord,
   BlogPost,
   CategoryRecord,
@@ -14,13 +17,19 @@ import type {
   Facility,
   FaqRecord,
   FaqGroup,
+  FeePlan,
+  FeeTerm,
   FitnessProtocolRecord,
   GalleryItem,
+  HandbookRule,
+  KitItem,
   LeadershipDesk,
+  MessDay,
   NewsItem,
   ProgramRecord,
   ResultEntry,
   ScheduleSlot,
+  Scholarship,
   ScreeningCheck,
   SiteContent,
   StatRecord,
@@ -94,8 +103,14 @@ const settingsCreate = (
 
 // --------------------------------------------------------------- read content
 
-/** Reads the whole content model from MySQL. */
-export async function readContent(): Promise<SiteContent> {
+/**
+ * Reads the whole content model from MySQL.
+ *
+ * Pages call `readContent`, which is cached and tagged "content": a page render
+ * costs one cache lookup instead of ~26 queries. Admin writes revalidate the tag
+ * (see `revalidateTag("content")` in the actions and the enquiry route).
+ */
+async function loadContent(): Promise<SiteContent> {
   const [
     settings,
     leadership,
@@ -116,6 +131,13 @@ export async function readContent(): Promise<SiteContent> {
     stats,
     batches,
     testimonials,
+    fees,
+    feeTerms,
+    scholarships,
+    rules,
+    messMenu,
+    kitItems,
+    pages,
     enquiries,
   ] = await Promise.all([
     readSettings(),
@@ -137,6 +159,13 @@ export async function readContent(): Promise<SiteContent> {
     prisma.stat.findMany({ orderBy: { order: "asc" } }),
     prisma.batch.findMany({ orderBy: { order: "asc" } }),
     prisma.testimonial.findMany({ orderBy: { order: "asc" } }),
+    prisma.feePlan.findMany({ orderBy: { order: "asc" } }),
+    prisma.feeTerm.findMany({ orderBy: { order: "asc" } }),
+    prisma.scholarship.findMany({ orderBy: { order: "asc" } }),
+    prisma.handbookRule.findMany({ orderBy: { order: "asc" } }),
+    prisma.messDay.findMany({ orderBy: { order: "asc" } }),
+    prisma.kitItem.findMany({ orderBy: { order: "asc" } }),
+    prisma.pageCopy.findMany({ orderBy: { order: "asc" } }),
     prisma.enquiry.findMany({ orderBy: { createdAt: "desc" } }),
   ]);
 
@@ -210,6 +239,30 @@ export async function readContent(): Promise<SiteContent> {
     stats: stats as StatRecord[],
     batches: batches as BatchRecord[],
     testimonials: testimonials as TestimonialRecord[],
+    fees: fees.map(({ planGroup, ...rest }) => ({
+      ...rest,
+      group: planGroup as FeePlan["group"],
+    })) as FeePlan[],
+    feeTerms: feeTerms.map(({ termGroup, ...rest }) => ({
+      ...rest,
+      group: termGroup as FeeTerm["group"],
+    })) as FeeTerm[],
+    scholarships: scholarships as Scholarship[],
+    rules: rules.map(({ ruleGroup, ...rest }) => ({
+      ...rest,
+      group: ruleGroup as HandbookRule["group"],
+    })) as HandbookRule[],
+    messMenu: messMenu as MessDay[],
+    kitItems: kitItems.map(({ kitGroup, ...rest }) => ({
+      ...rest,
+      group: kitGroup as KitItem["group"],
+    })) as KitItem[],
+    pages: pages.map(({ pageKey, ...row }) => ({
+      ...row,
+      key: pageKey,
+      headline: asStrings(row.headline),
+      sections: asRecords<PageSectionCopy>(row.sections),
+    })) as PageCopyRecord[],
     enquiries: enquiries.map((row) => ({
       ...row,
       createdAt: row.createdAt.toISOString(),
@@ -217,6 +270,8 @@ export async function readContent(): Promise<SiteContent> {
     })) as Enquiry[],
   };
 }
+
+export const readContent = unstable_cache(loadContent, ["content"], { tags: ["content"] });
 
 // -------------------------------------------------------------- write content
 
@@ -436,6 +491,93 @@ async function replaceCollection(id: CollectionId, raw: unknown) {
       ]);
       return;
     }
+    case "fees": {
+      const data = (raw as FeePlan[]).map(({ id: rowId, group, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        planGroup: group,
+        exams: rest.exams,
+        duration: rest.duration,
+        delivery: rest.delivery,
+      }));
+      await prisma.$transaction([
+        prisma.feePlan.deleteMany(),
+        prisma.feePlan.createMany({ data }),
+      ]);
+      return;
+    }
+    case "feeTerms": {
+      const data = (raw as FeeTerm[]).map(({ id: rowId, group, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        termGroup: group,
+      }));
+      await prisma.$transaction([
+        prisma.feeTerm.deleteMany(),
+        prisma.feeTerm.createMany({ data }),
+      ]);
+      return;
+    }
+    case "scholarships": {
+      const data = (raw as Scholarship[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.scholarship.deleteMany(),
+        prisma.scholarship.createMany({ data }),
+      ]);
+      return;
+    }
+    case "rules": {
+      const data = (raw as HandbookRule[]).map(({ id: rowId, group, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        ruleGroup: group,
+      }));
+      await prisma.$transaction([
+        prisma.handbookRule.deleteMany(),
+        prisma.handbookRule.createMany({ data }),
+      ]);
+      return;
+    }
+    case "messMenu": {
+      const data = (raw as MessDay[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.messDay.deleteMany(),
+        prisma.messDay.createMany({ data }),
+      ]);
+      return;
+    }
+    case "kitItems": {
+      const data = (raw as KitItem[]).map(({ id: rowId, group, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        kitGroup: group,
+      }));
+      await prisma.$transaction([
+        prisma.kitItem.deleteMany(),
+        prisma.kitItem.createMany({ data }),
+      ]);
+      return;
+    }
+    case "pages": {
+      const data = (raw as PageCopyRecord[]).map(({ id: rowId, key, headline, sections, ...rest }) => ({
+        id: rowId,
+        ...rest,
+        pageKey: key,
+        headline,
+        sections,
+      }));
+      await prisma.$transaction([
+        prisma.pageCopy.deleteMany(),
+        prisma.pageCopy.createMany({ data }),
+      ]);
+      return;
+    }
   }
 }
 
@@ -481,7 +623,7 @@ export async function updateContent(
   mutate: (content: SiteContent) => void,
 ): Promise<SiteContent> {
   const run = lock.catch(() => undefined).then(async () => {
-    const before = await readContent();
+    const before = await loadContent();
     const next = structuredClone(before);
     mutate(next);
     await persistDiff(before, next);
@@ -511,6 +653,13 @@ export const collectionIds: CollectionId[] = [
   "stats",
   "batches",
   "testimonials",
+  "fees",
+  "feeTerms",
+  "scholarships",
+  "rules",
+  "messMenu",
+  "kitItems",
+  "pages",
 ];
 
 export const isCollection = (value: string): value is CollectionId =>

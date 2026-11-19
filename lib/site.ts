@@ -67,6 +67,7 @@ export const primaryNav: NavItem[] = [
   { label: "Examinations", href: "/exams" },
   { label: "Programs", href: "/programs" },
   { label: "Physical Training", href: "/physical-training" },
+  { label: "Fees", href: "/fees" },
   { label: "Admission", href: "/admission" },
 ];
 
@@ -76,6 +77,7 @@ export const moreNav: NavItem[] = [
   { label: "Results", href: "/results" },
   { label: "Gallery", href: "/gallery" },
   { label: "Our Team", href: "/team" },
+  { label: "Cadet Handbook", href: "/handbook" },
   { label: "Eligibility Calculator", href: "/eligibility-calculator" },
 ];
 

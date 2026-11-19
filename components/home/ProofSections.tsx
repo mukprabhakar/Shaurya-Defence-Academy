@@ -79,8 +79,8 @@ export async function Testimonials() {
                     “Verified student accounts will appear here as they are approved.”
                   </p>
                   <p className="mt-4 text-[13.5px] leading-relaxed text-steel">
-                    Each published testimonial will state the student's entry and year, and will be
-                    accompanied by their consent. No review is written on a student's behalf.
+                    Each published testimonial will state the student&apos;s entry and year, and will be
+                    accompanied by their consent. No review is written on a student&apos;s behalf.
                   </p>
                 </div>
               </div>

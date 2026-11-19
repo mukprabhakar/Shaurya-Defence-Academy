@@ -5,6 +5,8 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +20,7 @@ export const metadata: Metadata = {
 
 export default async function GalleryPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "gallery");
   const items = published(content.gallery);
   const categories = Array.from(new Set(items.map((item) => item.category)));
 
@@ -28,17 +31,11 @@ export default async function GalleryPage() {
         <div className="noise-layer" aria-hidden="true" />
         <div className="container-x relative">
           <Breadcrumbs tone="light" items={[{ label: "Gallery" }]} />
-          <p className="eyebrow-light mt-8">Visual record</p>
+          <p className="eyebrow-light mt-8">{copy.eyebrow}</p>
           <h1 className="display-xl mt-5 max-w-3xl text-white">
-            The ground,
-            <br />
-            as it is used.
+            <HeadlineLines lines={copy.headline} />
           </h1>
-          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-            Training environments, instruction rooms and the daily routine — presented as measured
-            plates where a photograph is not yet published, so nothing on this page misrepresents the
-            campus.
-          </p>
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">{copy.intro}</p>
           <div className="mt-10 flex flex-wrap items-center gap-5">
             <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
               <Images size={14} className="text-olive" aria-hidden="true" />

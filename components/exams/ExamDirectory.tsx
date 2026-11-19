@@ -128,7 +128,7 @@ export function ExamDirectory({
         .toLowerCase();
       return haystack.includes(term);
     });
-  }, [query, category, forces, levels, ages]);
+  }, [query, category, forces, levels, ages, categories, exams]);
 
   const activeFilters =
     (category !== "all" ? 1 : 0) + forces.length + levels.length + ages.length;

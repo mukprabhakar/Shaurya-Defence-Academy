@@ -50,7 +50,7 @@ model LeadershipDesk {
   photo       String  @db.Text
   order       Int     @default(0)
   active      Boolean @default(true)
-
+  @@index([active, order])
   @@map("leadership_desks")
 }
 
@@ -66,7 +66,7 @@ model TeamMember {
   phone      String
   order      Int     @default(0)
   active     Boolean @default(true)
-
+  @@index([active, order])
   @@map("team_members")
 }
 
@@ -80,7 +80,7 @@ model GalleryItem {
   year     String
   order    Int     @default(0)
   active   Boolean @default(true)
-
+  @@index([active, order])
   @@map("gallery_items")
 }
 
@@ -94,7 +94,7 @@ model ResultEntry {
   photo       String  @db.Text
   order       Int     @default(0)
   active      Boolean @default(true)
-
+  @@index([active, order])
   @@map("result_entries")
 }
 
@@ -107,7 +107,7 @@ model Facility {
   image    String  @db.Text
   order    Int     @default(0)
   active   Boolean @default(true)
-
+  @@index([active, order])
   @@map("facilities")
 }
 
@@ -125,7 +125,7 @@ model BlogPost {
   featured   Boolean @default(false)
   order      Int     @default(0)
   active     Boolean @default(true)
-
+  @@index([active, order])
   @@map("blog_posts")
 }
 
@@ -140,7 +140,7 @@ model NewsItem {
   pinned  Boolean @default(false)
   order   Int     @default(0)
   active  Boolean @default(true)
-
+  @@index([active, order])
   @@map("news_items")
 }
 
@@ -153,7 +153,7 @@ model Category {
   detail String  @db.Text
   order  Int     @default(0)
   active Boolean @default(true)
-
+  @@index([active, order])
   @@map("exam_categories")
 }
 
@@ -183,6 +183,7 @@ model Exam {
   active        Boolean @default(true)
 
   @@index([category])
+  @@index([active, order])
   @@map("exams")
 }
 
@@ -199,7 +200,7 @@ model Program {
   outcomes Json
   order    Int     @default(0)
   active   Boolean @default(true)
-
+  @@index([active, order])
   @@map("programs")
 }
 
@@ -213,7 +214,7 @@ model TrainingModule {
   detail   Json
   order    Int     @default(0)
   active   Boolean @default(true)
-
+  @@index([active, order])
   @@map("training_modules")
 }
 
@@ -224,7 +225,7 @@ model FitnessProtocol {
   detail Json
   order  Int     @default(0)
   active Boolean @default(true)
-
+  @@index([active, order])
   @@map("fitness_protocols")
 }
 
@@ -234,7 +235,7 @@ model ScreeningCheck {
   detail String  @db.Text
   order  Int     @default(0)
   active Boolean @default(true)
-
+  @@index([active, order])
   @@map("screening_checks")
 }
 
@@ -245,7 +246,7 @@ model ScheduleSlot {
   detail String  @db.Text
   order  Int     @default(0)
   active Boolean @default(true)
-
+  @@index([active, order])
   @@map("schedule_slots")
 }
 
@@ -256,7 +257,7 @@ model Faq {
   faqGroup String  @map("faq_group")
   order    Int     @default(0)
   active   Boolean @default(true)
-
+  @@index([active, order])
   @@map("faqs")
 }
 
@@ -268,7 +269,7 @@ model Stat {
   detail String  @db.Text
   order  Int     @default(0)
   active Boolean @default(true)
-
+  @@index([active, order])
   @@map("programme_stats")
 }
 
@@ -280,7 +281,7 @@ model Batch {
   note   String  @db.Text
   order  Int     @default(0)
   active Boolean @default(true)
-
+  @@index([active, order])
   @@map("batches")
 }
 
@@ -292,7 +293,7 @@ model Testimonial {
   year  String
   order Int     @default(0)
   active Boolean @default(true)
-
+  @@index([active, order])
   @@map("testimonials")
 }
 
@@ -312,4 +313,96 @@ model Enquiry {
   @@index([createdAt])
   @@index([status])
   @@map("enquiries")
+}
+
+/// Fee table rows: a training track or a standalone add-on module.
+model FeePlan {
+  id              String  @id
+  planGroup       String  @map("plan_group")
+  title           String  @db.Text
+  exams           String  @db.Text
+  duration        String  @db.Text
+  delivery        String  @db.Text
+  scholarFee      String  @db.Text
+  residentialFee  String  @db.Text
+  order           Int     @default(0)
+  active          Boolean @default(true)
+  @@index([active, order])
+  @@map("fee_plans")
+}
+
+/// Installment, kit/hostel and refund policy clauses.
+model FeeTerm {
+  id        String  @id
+  termGroup String  @map("term_group")
+  title     String  @db.Text
+  detail    String  @db.Text
+  order     Int     @default(0)
+  active    Boolean @default(true)
+  @@index([active, order])
+  @@map("fee_terms")
+}
+
+model Scholarship {
+  id         String  @id
+  category   String  @db.Text
+  document   String  @db.Text
+  concession String  @db.Text
+  order      Int     @default(0)
+  active     Boolean @default(true)
+  @@index([active, order])
+  @@map("scholarships")
+}
+
+/// Cadet handbook rules, grouped by section of the rulebook.
+model HandbookRule {
+  id        String  @id
+  ruleGroup String  @map("rule_group")
+  title     String  @db.Text
+  detail    String  @db.Text
+  order     Int     @default(0)
+  active    Boolean @default(true)
+  @@index([active, order])
+  @@map("handbook_rules")
+}
+
+model MessDay {
+  id        String  @id
+  day       String
+  prePT     String  @map("pre_pt") @db.Text
+  breakfast String  @db.Text
+  lunch     String  @db.Text
+  dinner    String  @db.Text
+  order     Int     @default(0)
+  active    Boolean @default(true)
+  @@index([active, order])
+  @@map("mess_menu")
+}
+
+model KitItem {
+  id       String  @id
+  kitGroup String  @map("kit_group")
+  item     String  @db.Text
+  order    Int     @default(0)
+  active   Boolean @default(true)
+
+  @@index([active, order])
+  @@map("kit_items")
+}
+
+/// Editable copy for one public page: eyebrow, headline lines, intro and the
+/// per-section headings.
+model PageCopy {
+  id       String  @id
+  pageKey  String  @map("page_key")
+  label    String  @db.Text
+  eyebrow  String  @db.Text
+  headline Json
+  intro    String  @db.Text
+  sections Json
+  order    Int     @default(0)
+  active   Boolean @default(true)
+
+  @@index([active, order])
+  @@map("page_copy")
 }

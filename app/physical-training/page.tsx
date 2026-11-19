@@ -6,6 +6,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TrainingCards } from "@/components/physical/TrainingCards";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
 
 export default async function PhysicalTrainingPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "physical-training");
   const facilities = published(content.facilities);
   const fitnessProtocols = published(content.fitnessProtocols);
   const screeningChecks = published(content.screeningChecks);
@@ -31,17 +34,11 @@ export default async function PhysicalTrainingPage() {
         <div className="noise-layer" aria-hidden="true" />
         <div className="container-x relative">
           <Breadcrumbs tone="light" items={[{ label: "Physical Training" }]} />
-          <p className="eyebrow-light mt-8">Ground conditioning</p>
+          <p className="eyebrow-light mt-8">{copy.eyebrow}</p>
           <h1 className="display-xl mt-5 max-w-4xl text-white">
-            The test is timed.
-            <br />
-            Train that way.
+            <HeadlineLines lines={copy.headline} />
           </h1>
-          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-            Morning and evening ground sessions built around the distances, repetitions and stations
-            each service actually measures — from the 1.6 km run to the 5 km physical efficiency
-            test.
-          </p>
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">{copy.intro}</p>
           <div className="mt-10 grid max-w-2xl grid-cols-3 gap-px border border-white/15 bg-white/15">
             {[
               { value: "1.6 km", label: "Agniveer & Coast Guard" },
@@ -72,7 +69,7 @@ export default async function PhysicalTrainingPage() {
           </div>
           <p className="mt-6 text-[12px] leading-relaxed text-steel/80">
             Emphasis percentages describe how the academy weights each discipline within its session
-            template. They are not a measure of any candidate's fitness.
+            template. They are not a measure of any candidate&apos;s fitness.
           </p>
         </div>
       </section>

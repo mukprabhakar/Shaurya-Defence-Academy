@@ -10,6 +10,9 @@ import type { Exam, ExamCategory } from "@/lib/exams";
 import type { Program } from "@/lib/programs";
 import type { FitnessProtocol, TrainingModule } from "@/lib/training";
 import type { SiteSettings } from "@/lib/site";
+import type { PageSectionCopy } from "./page-copy";
+
+export type { PageSectionCopy };
 
 export type CollectionId =
   | "leadership"
@@ -29,7 +32,14 @@ export type CollectionId =
   | "faqs"
   | "stats"
   | "batches"
-  | "testimonials";
+  | "testimonials"
+  | "fees"
+  | "feeTerms"
+  | "scholarships"
+  | "rules"
+  | "messMenu"
+  | "kitItems"
+  | "pages";
 
 export type LeadershipDesk = {
   id: string;
@@ -224,6 +234,93 @@ export type TestimonialRecord = {
   active: boolean;
 };
 
+/** A fee line: a training track or a standalone add-on module. */
+export type FeePlan = {
+  id: string;
+  group: "Track" | "Add-on";
+  title: string;
+  exams: string;
+  duration: string;
+  delivery: string;
+  scholarFee: string;
+  residentialFee: string;
+  order: number;
+  active: boolean;
+};
+
+/** Installment, kit/hostel and refund policy clauses. */
+export type FeeTerm = {
+  id: string;
+  group: "Instalments" | "Kit & hostel" | "Refund & transfer";
+  title: string;
+  detail: string;
+  order: number;
+  active: boolean;
+};
+
+export type FeeTermGroup = FeeTerm["group"];
+
+export type Scholarship = {
+  id: string;
+  category: string;
+  document: string;
+  concession: string;
+  order: number;
+  active: boolean;
+};
+
+export type RuleGroup =
+  | "Attendance"
+  | "Turnout & grooming"
+  | "Academics"
+  | "Phones & devices"
+  | "Hostel & mess"
+  | "Zero tolerance"
+  | "Weekly routine";
+
+export type HandbookRule = {
+  id: string;
+  group: RuleGroup;
+  title: string;
+  detail: string;
+  order: number;
+  active: boolean;
+};
+
+export type MessDay = {
+  id: string;
+  day: string;
+  prePT: string;
+  breakfast: string;
+  lunch: string;
+  dinner: string;
+  order: number;
+  active: boolean;
+};
+
+export type KitItem = {
+  id: string;
+  group: "Training & academic" | "Personal & hostel";
+  item: string;
+  order: number;
+  active: boolean;
+};
+
+export type KitGroup = KitItem["group"];
+
+export type PageCopyRecord = {
+  id: string;
+  /** Route key the page looks up, e.g. "fees". */
+  key: string;
+  label: string;
+  eyebrow: string;
+  headline: string[];
+  intro: string;
+  sections: PageSectionCopy[];
+  order: number;
+  active: boolean;
+};
+
 export type SiteContent = {
   settings: SiteSettings;
   leadership: LeadershipDesk[];
@@ -244,6 +341,13 @@ export type SiteContent = {
   stats: StatRecord[];
   batches: BatchRecord[];
   testimonials: TestimonialRecord[];
+  fees: FeePlan[];
+  feeTerms: FeeTerm[];
+  scholarships: Scholarship[];
+  rules: HandbookRule[];
+  messMenu: MessDay[];
+  kitItems: KitItem[];
+  pages: PageCopyRecord[];
   enquiries: Enquiry[];
 };
 

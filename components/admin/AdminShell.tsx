@@ -5,7 +5,10 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   Activity,
+  Backpack,
+  BadgePercent,
   BarChart3,
+  BookOpen,
   CalendarDays,
   ClipboardList,
   Clock,
@@ -19,6 +22,7 @@ import {
   Inbox,
   Layers,
   LayoutDashboard,
+  LayoutTemplate,
   ListChecks,
   LogOut,
   Megaphone,
@@ -28,6 +32,8 @@ import {
   ShieldCheck,
   Trophy,
   UsersRound,
+  UtensilsCrossed,
+  Wallet,
 } from "lucide-react";
 import { logoutAction } from "@/app/admin/actions";
 import { Crest } from "@/components/ui/Crest";
@@ -68,6 +74,13 @@ const NAV: {
   { href: "/admin/content/stats", label: "Programme facts", icon: BarChart3, collection: "stats" },
   { href: "/admin/content/batches", label: "Upcoming batches", icon: CalendarDays, collection: "batches" },
   { href: "/admin/content/testimonials", label: "Testimonials", icon: MessageSquareQuote, collection: "testimonials" },
+  { href: "/admin/content/fees", label: "Fees & add-ons", icon: Wallet, collection: "fees" },
+  { href: "/admin/content/feeTerms", label: "Fee terms", icon: BadgePercent, collection: "feeTerms" },
+  { href: "/admin/content/scholarships", label: "Scholarships", icon: BadgePercent, collection: "scholarships" },
+  { href: "/admin/content/rules", label: "Handbook rules", icon: BookOpen, collection: "rules" },
+  { href: "/admin/content/messMenu", label: "Mess menu", icon: UtensilsCrossed, collection: "messMenu" },
+  { href: "/admin/content/kitItems", label: "Kit checklist", icon: Backpack, collection: "kitItems" },
+  { href: "/admin/content/pages", label: "Page copy", icon: LayoutTemplate, collection: "pages" },
   { href: "/admin/content/blog", label: "Blog", icon: FileText, collection: "blog" },
   { href: "/admin/content/news", label: "News", icon: Megaphone, collection: "news" },
 ];

@@ -151,6 +151,12 @@ export function Footer({
               <Link href="/gallery" className="transition-colors hover:text-white/70">
                 Gallery
               </Link>
+              <Link href="/fees" className="transition-colors hover:text-white/70">
+                Fees
+              </Link>
+              <Link href="/handbook" className="transition-colors hover:text-white/70">
+                Handbook
+              </Link>
               <Link href="/admission" className="transition-colors hover:text-white/70">
                 Admission
               </Link>

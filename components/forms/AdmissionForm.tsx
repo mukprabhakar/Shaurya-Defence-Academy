@@ -166,7 +166,7 @@ export function AdmissionForm({
               Recorded in the academy inbox
             </p>
             <p className="mt-2 text-[13px] leading-relaxed text-steel">
-              Your enquiry is now in the academy's enquiry register for the admissions office to
+              Your enquiry is now in the academy&apos;s enquiry register for the admissions office to
               review. Outbound email notifications are not configured on this deployment, so if the
               matter is urgent, also call or email{" "}
               <a href={`mailto:${email}`} className="text-olive underline">

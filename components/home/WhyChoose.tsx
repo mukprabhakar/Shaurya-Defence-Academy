@@ -95,7 +95,7 @@ export function WhyChoose() {
             <p className="mt-4 text-[13.5px] leading-relaxed text-white/70">
               This website does not publish unverified selection statistics, rankings, faculty
               counts or placement claims. Programme details are documented; results remain the
-              recruiting authority's.
+              recruiting authority&apos;s.
             </p>
           </div>
         </div>

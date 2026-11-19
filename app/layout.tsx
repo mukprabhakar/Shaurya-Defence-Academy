@@ -3,6 +3,7 @@ import { Inter, Oswald, Rajdhani } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { published, readContent } from "@/lib/content/store";
+import { jsonLd } from "@/lib/seo";
 
 const display = Oswald({
   subsets: ["latin"],
@@ -108,7 +109,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </SiteChrome>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organisation) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(organisation) }}
         />
       </body>
     </html>

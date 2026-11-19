@@ -6,6 +6,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ResultsTable } from "@/components/results/ResultsTable";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +39,7 @@ const publicationSteps = [
 
 export default async function ResultsPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "results");
   const { settings } = content;
   const results = published(content.results);
   const examList = published(content.exams);
@@ -52,17 +55,11 @@ export default async function ResultsPage() {
         <div className="noise-layer" aria-hidden="true" />
         <div className="container-x relative">
           <Breadcrumbs tone="light" items={[{ label: "Results" }]} />
-          <p className="eyebrow-light mt-8">Selection records</p>
+          <p className="eyebrow-light mt-8">{copy.eyebrow}</p>
           <h1 className="display-xl mt-5 max-w-4xl text-white">
-            A result is a record,
-            <br />
-            not a poster.
+            <HeadlineLines lines={copy.headline} />
           </h1>
-          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-            Selection outcomes are published here only after the academy holds the supporting
-            document. Where a candidate has asked not to be named, the record is counted without a
-            name — never replaced with an illustrative one.
-          </p>
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">{copy.intro}</p>
           <div className="mt-10 grid max-w-2xl grid-cols-2 gap-px border border-white/15 bg-white/15 sm:grid-cols-3">
             {[
               { value: String(results.length).padStart(2, "0"), label: "Published records" },
@@ -92,7 +89,7 @@ export default async function ResultsPage() {
           </div>
           <p className="mt-6 max-w-3xl text-[12px] leading-relaxed text-steel/80">
             {settings.disclaimer} Nothing on this page is an offer of admission, and a past result is
-            not a prediction of any other candidate's outcome.
+            not a prediction of any other candidate&apos;s outcome.
           </p>
         </div>
       </section>

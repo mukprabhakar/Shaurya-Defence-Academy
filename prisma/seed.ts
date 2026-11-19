@@ -44,6 +44,13 @@ async function main() {
       prisma.stat.deleteMany(),
       prisma.batch.deleteMany(),
       prisma.testimonial.deleteMany(),
+      prisma.feePlan.deleteMany(),
+      prisma.feeTerm.deleteMany(),
+      prisma.scholarship.deleteMany(),
+      prisma.handbookRule.deleteMany(),
+      prisma.messDay.deleteMany(),
+      prisma.kitItem.deleteMany(),
+      prisma.pageCopy.deleteMany(),
     ]);
   }
 
@@ -99,6 +106,29 @@ async function main() {
   await prisma.stat.createMany({ data: defaults.stats });
   await prisma.batch.createMany({ data: defaults.batches });
   await prisma.testimonial.createMany({ data: defaults.testimonials });
+  await prisma.feePlan.createMany({
+    data: defaults.fees.map(({ group, id, order, active, ...rest }) => ({
+      ...rest,
+      id,
+      order,
+      active,
+      planGroup: group,
+    })),
+  });
+  await prisma.feeTerm.createMany({
+    data: defaults.feeTerms.map(({ group, ...rest }) => ({ ...rest, termGroup: group })),
+  });
+  await prisma.scholarship.createMany({ data: defaults.scholarships });
+  await prisma.handbookRule.createMany({
+    data: defaults.rules.map(({ group, ...rest }) => ({ ...rest, ruleGroup: group })),
+  });
+  await prisma.messDay.createMany({ data: defaults.messMenu });
+  await prisma.kitItem.createMany({
+    data: defaults.kitItems.map(({ group, ...rest }) => ({ ...rest, kitGroup: group })),
+  });
+  await prisma.pageCopy.createMany({
+    data: defaults.pages.map(({ key, ...rest }) => ({ ...rest, pageKey: key })),
+  });
 
   const counts = {
     exams: await prisma.exam.count(),
@@ -107,6 +137,11 @@ async function main() {
     team: await prisma.teamMember.count(),
     gallery: await prisma.galleryItem.count(),
     batches: await prisma.batch.count(),
+    fees: await prisma.feePlan.count(),
+    rules: await prisma.handbookRule.count(),
+    messDays: await prisma.messDay.count(),
+    kitItems: await prisma.kitItem.count(),
+    pages: await prisma.pageCopy.count(),
   };
   console.log("Seeded MySQL:", counts);
 }

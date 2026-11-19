@@ -5,6 +5,8 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EligibilityCalculator } from "@/components/calculator/EligibilityCalculator";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,7 @@ const steps = [
 
 export default async function EligibilityCalculatorPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "eligibility-calculator");
   const exams = published(content.exams);
   const programs = published(content.programs);
 
@@ -46,16 +49,12 @@ export default async function EligibilityCalculatorPage() {
         <div className="noise-layer" aria-hidden="true" />
         <div className="container-x relative">
           <Breadcrumbs tone="light" items={[{ label: "Eligibility Calculator" }]} />
-          <p className="eyebrow-light mt-8">Eligibility check</p>
+          <p className="eyebrow-light mt-8">{copy.eyebrow}</p>
           <h1 className="display-xl mt-5 max-w-4xl text-white">
-            Which entry
-            <br />
-            fits you?
+            <HeadlineLines lines={copy.headline} />
           </h1>
           <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-            Six details are enough to narrow {exams.length} examinations down to the ones your age,
-            qualification and measurements can actually support — before a batch, a fee or a move is
-            discussed.
+            {copy.intro.replace("{exams}", String(exams.length))}
           </p>
           <div className="mt-10 flex flex-wrap gap-5">
             <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
@@ -84,7 +83,7 @@ export default async function EligibilityCalculatorPage() {
             <h2 className="display-md mt-4 text-forest">Rules, not encouragement.</h2>
             <p className="mt-5 text-[14.5px] leading-relaxed text-steel">
               The calculator applies the age, qualification, stream and minimum-measurement criteria
-              transcribed from the academy's reference guide. It does not score your chances, and it
+              transcribed from the academy&apos;s reference guide. It does not score your chances, and it
               never marks an entry eligible on incomplete information.
             </p>
             <div className="mt-6 flex items-start gap-3 border border-forest/15 bg-white p-5">

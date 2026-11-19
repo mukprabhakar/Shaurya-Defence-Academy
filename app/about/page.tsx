@@ -16,6 +16,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GlobeScene } from "@/components/three/SceneShell";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
@@ -117,6 +119,7 @@ const physicalMethod = [
 
 export default async function AboutPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "about");
   const desks = published(content.leadership);
   const teamCount = published(content.team).length;
 
@@ -127,17 +130,11 @@ export default async function AboutPage() {
         <div className="noise-layer" aria-hidden="true" />
         <div className="container-x relative">
           <Breadcrumbs tone="light" items={[{ label: "The Academy" }]} />
-          <p className="eyebrow-light mt-8">Academy profile</p>
+          <p className="eyebrow-light mt-8">{copy.eyebrow}</p>
           <h1 className="display-xl mt-5 max-w-3xl text-white">
-            Built for the day
-            <br />
-            the board calls.
+            <HeadlineLines lines={copy.headline} />
           </h1>
-          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-            A defence preparation institution for candidates entering the Armed Forces, Central
-            Armed Police Forces, state police and military schools — organised around how each
-            authority actually selects.
-          </p>
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">{copy.intro}</p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/team" className="btn-white">
               Meet the team

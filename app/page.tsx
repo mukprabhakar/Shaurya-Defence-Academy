@@ -8,6 +8,7 @@ import { Achievements, Batches, Testimonials } from "@/components/home/ProofSect
 import { FaqSection } from "@/components/home/FaqSection";
 import { EnquiryCta } from "@/components/home/EnquiryCta";
 import { published, readContent } from "@/lib/content/store";
+import { jsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,7 @@ export default async function HomePage() {
       {faqs.length > 0 ? (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }}
         />
       ) : null}
     </>

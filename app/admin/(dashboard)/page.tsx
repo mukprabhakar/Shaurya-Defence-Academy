@@ -2,7 +2,10 @@ import Link from "next/link";
 import {
   Activity,
   ArrowRight,
+  Backpack,
+  BadgePercent,
   BarChart3,
+  BookOpen,
   CalendarDays,
   ClipboardList,
   Clock,
@@ -14,6 +17,7 @@ import {
   Images,
   Inbox,
   Layers,
+  LayoutTemplate,
   ListChecks,
   Megaphone,
   MessageSquareQuote,
@@ -21,6 +25,8 @@ import {
   ShieldCheck,
   Trophy,
   UsersRound,
+  UtensilsCrossed,
+  Wallet,
 } from "lucide-react";
 import { PageHeader, Panel, StatCard } from "@/components/admin/AdminUI";
 import { readContent } from "@/lib/content/store";
@@ -52,6 +58,13 @@ const icons = {
   stats: BarChart3,
   batches: CalendarDays,
   testimonials: MessageSquareQuote,
+  fees: Wallet,
+  feeTerms: BadgePercent,
+  scholarships: BadgePercent,
+  rules: BookOpen,
+  messMenu: UtensilsCrossed,
+  kitItems: Backpack,
+  pages: LayoutTemplate,
 } as const satisfies Record<CollectionId, typeof Quote>;
 
 export default async function AdminOverviewPage({

@@ -11,6 +11,7 @@ import {
 } from "@/lib/exams";
 import { programLabelMap } from "@/lib/programs";
 import { published, readContent } from "@/lib/content/store";
+import { jsonLd } from "@/lib/seo";
 
 type PageProps = { params: { slug: string } };
 
@@ -243,7 +244,7 @@ export default async function ExamDetailPage({ params }: PageProps) {
               <Section index="06" title="Medical requirements">
                 <p className="text-[14.5px] leading-relaxed text-steel">{exam.medical}</p>
                 <p className="mt-3 text-[13px] leading-relaxed text-steel/80">
-                  The academy's pre-admission screening is preliminary guidance only. It is not an
+                  The academy&apos;s pre-admission screening is preliminary guidance only. It is not an
                   official medical fitness certification.
                 </p>
               </Section>
@@ -367,7 +368,7 @@ export default async function ExamDetailPage({ params }: PageProps) {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(courseSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(courseSchema) }}
       />
     </>
   );

@@ -6,6 +6,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { comparisonRows, programLabelMap } from "@/lib/programs";
 import { published, readContent } from "@/lib/content/store";
+import { pageCopyFor } from "@/lib/content/page-copy";
+import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,7 @@ const trackTones = ["bg-paper", "bg-white", "bg-paper", "bg-white"];
 
 export default async function ProgramsPage() {
   const content = await readContent();
+  const copy = pageCopyFor(content.pages, "programs");
   const programs = published(content.programs);
   const programLabels = programLabelMap(programs);
 
@@ -31,12 +34,11 @@ export default async function ProgramsPage() {
         <div className="noise-layer" aria-hidden="true" />
         <div className="container-x relative">
           <Breadcrumbs tone="light" items={[{ label: "Programs" }]} />
-          <p className="eyebrow-light mt-8">Training programs</p>
-          <h1 className="display-xl mt-5 max-w-4xl text-white">Four tracks. One timetable.</h1>
-          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">
-            Batches are organised around the selection methodology of the target entry — classroom
-            academics, ground conditioning and interview training, delivered together.
-          </p>
+          <p className="eyebrow-light mt-8">{copy.eyebrow}</p>
+          <h1 className="display-xl mt-5 max-w-4xl text-white">
+            <HeadlineLines lines={copy.headline} />
+          </h1>
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-white/60">{copy.intro}</p>
           <nav aria-label="Programs on this page" className="mt-10 flex flex-wrap gap-2">
             {programs.map((program) => (
               <a

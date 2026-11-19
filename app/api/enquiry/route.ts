@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { addEnquiry } from "@/lib/content/store";
 
@@ -18,8 +19,18 @@ type Payload = {
 const attempts = new Map<string, { count: number; reset: number }>();
 const WINDOW = 10 * 60 * 1000;
 const LIMIT = 5;
+const MAX_BODY_BYTES = 16 * 1024;
+
+const pruneAttempts = () => {
+  const now = Date.now();
+  attempts.forEach((record, key) => {
+    if (now > record.reset) attempts.delete(key);
+  });
+  if (attempts.size > 10_000) attempts.clear();
+};
 
 const rateLimited = (key: string) => {
+  pruneAttempts();
   const now = Date.now();
   const record = attempts.get(key);
   if (!record || now > record.reset) {
@@ -30,8 +41,15 @@ const rateLimited = (key: string) => {
   return record.count > LIMIT;
 };
 
-const clean = (value: unknown, max = 600) =>
-  typeof value === "string" ? value.trim().slice(0, max) : "";
+  const clean = (value: unknown, max = 600) =>
+  typeof value === "string"
+    ? // Strip control characters, collapse whitespace, then cap the length.
+      value
+        .replace(/[\u0000-\u001f\u007f]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, max)
+    : "";
 
 export async function POST(request: Request) {
   const ip =
@@ -46,9 +64,32 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
+    return NextResponse.json(
+      { ok: false, error: "Expected a JSON request body." },
+      { status: 415 },
+    );
+  }
+
+  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    return NextResponse.json({ ok: false, error: "Request body too large." }, { status: 413 });
+  }
+
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return NextResponse.json({ ok: false, error: "Invalid request body." }, { status: 400 });
+  }
+
+  if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) {
+    return NextResponse.json({ ok: false, error: "Request body too large." }, { status: 413 });
+  }
+
   let payload: Payload;
   try {
-    payload = (await request.json()) as Payload;
+    payload = JSON.parse(rawBody) as Payload;
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid request body." }, { status: 400 });
   }
@@ -98,7 +139,9 @@ export async function POST(request: Request) {
       message,
     });
     stored = true;
-  } catch {
+    revalidateTag("content");
+  } catch (error) {
+    console.error("Enquiry could not be stored", error);
     stored = false;
   }
 
