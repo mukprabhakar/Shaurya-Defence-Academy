@@ -80,21 +80,21 @@ type Account = {
 const DEFAULT_ACCOUNTS: Array<{ prefix: string; email: string; password: string; name: string; role: AdminRole }> = [
   {
     prefix: "ADMIN",
-    email: "admin@aharada-defence.example",
+    email: "admin@aharadadefenceacademy.com",
     password: "Aharada@2026",
     name: "Academy Administrator",
     role: "SUPER_ADMIN",
   },
   {
     prefix: "MANAGING_LEAD",
-    email: "lead@aharada-defence.example",
+    email: "lead@aharadadefenceacademy.com",
     password: "Aharada@Lead2026",
     name: "Managing Lead",
     role: "MANAGING_LEAD",
   },
   {
     prefix: "BLOG_EDITOR",
-    email: "editor@aharada-defence.example",
+    email: "editor@aharadadefenceacademy.com",
     password: "Aharada@Blog2026",
     name: "Blog Editor",
     role: "BLOG_EDITOR",

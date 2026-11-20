@@ -987,7 +987,7 @@ export const settingFields: Field[] = [
     label: "Canonical site URL",
     type: "text",
     required: true,
-    placeholder: "https://aharadaedu.in",
+    placeholder: "https://aharadadefenceacademy.com",
     help: "Used for metadata, sitemap, robots and structured data. No trailing slash.",
   },
   { name: "email", label: "Admissions email", type: "text", required: true },
@@ -1053,7 +1053,7 @@ export const settingFields: Field[] = [
     name: "grievanceEmail",
     label: "Grievance officer email",
     type: "text",
-    placeholder: "grievance@aharadaedu.in",
+    placeholder: "grievance@aharadadefenceacademy.com",
   },
   {
     name: "grievancePhone",

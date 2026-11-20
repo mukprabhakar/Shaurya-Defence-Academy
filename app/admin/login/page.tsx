@@ -111,7 +111,7 @@ export default function AdminLoginPage({
                 type="email"
                 required
                 autoComplete="username"
-                placeholder="admin@aharada-defence.example"
+                placeholder="admin@aharadadefenceacademy.com"
                 className="h-11 w-full rounded-lg border border-ink/15 bg-white px-3.5 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink/30 focus:border-olive"
               />
             </label>

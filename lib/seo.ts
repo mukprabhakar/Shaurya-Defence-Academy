@@ -13,7 +13,10 @@ export const SITE_NAME = site.name;
  * locations or results.
  */
 export const KEYWORDS = [
+  "aharadadefenceacademy.com",
   "Aharada Defence Academy",
+  "Aharada Defence Academy Meerut",
+  "Aharada Defence Academy official website",
   "Aharada education",
   "defence academy",
   "defence coaching academy",
@@ -150,7 +153,7 @@ export function siteSchema(settings: Settings) {
         "@type": "EducationalOrganization",
         "@id": `${url}/#organization`,
         name: settings.name,
-        alternateName: [settings.shortName, "Aharada Education"],
+        alternateName: [settings.shortName, "Aharada Education", "aharadadefenceacademy.com"],
         url,
         logo: {
           "@type": "ImageObject",
