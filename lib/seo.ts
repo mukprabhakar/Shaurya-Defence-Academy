@@ -106,14 +106,42 @@ type Settings = Pick<
   | "email"
   | "phone"
   | "addressLines"
+  | "socialFacebook"
+  | "socialLinkedin"
+  | "socialInstagram"
+  | "socialYoutube"
+  | "socialTwitter"
 >;
 
 const base = (settings: Settings) => settings.url.replace(/\/$/, "");
+
+/**
+ * `@handle` parsed from the X (Twitter) profile URL the academy published.
+ *
+ * Used for the twitter card's `site`/`creator` attribution, so the account is
+ * credited when a link to the site is shared. Returns undefined for an empty or
+ * non-X URL, in which case the tag is simply omitted.
+ */
+export function twitterHandle(url: string): string | undefined {
+  const match = (url ?? "")
+    .trim()
+    .match(/^https?:\/\/(?:www\.)?(?:twitter\.com|x\.com)\/@?([A-Za-z0-9_]{1,15})\/?(?:[?#].*)?$/i);
+  return match ? `@${match[1]}` : undefined;
+}
 
 /** EducationalOrganization + WebSite nodes, rendered once in the root layout. */
 export function siteSchema(settings: Settings) {
   const url = base(settings);
   const address = settings.addressLines.filter(Boolean);
+  const sameAs = [
+    settings.socialFacebook,
+    settings.socialLinkedin,
+    settings.socialInstagram,
+    settings.socialYoutube,
+    settings.socialTwitter,
+  ]
+    .map((value) => (value ?? "").trim())
+    .filter((value) => /^https?:\/\/[^\s]+$/i.test(value));
 
   return {
     "@context": "https://schema.org",
@@ -134,6 +162,7 @@ export function siteSchema(settings: Settings) {
         description: settings.description,
         email: settings.email,
         telephone: settings.phone,
+        ...(sameAs.length > 0 ? { sameAs } : {}),
         address: {
           "@type": "PostalAddress",
           ...(address.length > 1 ? { streetAddress: address.join(", ") } : {}),

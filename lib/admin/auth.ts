@@ -2,14 +2,19 @@ import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import {
   burnPasswordCheck,
+  clearDualLoginFailures,
   clearLoginFailures,
   hashPassword,
+  isDualLoginThrottled,
   isLoginThrottled,
+  recordDualLoginFailure,
   recordLoginFailure,
   verifyPassword,
+  type DualLoginTarget,
 } from "./security";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getClientIp } from "@/lib/rate-limit";
 import type { AdminRole, AdminUser } from "./roles";
 import { canManageCollection, canManageSettings, canViewEnquiries } from "./roles";
 import type { CollectionId } from "@/lib/content/types";
@@ -55,7 +60,15 @@ const secret = () => {
 const sign = (value: string) => createHmac("sha256", secret()).update(value).digest("base64url");
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
-export { hashPassword, isLoginThrottled, recordLoginFailure, clearLoginFailures };
+export {
+  hashPassword,
+  isLoginThrottled,
+  recordLoginFailure,
+  clearLoginFailures,
+  isDualLoginThrottled,
+  recordDualLoginFailure,
+  clearDualLoginFailures,
+};
 
 type Account = {
   email: string;
@@ -130,11 +143,16 @@ export function authenticate(email: string, password: string): Account | null {
 
 // ---------------------------------------------------------------- login limits
 
-/** Key for the login limiter: address plus the email being tried. */
+/** Target information for multi-tier login rate limiting (IP + email). */
+export function loginTarget(email: string): DualLoginTarget {
+  const ip = getClientIp(headers());
+  return { ip, email: email.trim().toLowerCase() };
+}
+
+/** Legacy key for the login limiter: validated address plus email. */
 export function loginKey(email: string) {
-  const forwarded = headers().get("x-forwarded-for")?.split(",")[0]?.trim();
-  const address = forwarded || headers().get("x-real-ip") || "local";
-  return `${address}|${email.trim().toLowerCase()}`;
+  const ip = getClientIp(headers());
+  return `${ip}|${email.trim().toLowerCase()}`;
 }
 
 // -------------------------------------------------------------------- session

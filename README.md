@@ -108,10 +108,27 @@ from the **Page copy** collection in the admin panel. Records are looked up by a
 wording shipped in `lib/content/page-copy.ts`, so a page never renders empty.
 Headlines are stored one line per row and rendered by `<HeadlineLines />`.
 
+**Footer social links.** Facebook, LinkedIn, Instagram, YouTube and X (Twitter)
+profiles are set in **Admin → Site settings** (`socialFacebook`, `socialLinkedin`,
+`socialInstagram`, `socialYoutube`, `socialTwitter`). Each non-empty URL renders
+its icon in the footer; blank fields hide that icon. Only `http://` and `https://`
+values are accepted, so a mistyped entry cannot become a `javascript:` link.
+
 **Roles.** Super Admin sees everything; Managing Lead edits all content except
 leadership desks and site settings; Blog Editor edits blog posts and news only.
 The same role map filters the navigation and guards every page and server
 action.
+
+**Rate limiting.** Public submissions are limited per client address (enquiries
+and admission forms: 5 per 10 minutes) and every `/api/*` request passes through
+a 60-requests-per-minute global limiter in `middleware.ts`. Responses carry
+`X-RateLimit-*` headers and `Retry-After` on a 429. The client address is read
+from `X-Forwarded-For` at the right (proxy-appended) end, never the left edge a
+client can forge; set `TRUSTED_PROXY_COUNT` to the number of reverse proxies in
+front of the app (default `1`). Counters live in process memory, so a
+horizontally scaled deployment enforces the limit per instance — a shared store
+(Redis) is the upgrade path. Admin login adds its own dual-tier throttle: five
+failures lock the account across every IP, ten failures lock the source address.
 
 **Security notes.** Admin sessions are HMAC-signed httpOnly cookies with an
 8-hour expiry; passwords are verified as scrypt hashes in constant time; login

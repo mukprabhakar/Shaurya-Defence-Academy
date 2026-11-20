@@ -3,7 +3,7 @@ import { Inter, Noto_Sans_Devanagari, Oswald, Rajdhani } from "next/font/google"
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { published, readContent } from "@/lib/content/store";
-import { KEYWORDS, jsonLd, siteSchema } from "@/lib/seo";
+import { KEYWORDS, jsonLd, siteSchema, twitterHandle } from "@/lib/seo";
 
 const display = Oswald({
   subsets: ["latin"],
@@ -35,6 +35,7 @@ const label = Rajdhani({
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await readContent();
   const title = `${settings.name} — ${settings.tagline}`;
+  const xHandle = twitterHandle(settings.socialTwitter);
   const image = {
     url: "/images/brand/og.png",
     width: 1200,
@@ -69,6 +70,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description: settings.description,
       images: [image.url],
+      ...(xHandle ? { site: xHandle, creator: xHandle } : {}),
     },
     robots: {
       index: true,
@@ -117,7 +119,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteChrome
           settings={settings}
           categories={published(content.categories)}
-          exams={published(content.exams)}
+          exams={published(content.exams).map(({ slug, name, category }) => ({
+            slug,
+            name,
+            category,
+          }))}
         >
           {children}
         </SiteChrome>

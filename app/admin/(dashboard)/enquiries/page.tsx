@@ -5,7 +5,7 @@ import {
 } from "@/app/admin/actions";
 import { EmptyState, Flash, PageHeader, Panel, StatCard } from "@/components/admin/AdminUI";
 import { requireEnquiryAccess } from "@/lib/admin/auth";
-import { readContent } from "@/lib/content/store";
+import { listEnquiries } from "@/lib/content/store";
 import type { Enquiry } from "@/lib/content/types";
 
 export const dynamic = "force-dynamic";
@@ -37,8 +37,7 @@ export default async function EnquiriesPage({
 }) {
   requireEnquiryAccess();
 
-  const content = await readContent();
-  const enquiries = [...content.enquiries].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const enquiries = await listEnquiries();
 
   const counts = {
     NEW: enquiries.filter((item) => item.status === "NEW").length,

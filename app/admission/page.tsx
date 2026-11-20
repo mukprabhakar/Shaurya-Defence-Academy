@@ -65,6 +65,7 @@ export default async function AdmissionPage() {
               exams={published(content.exams)}
               programs={published(content.programs)}
               email={settings.email}
+              academyName={settings.name}
             />
           </div>
 
@@ -119,10 +120,23 @@ export default async function AdmissionPage() {
                       {settings.phone}
                     </a>
                   </li>
+                  {settings.landline ? (
+                    <li>
+                      <a
+                        href={settings.landlineHref || undefined}
+                        className="flex items-center gap-3 hover:text-white"
+                      >
+                        <Phone size={15} className="text-olive" aria-hidden="true" />
+                        {settings.landline}
+                      </a>
+                    </li>
+                  ) : null}
                 </ul>
-                <p className="mt-4 text-[11px] leading-relaxed text-white/35">
-                  Contact details are placeholders pending academy onboarding.
-                </p>
+                {settings.contactIsPlaceholder ? (
+                  <p className="mt-4 text-[11px] leading-relaxed text-white/35">
+                    Contact details are placeholders pending academy onboarding.
+                  </p>
+                ) : null}
                 <Link
                   href="/exams"
                   className="mt-5 inline-flex items-center gap-2 border-b border-olive pb-1 font-mono text-[10px] uppercase tracking-[0.18em]"

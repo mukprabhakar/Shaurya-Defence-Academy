@@ -22,25 +22,53 @@ const validate = (values: Values, consent: boolean): Errors => {
     if (!values[name]?.trim()) errors[name] = "This field is required.";
   }
 
+  if (values.fullName && values.fullName.trim().length < 2) {
+    errors.fullName = "Enter the candidate's full name (at least 2 characters).";
+  }
+
   if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email.trim())) {
     errors.email = "Enter a valid email address.";
   }
 
   const digits = (values.mobile ?? "").replace(/[^\d]/g, "").replace(/^91(?=\d{10}$)/, "");
-  if (values.mobile && digits.length !== 10) {
-    errors.mobile = "Enter a 10-digit Indian mobile number.";
+  if (values.mobile && (digits.length !== 10 || !/^[6-9]/.test(digits))) {
+    errors.mobile = "Enter a valid 10-digit Indian mobile number.";
   } else if (values.mobile) {
     values.mobile = digits;
   }
 
-  if (values.pin && !/^\d{4,8}$/.test(values.pin.trim())) {
-    errors.pin = "Enter a valid PIN code.";
+  if (values.parentMobile) {
+    const parentDigits = values.parentMobile.replace(/[^\d]/g, "").replace(/^91(?=\d{10}$)/, "");
+    if (parentDigits.length !== 10 || !/^[6-9]/.test(parentDigits)) {
+      errors.parentMobile = "Enter a valid 10-digit emergency mobile number.";
+    }
+  }
+
+  if (values.pin && !/^[1-9][0-9]{5}$/.test(values.pin.trim())) {
+    errors.pin = "Enter a valid 6-digit Indian PIN code.";
+  }
+
+  if (values.aadhaar) {
+    const aadhaarDigits = values.aadhaar.replace(/[\s-]/g, "");
+    if (!/^[2-9]\d{11}$/.test(aadhaarDigits)) {
+      errors.aadhaar = "Enter a valid 12-digit Aadhaar number.";
+    }
   }
 
   if (values.dob) {
     const dob = new Date(values.dob);
     if (Number.isNaN(dob.getTime()) || dob > new Date()) {
       errors.dob = "Enter a valid date of birth.";
+    } else {
+      const now = new Date();
+      let age = now.getFullYear() - dob.getFullYear();
+      const m = now.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) {
+        age -= 1;
+      }
+      if (age < 5 || age > 55) {
+        errors.dob = "Candidate must be between 5 and 55 years of age.";
+      }
     }
   }
 

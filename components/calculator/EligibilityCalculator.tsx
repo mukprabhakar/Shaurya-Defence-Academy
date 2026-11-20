@@ -197,14 +197,38 @@ export function EligibilityCalculator({
       return;
     }
 
+    const years = (Date.now() - birth.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
+    if (years < 5 || years > 65) {
+      setError("The calculator checks entries for candidates between 5 and 65 years of age.");
+      return;
+    }
+
+    let parsedHeight: number | undefined;
+    if (form.height) {
+      parsedHeight = Number(form.height);
+      if (Number.isNaN(parsedHeight) || parsedHeight < 100 || parsedHeight > 250) {
+        setError("Enter a valid height between 100 cm and 250 cm.");
+        return;
+      }
+    }
+
+    let parsedChest: number | undefined;
+    if (form.chest) {
+      parsedChest = Number(form.chest);
+      if (Number.isNaN(parsedChest) || parsedChest < 50 || parsedChest > 150) {
+        setError("Enter a valid chest measurement between 50 cm and 150 cm.");
+        return;
+      }
+    }
+
     const computed = evaluate(
       {
         dob: form.dob,
         level: form.level,
         stream: form.stream,
         gender: form.gender,
-        height: form.height ? Number(form.height) : undefined,
-        chest: form.chest ? Number(form.chest) : undefined,
+        height: parsedHeight,
+        chest: parsedChest,
       },
       exams,
     );

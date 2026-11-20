@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { openGraphBase } from "@/lib/seo";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Timer } from "lucide-react";
@@ -84,10 +85,13 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
       {post.image ? (
         <div className="bg-paper">
           <div className="container-x max-w-4xl pt-10">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={post.image}
-              alt=""
+              alt={post.title}
+              width={1200}
+              height={500}
+              priority
+              unoptimized={post.image.endsWith(".svg")}
               className="max-h-[420px] w-full border border-forest/12 object-cover"
             />
           </div>

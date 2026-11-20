@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { GalleryCategory, GalleryItem } from "@/lib/content/types";
 
@@ -89,12 +90,14 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             className="group relative overflow-hidden border border-forest/12 bg-white text-left"
             aria-label={`Open ${item.title}`}
           >
-            <div className="aspect-[4/3] overflow-hidden bg-forest">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+            <div className="relative aspect-[4/3] overflow-hidden bg-forest">
+              <Image
                 src={item.image}
                 alt={item.title}
-                loading={index < 3 ? "eager" : "lazy"}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                priority={index < 3}
+                unoptimized={item.image.endsWith(".svg")}
                 className="h-full w-full object-cover transition-transform duration-700 ease-tactical group-hover:scale-[1.04]"
               />
             </div>
@@ -156,10 +159,13 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             </button>
 
             <figure className="max-h-full w-full max-w-5xl">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={active.image}
                 alt={active.title}
+                width={1200}
+                height={800}
+                priority
+                unoptimized={active.image.endsWith(".svg")}
                 className="mx-auto max-h-[70vh] w-auto max-w-full border border-white/15 object-contain"
               />
               <figcaption className="mx-auto mt-4 max-w-2xl text-center">

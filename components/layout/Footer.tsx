@@ -1,8 +1,50 @@
 import Link from "next/link";
-import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import {
+  ArrowUpRight,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Mail,
+  MapPin,
+  Phone,
+  Twitter,
+  Youtube,
+} from "lucide-react";
 import { BrandLockup } from "@/components/ui/BrandMark";
 import type { ExamCategory } from "@/lib/exams";
-import type { SiteSettings } from "@/lib/site";
+import { socialHref, type SiteSettings } from "@/lib/site";
+
+/** Footer social profiles, hidden when the academy has not published a URL. */
+function SocialRow({ settings }: { settings: SiteSettings }) {
+  const profiles = [
+    { label: "Facebook", href: socialHref(settings.socialFacebook), Icon: Facebook },
+    { label: "LinkedIn", href: socialHref(settings.socialLinkedin), Icon: Linkedin },
+    { label: "Instagram", href: socialHref(settings.socialInstagram), Icon: Instagram },
+    { label: "YouTube", href: socialHref(settings.socialYoutube), Icon: Youtube },
+    { label: "X (Twitter)", href: socialHref(settings.socialTwitter), Icon: Twitter },
+  ].filter((profile) => profile.href !== "");
+
+  if (profiles.length === 0) return null;
+
+  return (
+    <ul className="mt-6 flex flex-wrap items-center gap-2.5">
+      {profiles.map(({ label, href, Icon }) => (
+        <li key={label}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${settings.shortName} on ${label}`}
+            title={label}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-white/60 hover:bg-white/10 hover:text-white"
+          >
+            <Icon size={16} aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const academyLinks = [
   { label: "About the Academy", href: "/about" },
@@ -44,6 +86,7 @@ export function Footer({
             <p className="mt-6 font-display text-sm uppercase tracking-[0.24em] text-white/80">
               {settings.tagline}
             </p>
+            <SocialRow settings={settings} />
           </div>
 
           <div className="lg:col-span-3">
@@ -99,6 +142,17 @@ export function Footer({
                   {settings.phone}
                 </a>
               </li>
+              {settings.landline ? (
+                <li className="flex items-start gap-3">
+                  <Phone size={15} className="mt-0.5 shrink-0 text-olive" aria-hidden="true" />
+                  <a
+                    href={settings.landlineHref || undefined}
+                    className="transition-colors hover:text-white"
+                  >
+                    {settings.landline}
+                  </a>
+                </li>
+              ) : null}
               <li className="flex items-start gap-3">
                 <MapPin size={15} className="mt-0.5 shrink-0 text-olive" aria-hidden="true" />
                 <span>

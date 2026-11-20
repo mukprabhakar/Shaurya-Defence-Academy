@@ -98,9 +98,12 @@ export function canManageCollection(role: AdminRole, collection: CollectionId): 
   return roleCollections[role]?.includes(collection) ?? false;
 }
 
-export function managebleCollections(role: AdminRole): CollectionId[] {
+export function manageableCollections(role: AdminRole): CollectionId[] {
   return roleCollections[role] ?? [];
 }
+
+/** @deprecated Typo alias preserved for backward compatibility */
+export const managebleCollections = manageableCollections;
 
 /** Only the Super Admin and Managing Lead see candidate contact details. */
 export function canViewEnquiries(role: AdminRole): boolean {

@@ -78,6 +78,8 @@ const readSettings = async (): Promise<SiteContent["settings"]> => {
     email: row.email,
     phone: row.phone,
     phoneHref: row.phoneHref,
+    landline: row.landline ?? "",
+    landlineHref: row.landlineHref ?? "",
     addressLines: asStrings(row.addressLines),
     contactIsPlaceholder: row.contactIsPlaceholder,
     disclaimer: row.disclaimer,
@@ -94,6 +96,11 @@ const readSettings = async (): Promise<SiteContent["settings"]> => {
     grievanceEmail: row.grievanceEmail,
     grievancePhone: row.grievancePhone,
     grievanceResponseDays: row.grievanceResponseDays,
+    socialFacebook: row.socialFacebook ?? "",
+    socialLinkedin: row.socialLinkedin ?? "",
+    socialInstagram: row.socialInstagram ?? "",
+    socialYoutube: row.socialYoutube ?? "",
+    socialTwitter: row.socialTwitter ?? "",
   };
 };
 
@@ -116,168 +123,166 @@ const settingsCreate = (
  * (see `revalidateTag("content")` in the actions and the enquiry route).
  */
 async function loadContent(): Promise<SiteContent> {
-  const [
-    settings,
-    leadership,
-    team,
-    gallery,
-    results,
-    facilities,
-    blog,
-    news,
-    categories,
-    exams,
-    programs,
-    trainingModules,
-    fitnessProtocols,
-    screeningChecks,
-    schedule,
-    faqs,
-    stats,
-    batches,
-    testimonials,
-    fees,
-    feeTerms,
-    scholarships,
-    rules,
-    messMenu,
-    kitItems,
-    pages,
-    legal,
-    enquiries,
-  ] = await Promise.all([
-    readSettings(),
-    prisma.leadershipDesk.findMany({ orderBy: { order: "asc" } }),
-    prisma.teamMember.findMany({ orderBy: { order: "asc" } }),
-    prisma.galleryItem.findMany({ orderBy: { order: "asc" } }),
-    prisma.resultEntry.findMany({ orderBy: { order: "asc" } }),
-    prisma.facility.findMany({ orderBy: { order: "asc" } }),
-    prisma.blogPost.findMany({ orderBy: { order: "asc" } }),
-    prisma.newsItem.findMany({ orderBy: { order: "asc" } }),
-    prisma.category.findMany({ orderBy: { order: "asc" } }),
-    prisma.exam.findMany({ orderBy: { order: "asc" } }),
-    prisma.program.findMany({ orderBy: { order: "asc" } }),
-    prisma.trainingModule.findMany({ orderBy: { order: "asc" } }),
-    prisma.fitnessProtocol.findMany({ orderBy: { order: "asc" } }),
-    prisma.screeningCheck.findMany({ orderBy: { order: "asc" } }),
-    prisma.scheduleSlot.findMany({ orderBy: { order: "asc" } }),
-    prisma.faq.findMany({ orderBy: { order: "asc" } }),
-    prisma.stat.findMany({ orderBy: { order: "asc" } }),
-    prisma.batch.findMany({ orderBy: { order: "asc" } }),
-    prisma.testimonial.findMany({ orderBy: { order: "asc" } }),
-    prisma.feePlan.findMany({ orderBy: { order: "asc" } }),
-    prisma.feeTerm.findMany({ orderBy: { order: "asc" } }),
-    prisma.scholarship.findMany({ orderBy: { order: "asc" } }),
-    prisma.handbookRule.findMany({ orderBy: { order: "asc" } }),
-    prisma.messDay.findMany({ orderBy: { order: "asc" } }),
-    prisma.kitItem.findMany({ orderBy: { order: "asc" } }),
-    prisma.pageCopy.findMany({ orderBy: { order: "asc" } }),
-    prisma.legalDocument.findMany({ orderBy: { order: "asc" } }),
-    prisma.enquiry.findMany({ orderBy: { createdAt: "desc" } }),
-  ]);
+  try {
+    const [
+      settings,
+      leadership,
+      team,
+      gallery,
+      results,
+      facilities,
+      blog,
+      news,
+      categories,
+      exams,
+      programs,
+      trainingModules,
+      fitnessProtocols,
+      screeningChecks,
+      schedule,
+      faqs,
+      stats,
+      batches,
+      testimonials,
+      fees,
+      feeTerms,
+      scholarships,
+      rules,
+      messMenu,
+      kitItems,
+      pages,
+      legal,
+    ] = await Promise.all([
+      readSettings(),
+      prisma.leadershipDesk.findMany({ orderBy: { order: "asc" } }),
+      prisma.teamMember.findMany({ orderBy: { order: "asc" } }),
+      prisma.galleryItem.findMany({ orderBy: { order: "asc" } }),
+      prisma.resultEntry.findMany({ orderBy: { order: "asc" } }),
+      prisma.facility.findMany({ orderBy: { order: "asc" } }),
+      prisma.blogPost.findMany({ orderBy: { order: "asc" } }),
+      prisma.newsItem.findMany({ orderBy: { order: "asc" } }),
+      prisma.category.findMany({ orderBy: { order: "asc" } }),
+      prisma.exam.findMany({ orderBy: { order: "asc" } }),
+      prisma.program.findMany({ orderBy: { order: "asc" } }),
+      prisma.trainingModule.findMany({ orderBy: { order: "asc" } }),
+      prisma.fitnessProtocol.findMany({ orderBy: { order: "asc" } }),
+      prisma.screeningCheck.findMany({ orderBy: { order: "asc" } }),
+      prisma.scheduleSlot.findMany({ orderBy: { order: "asc" } }),
+      prisma.faq.findMany({ orderBy: { order: "asc" } }),
+      prisma.stat.findMany({ orderBy: { order: "asc" } }),
+      prisma.batch.findMany({ orderBy: { order: "asc" } }),
+      prisma.testimonial.findMany({ orderBy: { order: "asc" } }),
+      prisma.feePlan.findMany({ orderBy: { order: "asc" } }),
+      prisma.feeTerm.findMany({ orderBy: { order: "asc" } }),
+      prisma.scholarship.findMany({ orderBy: { order: "asc" } }),
+      prisma.handbookRule.findMany({ orderBy: { order: "asc" } }),
+      prisma.messDay.findMany({ orderBy: { order: "asc" } }),
+      prisma.kitItem.findMany({ orderBy: { order: "asc" } }),
+      prisma.pageCopy.findMany({ orderBy: { order: "asc" } }),
+      prisma.legalDocument.findMany({ orderBy: { order: "asc" } }),
+    ]);
 
-  return {
-    settings,
-    leadership: leadership as LeadershipDesk[],
-    team: team.map((row) => ({
-      ...row,
-      department: row.department as TeamDepartment,
-    })) as TeamMember[],
-    gallery: gallery.map((row) => ({
-      ...row,
-      category: row.category as GalleryItem["category"],
-      aspect: row.aspect as GalleryItem["aspect"],
-    })) as GalleryItem[],
-    results: results as ResultEntry[],
-    facilities: facilities.map((row) => ({
-      ...row,
-      specs: asStrings(row.specs),
-    })) as Facility[],
-    blog: blog.map((row) => ({
-      ...row,
-      category: row.category as BlogPost["category"],
-    })) as BlogPost[],
-    news: news.map((row) => ({
-      ...row,
-      category: row.category as NewsItem["category"],
-    })) as NewsItem[],
-    categories: categories.map((row) => ({
-      ...row,
-      id: row.id as CategoryRecord["id"],
-    })) as CategoryRecord[],
-    exams: exams.map((row) => ({
-      ...row,
-      category: row.category as ExamRecord["category"],
-      program: row.program as ExamRecord["program"],
-      forces: asStrings(row.forces),
-      ageBands: asStrings(row.ageBands),
-      levels: asStrings(row.levels),
-      written: asRecords(row.written),
-      selection: asStrings(row.selection),
-      physical: asRecords(row.physical),
-      notes: asStringsOrUndefined(row.notes),
-      verify: row.verify ?? undefined,
-    })) as ExamRecord[],
-    programs: programs.map((row) => ({
-      ...row,
-      slug: row.slug as ProgramRecord["slug"],
-      exams: asStrings(row.exams),
-      phases: asRecords(row.phases),
-      outcomes: asStrings(row.outcomes),
-    })) as ProgramRecord[],
-    trainingModules: trainingModules.map((row) => ({
-      ...row,
-      detail: asStrings(row.detail),
-    })) as TrainingModuleRecord[],
-    fitnessProtocols: fitnessProtocols.map((row) => ({
-      ...row,
-      detail: asStrings(row.detail),
-    })) as FitnessProtocolRecord[],
-    screeningChecks: screeningChecks as ScreeningCheck[],
-    schedule: schedule as ScheduleSlot[],
-    faqs: faqs.map((row) => ({
-      id: row.id,
-      question: row.question,
-      answer: row.answer,
-      group: row.faqGroup as FaqGroup,
-      order: row.order,
-      active: row.active,
-    })) as FaqRecord[],
-    stats: stats as StatRecord[],
-    batches: batches as BatchRecord[],
-    testimonials: testimonials as TestimonialRecord[],
-    fees: fees.map(({ planGroup, ...rest }) => ({
-      ...rest,
-      group: planGroup as FeePlan["group"],
-    })) as FeePlan[],
-    feeTerms: feeTerms.map(({ termGroup, ...rest }) => ({
-      ...rest,
-      group: termGroup as FeeTerm["group"],
-    })) as FeeTerm[],
-    scholarships: scholarships as Scholarship[],
-    rules: rules.map(({ ruleGroup, ...rest }) => ({
-      ...rest,
-      group: ruleGroup as HandbookRule["group"],
-    })) as HandbookRule[],
-    messMenu: messMenu as MessDay[],
-    kitItems: kitItems.map(({ kitGroup, ...rest }) => ({
-      ...rest,
-      group: kitGroup as KitItem["group"],
-    })) as KitItem[],
-    pages: pages.map(({ pageKey, ...row }) => ({
-      ...row,
-      key: pageKey,
-      headline: asStrings(row.headline),
-      sections: asRecords<PageSectionCopy>(row.sections),
-    })) as PageCopyRecord[],
-    legal: legal as LegalDocumentRecord[],
-    enquiries: enquiries.map((row) => ({
-      ...row,
-      createdAt: row.createdAt.toISOString(),
-      consentAt: row.consentAt ? row.consentAt.toISOString() : undefined,
-      status: row.status as EnquiryStatus,
-    })) as Enquiry[],
-  };
+    return {
+      settings,
+      leadership: leadership as LeadershipDesk[],
+      team: team.map((row) => ({
+        ...row,
+        department: row.department as TeamDepartment,
+      })) as TeamMember[],
+      gallery: gallery.map((row) => ({
+        ...row,
+        category: row.category as GalleryItem["category"],
+        aspect: row.aspect as GalleryItem["aspect"],
+      })) as GalleryItem[],
+      results: results as ResultEntry[],
+      facilities: facilities.map((row) => ({
+        ...row,
+        specs: asStrings(row.specs),
+      })) as Facility[],
+      blog: blog.map((row) => ({
+        ...row,
+        category: row.category as BlogPost["category"],
+      })) as BlogPost[],
+      news: news.map((row) => ({
+        ...row,
+        category: row.category as NewsItem["category"],
+      })) as NewsItem[],
+      categories: categories.map((row) => ({
+        ...row,
+        id: row.id as CategoryRecord["id"],
+      })) as CategoryRecord[],
+      exams: exams.map((row) => ({
+        ...row,
+        category: row.category as ExamRecord["category"],
+        program: row.program as ExamRecord["program"],
+        forces: asStrings(row.forces),
+        ageBands: asStrings(row.ageBands),
+        levels: asStrings(row.levels),
+        written: asRecords(row.written),
+        selection: asStrings(row.selection),
+        physical: asRecords(row.physical),
+        notes: asStringsOrUndefined(row.notes),
+        verify: row.verify ?? undefined,
+      })) as ExamRecord[],
+      programs: programs.map((row) => ({
+        ...row,
+        slug: row.slug as ProgramRecord["slug"],
+        exams: asStrings(row.exams),
+        phases: asRecords(row.phases),
+        outcomes: asStrings(row.outcomes),
+      })) as ProgramRecord[],
+      trainingModules: trainingModules.map((row) => ({
+        ...row,
+        detail: asStrings(row.detail),
+      })) as TrainingModuleRecord[],
+      fitnessProtocols: fitnessProtocols.map((row) => ({
+        ...row,
+        detail: asStrings(row.detail),
+      })) as FitnessProtocolRecord[],
+      screeningChecks: screeningChecks as ScreeningCheck[],
+      schedule: schedule as ScheduleSlot[],
+      faqs: faqs.map((row) => ({
+        id: row.id,
+        question: row.question,
+        answer: row.answer,
+        group: row.faqGroup as FaqGroup,
+        order: row.order,
+        active: row.active,
+      })) as FaqRecord[],
+      stats: stats as StatRecord[],
+      batches: batches as BatchRecord[],
+      testimonials: testimonials as TestimonialRecord[],
+      fees: fees.map(({ planGroup, ...rest }) => ({
+        ...rest,
+        group: planGroup as FeePlan["group"],
+      })) as FeePlan[],
+      feeTerms: feeTerms.map(({ termGroup, ...rest }) => ({
+        ...rest,
+        group: termGroup as FeeTerm["group"],
+      })) as FeeTerm[],
+      scholarships: scholarships as Scholarship[],
+      rules: rules.map(({ ruleGroup, ...rest }) => ({
+        ...rest,
+        group: ruleGroup as HandbookRule["group"],
+      })) as HandbookRule[],
+      messMenu: messMenu as MessDay[],
+      kitItems: kitItems.map(({ kitGroup, ...rest }) => ({
+        ...rest,
+        group: kitGroup as KitItem["group"],
+      })) as KitItem[],
+      pages: pages.map(({ pageKey, ...row }) => ({
+        ...row,
+        key: pageKey,
+        headline: asStrings(row.headline),
+        sections: asRecords<PageSectionCopy>(row.sections),
+      })) as PageCopyRecord[],
+      legal: legal as LegalDocumentRecord[],
+      enquiries: [],
+    };
+  } catch (error) {
+    console.error("Failed to load content from database; falling back to default content", error);
+    return structuredClone(defaults);
+  }
 }
 
 export const readContent = unstable_cache(loadContent, ["content"], { tags: ["content"] });
@@ -622,18 +627,6 @@ async function persistDiff(before: SiteContent, after: SiteContent) {
       await replaceCollection(id, after[id]);
     }
   }
-
-  if (!same(before.enquiries, after.enquiries)) {
-    const data = after.enquiries.map(({ id: rowId, createdAt, ...rest }) => ({
-      id: rowId,
-      ...rest,
-      createdAt: new Date(createdAt),
-    }));
-    await prisma.$transaction([
-      prisma.enquiry.deleteMany(),
-      prisma.enquiry.createMany({ data }),
-    ]);
-  }
 }
 
 let lock: Promise<unknown> = Promise.resolve();
@@ -691,6 +684,34 @@ export function sortByOrder<T extends { order?: number }>(items: T[]): T[] {
 }
 
 // ------------------------------------------------------------------ enquiries
+
+export async function listEnquiries(): Promise<Enquiry[]> {
+  try {
+    const rows = await prisma.enquiry.findMany({ orderBy: { createdAt: "desc" } });
+    return rows.map((row) => ({
+      ...row,
+      createdAt: row.createdAt.toISOString(),
+      consentAt: row.consentAt ? row.consentAt.toISOString() : undefined,
+      status: row.status as EnquiryStatus,
+    }));
+  } catch (error) {
+    console.error("Failed to list enquiries from database", error);
+    return [];
+  }
+}
+
+export async function countEnquiries(): Promise<{ NEW: number; CONTACTED: number; CLOSED: number }> {
+  try {
+    const [allNew, contacted, closed] = await Promise.all([
+      prisma.enquiry.count({ where: { status: "NEW" } }),
+      prisma.enquiry.count({ where: { status: "CONTACTED" } }),
+      prisma.enquiry.count({ where: { status: "CLOSED" } }),
+    ]);
+    return { NEW: allNew, CONTACTED: contacted, CLOSED: closed };
+  } catch {
+    return { NEW: 0, CONTACTED: 0, CLOSED: 0 };
+  }
+}
 
 export async function addEnquiry(
   input: Omit<Enquiry, "id" | "createdAt" | "status">,

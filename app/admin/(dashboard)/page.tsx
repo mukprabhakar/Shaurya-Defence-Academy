@@ -30,7 +30,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { PageHeader, Panel, StatCard } from "@/components/admin/AdminUI";
-import { readContent } from "@/lib/content/store";
+import { listEnquiries, readContent } from "@/lib/content/store";
 import { collections } from "@/lib/admin/collections";
 import { requireAdmin } from "@/lib/admin/auth";
 import { canManageCollection, canViewEnquiries, roleDescriptions, roleLabels } from "@/lib/admin/roles";
@@ -77,10 +77,13 @@ export default async function AdminOverviewPage({
   const user = requireAdmin();
   const showEnquiries = canViewEnquiries(user.role);
 
-  const content = await readContent();
+  const [content, enquiries] = await Promise.all([
+    readContent(),
+    showEnquiries ? listEnquiries() : Promise.resolve([]),
+  ]);
 
-  const newEnquiries = content.enquiries.filter((item) => item.status === "NEW");
-  const contacted = content.enquiries.filter((item) => item.status === "CONTACTED");
+  const newEnquiries = enquiries.filter((item) => item.status === "NEW");
+  const contacted = enquiries.filter((item) => item.status === "CONTACTED");
   const activeTeam = content.team.filter((item) => item.active !== false).length;
   const activeResults = content.results.filter((item) => item.active !== false).length;
   const publishedPosts = content.blog.filter((item) => item.active !== false);
@@ -129,7 +132,7 @@ export default async function AdminOverviewPage({
             <StatCard
               label="New enquiries"
               value={newEnquiries.length}
-              hint={`${content.enquiries.length} total in the inbox`}
+              hint={`${enquiries.length} total in the inbox`}
               icon={<Inbox className="h-4 w-4" aria-hidden="true" />}
               accent
             />
@@ -220,7 +223,7 @@ export default async function AdminOverviewPage({
           bodyClassName="p-0"
         >
           {showEnquiries ? (
-            content.enquiries.length === 0 ? (
+            enquiries.length === 0 ? (
               <div className="px-5 py-10 text-center">
                 <p className="font-display text-[14px] font-semibold text-ink">No enquiries yet.</p>
                 <p className="mt-1 text-[12.5px] text-ink/50">
@@ -229,7 +232,7 @@ export default async function AdminOverviewPage({
               </div>
             ) : (
               <ul className="divide-y divide-ink/[0.07]">
-                {content.enquiries.slice(0, 5).map((enquiry) => (
+                {enquiries.slice(0, 5).map((enquiry) => (
                   <li key={enquiry.id} className="flex items-start justify-between gap-4 px-5 py-3.5">
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-semibold text-ink">

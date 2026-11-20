@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { openGraphBase } from "@/lib/seo";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Mail, Phone, ShieldCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -51,11 +52,13 @@ function MemberCard({ member, index }: { member: TeamMember; index: number }) {
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-forest">
         {member.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={member.photo}
             alt={member.name ? `${member.name}, ${member.role}` : member.role}
-            loading="lazy"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            priority={index < 3}
+            unoptimized={member.photo.endsWith(".svg")}
             className="h-full w-full object-cover transition-transform duration-700 ease-tactical group-hover:scale-[1.03]"
           />
         ) : (

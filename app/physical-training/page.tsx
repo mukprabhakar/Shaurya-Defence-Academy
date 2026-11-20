@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { openGraphBase } from "@/lib/seo";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -145,11 +146,13 @@ export default async function PhysicalTrainingPage() {
                 className="group flex flex-col overflow-hidden border border-forest/12 bg-white"
               >
                 <div className="relative aspect-[16/9] overflow-hidden bg-forest">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={facility.image}
                     alt={`${facility.title} — schematic plate`}
-                    loading={index < 2 ? "eager" : "lazy"}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    priority={index < 2}
+                    unoptimized={facility.image.endsWith(".svg")}
                     className="h-full w-full object-cover transition-transform duration-700 ease-tactical group-hover:scale-[1.03]"
                   />
                   <span className="absolute left-4 top-4 border border-white/25 bg-forest/75 px-2.5 py-1 font-mono text-[8.5px] uppercase tracking-[0.18em] text-white/75 backdrop-blur-sm">

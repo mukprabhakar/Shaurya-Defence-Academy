@@ -25,6 +25,8 @@ model SiteSettings {
   email                 String
   phone                 String
   phoneHref             String
+  landline              String  @default("") @db.VarChar(40)
+  landlineHref          String  @default("") @db.VarChar(60)
   addressLines          Json
   contactIsPlaceholder  Boolean @default(true)
   disclaimer            String  @db.Text
@@ -41,6 +43,12 @@ model SiteSettings {
   grievanceEmail        String  @default("") @db.VarChar(160)
   grievancePhone        String  @default("") @db.VarChar(40)
   grievanceResponseDays String  @default("30") @db.VarChar(16)
+  /// Footer social profiles. Empty string hides that icon.
+  socialFacebook        String  @default("") @db.VarChar(300)
+  socialLinkedin        String  @default("") @db.VarChar(300)
+  socialInstagram       String  @default("") @db.VarChar(300)
+  socialYoutube         String  @default("") @db.VarChar(300)
+  socialTwitter         String  @default("") @db.VarChar(300)
 
   @@map("site_settings")
 }

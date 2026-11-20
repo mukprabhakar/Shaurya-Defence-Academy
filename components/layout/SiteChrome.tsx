@@ -2,11 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Header } from "@/components/layout/Header";
+import { Header, type NavExam } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { BootLoader } from "@/components/layout/BootLoader";
-import type { Exam, ExamCategory } from "@/lib/exams";
+import type { ExamCategory } from "@/lib/exams";
 import type { SiteSettings } from "@/lib/site";
 
 /**
@@ -21,7 +21,7 @@ export function SiteChrome({
 }: {
   settings: SiteSettings;
   categories: ExamCategory[];
-  exams: Exam[];
+  exams: NavExam[];
   children: ReactNode;
 }) {
   const pathname = usePathname();

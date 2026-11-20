@@ -89,11 +89,14 @@ export function AdmissionForm({
   exams,
   programs,
   email,
+  academyName,
 }: {
   categories: ExamCategory[];
   exams: Exam[];
   programs: Program[];
   email: string;
+  /** Comes from site settings so the consent statement follows a rename. */
+  academyName: string;
 }) {
   const [values, setValues] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<Errors>({});
@@ -487,7 +490,7 @@ export function AdmissionForm({
             <Link href="/privacy" className="text-olive underline">
               Privacy &amp; Data Protection Notice
             </Link>{" "}
-            and I consent to {`Aharada Defence Academy`} processing the details in this form to
+            and I consent to {academyName} processing the details in this form to
             respond to this admission enquiry. I am 18 or older, or I am the parent or lawful
             guardian of the candidate and give consent on their behalf. I understand that consent
             may be withdrawn, and that I can raise a grievance with the{" "}

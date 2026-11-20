@@ -987,7 +987,7 @@ export const settingFields: Field[] = [
     label: "Canonical site URL",
     type: "text",
     required: true,
-    placeholder: "https://aharada-defence.example",
+    placeholder: "https://aharadaedu.in",
     help: "Used for metadata, sitemap, robots and structured data. No trailing slash.",
   },
   { name: "email", label: "Admissions email", type: "text", required: true },
@@ -998,6 +998,13 @@ export const settingFields: Field[] = [
     type: "text",
     required: true,
     placeholder: "tel:+919876543210",
+  },
+  { name: "landline", label: "Landline (display)", type: "text" },
+  {
+    name: "landlineHref",
+    label: "Landline (tel: link)",
+    type: "text",
+    placeholder: "tel:+911212992399",
   },
   {
     name: "addressLines",
@@ -1046,7 +1053,7 @@ export const settingFields: Field[] = [
     name: "grievanceEmail",
     label: "Grievance officer email",
     type: "text",
-    placeholder: "grievance@your-domain.example",
+    placeholder: "grievance@aharadaedu.in",
   },
   {
     name: "grievancePhone",
@@ -1059,6 +1066,41 @@ export const settingFields: Field[] = [
     type: "text",
     placeholder: "30",
     help: "Shown to complainants. The statutory time limits under the DPDP Act and its rules always prevail.",
+  },
+  {
+    name: "socialFacebook",
+    label: "Facebook page URL",
+    type: "text",
+    placeholder: "https://facebook.com/your-page",
+    help: "Shown as an icon in the footer. Leave blank to hide it. Must start with http:// or https://.",
+  },
+  {
+    name: "socialLinkedin",
+    label: "LinkedIn page URL",
+    type: "text",
+    placeholder: "https://linkedin.com/company/your-page",
+    help: "Footer icon. Leave blank to hide it.",
+  },
+  {
+    name: "socialInstagram",
+    label: "Instagram profile URL",
+    type: "text",
+    placeholder: "https://instagram.com/your-handle",
+    help: "Footer icon. Leave blank to hide it.",
+  },
+  {
+    name: "socialYoutube",
+    label: "YouTube channel URL",
+    type: "text",
+    placeholder: "https://youtube.com/@your-channel",
+    help: "Footer icon. Leave blank to hide it.",
+  },
+  {
+    name: "socialTwitter",
+    label: "X (Twitter) profile URL",
+    type: "text",
+    placeholder: "https://x.com/your-handle",
+    help: "Footer icon. Leave blank to hide it.",
   },
 ];
 

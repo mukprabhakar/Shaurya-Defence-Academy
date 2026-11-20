@@ -6,11 +6,15 @@ import { redirect } from "next/navigation";
 import { collectionById, settingFields } from "@/lib/admin/collections";
 import {
   authenticate,
+  clearDualLoginFailures,
   clearLoginFailures,
   createSession,
   destroySession,
+  isDualLoginThrottled,
   isLoginThrottled,
   loginKey,
+  loginTarget,
+  recordDualLoginFailure,
   recordLoginFailure,
   requireCollectionAccess,
   requireEnquiryAccess,
@@ -25,6 +29,7 @@ import {
   updateContent,
 } from "@/lib/content/store";
 import type { EnquiryStatus } from "@/lib/content/types";
+import { isValidEmail, isValidHttpUrl, isValidImagePath } from "@/lib/validation";
 
 const slugify = (value: string) =>
   value
@@ -56,16 +61,16 @@ export async function loginAction(formData: FormData) {
 
   if (!email || !password) redirect("/admin/login?error=missing");
 
-  const key = loginKey(email);
-  if (isLoginThrottled(key)) redirect("/admin/login?error=throttled");
+  const target = loginTarget(email);
+  if (isDualLoginThrottled(target)) redirect("/admin/login?error=throttled");
 
   const account = authenticate(email, password);
   if (!account) {
-    recordLoginFailure(key);
+    recordDualLoginFailure(target);
     redirect("/admin/login?error=invalid");
   }
 
-  clearLoginFailures(key);
+  clearDualLoginFailures(target);
   createSession(account);
   redirect("/admin");
 }
@@ -137,6 +142,37 @@ export async function saveItemAction(formData: FormData) {
     redirect(
       `/admin/content/${collection}/${id || "new"}?error=${encodeURIComponent(
         `${tooLong.label} is too long`,
+      )}`,
+    );
+  }
+
+  const invalidImage = config.fields.find(
+    (field) =>
+      field.type === "image" &&
+      typeof values[field.name] === "string" &&
+      Boolean(values[field.name]) &&
+      !isValidImagePath(values[field.name]),
+  );
+  if (invalidImage) {
+    redirect(
+      `/admin/content/${collection}/${id || "new"}?error=${encodeURIComponent(
+        `${invalidImage.label} must be a local path starting with / or an https:// URL`,
+      )}`,
+    );
+  }
+
+  const invalidSelect = config.fields.find(
+    (field) =>
+      field.type === "select" &&
+      field.options &&
+      typeof values[field.name] === "string" &&
+      Boolean(values[field.name]) &&
+      !field.options.some((opt) => opt.value === values[field.name]),
+  );
+  if (invalidSelect) {
+    redirect(
+      `/admin/content/${collection}/${id || "new"}?error=${encodeURIComponent(
+        `${invalidSelect.label} contains an invalid selection`,
       )}`,
     );
   }
@@ -235,6 +271,37 @@ export async function saveSettingsAction(formData: FormData) {
   );
   if (missing) {
     redirect(`/admin/settings?error=${encodeURIComponent(missing.label)}`);
+  }
+
+  if (values.email && !isValidEmail(String(values.email))) {
+    redirect(`/admin/settings?error=${encodeURIComponent("Primary contact email is invalid")}`);
+  }
+
+  if (values.grievanceEmail && !isValidEmail(String(values.grievanceEmail))) {
+    redirect(`/admin/settings?error=${encodeURIComponent("Grievance officer email is invalid")}`);
+  }
+
+  if (values.url && !isValidHttpUrl(String(values.url))) {
+    redirect(`/admin/settings?error=${encodeURIComponent("Site URL must be a valid http:// or https:// address")}`);
+  }
+
+  const socialFields = [
+    "socialFacebook",
+    "socialLinkedin",
+    "socialInstagram",
+    "socialYoutube",
+    "socialTwitter",
+  ] as const;
+
+  for (const socialKey of socialFields) {
+    const rawVal = String(values[socialKey] ?? "").trim();
+    if (rawVal && !isValidHttpUrl(rawVal)) {
+      redirect(
+        `/admin/settings?error=${encodeURIComponent(
+          `${socialKey} must be a valid web address starting with http:// or https://`,
+        )}`,
+      );
+    }
   }
 
   await updateContent((content) => {

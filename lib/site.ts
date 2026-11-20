@@ -16,6 +16,9 @@ export type SiteSettings = {
   email: string;
   phone: string;
   phoneHref: string;
+  /** Office landline; the footer shows it under the mobile number. */
+  landline: string;
+  landlineHref: string;
   addressLines: string[];
   /** Shows the "replace before launch" note in the footer and admission page. */
   contactIsPlaceholder: boolean;
@@ -34,6 +37,12 @@ export type SiteSettings = {
   grievanceEmail: string;
   grievancePhone: string;
   grievanceResponseDays: string;
+  /** Social profile URLs shown as icons in the footer. Empty hides the icon. */
+  socialFacebook: string;
+  socialLinkedin: string;
+  socialInstagram: string;
+  socialYoutube: string;
+  socialTwitter: string;
 };
 
 export const site: SiteSettings = {
@@ -43,12 +52,18 @@ export const site: SiteSettings = {
   promise: "Prepare Today. Lead Tomorrow. Serve the Nation.",
   description:
     "A structured defence preparation academy for officer entries, Agniveer and police recruitment, and defence boarding schools — covering written examinations, physical conditioning and SSB interview training.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://aharada-defence.example",
-  email: "admissions@aharada-defence.example",
-  phone: "+91 00000 00000",
-  phoneHref: "tel:+910000000000",
-  addressLines: ["Academy Campus", "India"],
-  contactIsPlaceholder: true,
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://aharadaedu.in",
+  email: "ada@aharadaedu.in",
+  phone: "+91 89791 36222",
+  phoneHref: "tel:+918979136222",
+  landline: "0121-2992399",
+  landlineHref: "tel:+911212992399",
+  addressLines: [
+    "Near Durga Mandir, Atrara",
+    "Hapur-Kithore Marg",
+    "Meerut, Uttar Pradesh – 245206",
+  ],
+  contactIsPlaceholder: false,
   disclaimer:
     "Eligibility, physical standards, syllabus and selection stages summarised on this website are compiled from a reference guide and are subject to change. Always verify against the latest official notification issued by UPSC, the Ministry of Defence, the Indian Armed Forces, SSC, the National Testing Agency or the relevant state recruitment board before applying.",
   screeningDisclaimer:
@@ -63,10 +78,37 @@ export const site: SiteSettings = {
     "Academic preparation, ground conditioning and SSB interview training for officer entries, Agniveer and police recruitment, and defence boarding schools.",
   heroCoordinates: "30° 19′ N · 78° 02′ E",
   grievanceOfficer: "Data Protection & Grievance Officer",
-  grievanceEmail: "grievance@aharada-defence.example",
-  grievancePhone: "+91 00000 00000",
+  grievanceEmail: "grievance@aharadaedu.in",
+  grievancePhone: "0121-2992399",
   grievanceResponseDays: "30",
+  socialFacebook: "",
+  socialLinkedin: "",
+  socialInstagram: "",
+  socialYoutube: "",
+  socialTwitter: "",
 };
+
+/**
+ * Only http(s) profile links are rendered, so a mistyped or hostile value in
+ * the admin panel cannot become a `javascript:` link in the footer.
+ */
+export function socialHref(value: string): string {
+  const href = (value ?? "").trim();
+  return /^https?:\/\/[^\s]+$/i.test(href) ? href : "";
+}
+
+/**
+ * Validates a link that an editor typed into the admin panel.
+ *
+ * Only same-site absolute paths and http(s) URLs are allowed, so a value such
+ * as `javascript:alert(1)` can never reach an anchor's href.
+ */
+export function safeHref(value: string, fallback = "#"): string {
+  const href = (value ?? "").trim();
+  if (!href) return fallback;
+  if (href.startsWith("/") && !href.startsWith("//")) return href;
+  return socialHref(href) || fallback;
+}
 
 export type NavItem = { label: string; href: string };
 

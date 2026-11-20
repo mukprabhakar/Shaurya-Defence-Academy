@@ -62,10 +62,23 @@ export async function EnquiryCta() {
                       {settings.phone}
                     </a>
                   </li>
+                  {settings.landline ? (
+                    <li>
+                      <a
+                        href={settings.landlineHref || undefined}
+                        className="flex items-center gap-3 text-sm text-white/75 transition-colors hover:text-white"
+                      >
+                        <Phone size={15} className="text-olive" aria-hidden="true" />
+                        {settings.landline}
+                      </a>
+                    </li>
+                  ) : null}
                 </ul>
-                <p className="mt-5 text-[11px] leading-relaxed text-white/35">
-                  Contact details are placeholders pending academy onboarding.
-                </p>
+                {settings.contactIsPlaceholder ? (
+                  <p className="mt-5 text-[11px] leading-relaxed text-white/35">
+                    Contact details are placeholders pending academy onboarding.
+                  </p>
+                ) : null}
               </div>
             </div>
           </div>
