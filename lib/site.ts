@@ -81,6 +81,7 @@ export const primaryNav: NavItem[] = [
 ];
 
 export const moreNav: NavItem[] = [
+  { label: "Admission Form", href: "/admission-form" },
   { label: "Blog", href: "/blog" },
   { label: "News", href: "/news" },
   { label: "Results", href: "/results" },

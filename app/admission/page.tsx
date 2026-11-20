@@ -134,6 +134,23 @@ export default async function AdmissionPage() {
 
               <div className="border border-forest/15 bg-white p-6">
                 <div className="flex items-center gap-2.5">
+                  <ClipboardList size={16} className="text-olive" aria-hidden="true" />
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-forest/60">
+                    Full admission form
+                  </p>
+                </div>
+                <p className="mt-3 text-[12.5px] leading-relaxed text-steel">
+                  Ready to open an admission record? Complete the student admission and pre-medical
+                  form with the candidate&apos;s target force, program track and education details.
+                </p>
+                <Link href="/admission-form" className="btn-primary mt-5 w-full justify-center">
+                  Open admission form
+                  <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="border border-forest/15 bg-white p-6">
+                <div className="flex items-center gap-2.5">
                   <ShieldAlert size={16} className="text-olive" aria-hidden="true" />
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-forest/60">
                     Please note

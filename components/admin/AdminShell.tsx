@@ -14,6 +14,7 @@ import {
   Clock,
   Dumbbell,
   ExternalLink,
+  FileCheck2,
   FileText,
   Gauge,
   GraduationCap,
@@ -58,6 +59,7 @@ const NAV: {
 }[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, enquiries: true },
+  { href: "/admin/admissions", label: "Admission forms", icon: FileCheck2, enquiries: true },
   { href: "/admin/settings", label: "Site settings", icon: Settings, settings: true },
   { href: "/admin/content/leadership", label: "Leadership desks", icon: Quote, collection: "leadership" },
   { href: "/admin/content/team", label: "Team profiles", icon: UsersRound, collection: "team" },

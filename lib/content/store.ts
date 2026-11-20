@@ -716,6 +716,52 @@ export async function deleteEnquiry(id: string) {
   await prisma.enquiry.delete({ where: { id } });
 }
 
+// -------------------------------------------------------- admission forms
+
+export type AdmissionApplicationInput = {
+  fullName: string;
+  email: string;
+  mobile: string;
+  targetForce: string;
+  targetEntry: string;
+  programTrack: string;
+  data: Record<string, string>;
+};
+
+export async function addAdmissionApplication(
+  input: AdmissionApplicationInput,
+): Promise<string> {
+  const id = randomUUID();
+  await prisma.admissionApplication.create({
+    data: {
+      id,
+      fullName: input.fullName,
+      email: input.email,
+      mobile: input.mobile,
+      targetForce: input.targetForce,
+      targetEntry: input.targetEntry,
+      programTrack: input.programTrack,
+      data: input.data,
+      status: "NEW",
+      consent: true,
+      consentAt: new Date(),
+    },
+  });
+  return id;
+}
+
+export async function listAdmissionApplications() {
+  return prisma.admissionApplication.findMany({ orderBy: { createdAt: "desc" } });
+}
+
+export async function setAdmissionApplicationStatus(id: string, status: string) {
+  await prisma.admissionApplication.update({ where: { id }, data: { status } });
+}
+
+export async function deleteAdmissionApplication(id: string) {
+  await prisma.admissionApplication.delete({ where: { id } });
+}
+
 /** Published (active) records, ordered for display. */
 export function published<T extends { active?: boolean; order?: number }>(items: T[]): T[] {
   return sortByOrder(items.filter((item) => item.active !== false));

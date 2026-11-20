@@ -428,3 +428,25 @@ model PageCopy {
   @@index([active, order])
   @@map("page_copy")
 }
+
+/// Full student admission & pre-medical screening form submitted from
+/// /admission-form. Long-tail answers live in the JSON `data` column; the
+/// columns promoted here are the ones the admin list filters and searches on.
+model AdmissionApplication {
+  id          String   @id
+  createdAt   DateTime @default(now())
+  status      String   @default("NEW")
+  fullName    String   @db.Text
+  email       String   @db.VarChar(200)
+  mobile      String   @db.VarChar(20)
+  targetForce String   @db.Text
+  targetEntry String   @db.Text
+  programTrack String  @db.Text
+  data        Json
+  consent     Boolean  @default(false)
+  consentAt   DateTime?
+
+  @@index([createdAt])
+  @@index([status])
+  @@map("admission_applications")
+}

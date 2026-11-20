@@ -17,8 +17,10 @@ import {
   requireSettingsAccess,
 } from "@/lib/admin/auth";
 import {
+  deleteAdmissionApplication,
   deleteEnquiry,
   isCollection,
+  setAdmissionApplicationStatus,
   setEnquiryStatus,
   updateContent,
 } from "@/lib/content/store";
@@ -260,6 +262,30 @@ export async function updateEnquiryAction(formData: FormData) {
   revalidatePath("/admin/enquiries");
   revalidatePath("/admin");
   redirect("/admin/enquiries?saved=1");
+}
+
+export async function updateAdmissionStatusAction(formData: FormData) {
+  requireEnquiryAccess();
+
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!id || !["NEW", "CONTACTED", "CLOSED"].includes(status)) redirect("/admin/admissions");
+
+  await setAdmissionApplicationStatus(id, status);
+  revalidatePath("/admin/admissions");
+  revalidatePath("/admin");
+  redirect("/admin/admissions?saved=1");
+}
+
+export async function deleteAdmissionAction(formData: FormData) {
+  requireEnquiryAccess();
+
+  const id = String(formData.get("id") ?? "");
+  if (id) await deleteAdmissionApplication(id);
+
+  revalidatePath("/admin/admissions");
+  revalidatePath("/admin");
+  redirect("/admin/admissions?deleted=1");
 }
 
 export async function deleteEnquiryAction(formData: FormData) {

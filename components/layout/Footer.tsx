@@ -16,6 +16,7 @@ const academyLinks = [
   { label: "Gallery", href: "/gallery" },
   { label: "Eligibility Calculator", href: "/eligibility-calculator" },
   { label: "Admission Enquiry", href: "/admission" },
+  { label: "Admission Form", href: "/admission-form" },
   { label: "Privacy Notice", href: "/privacy" },
   { label: "Grievance Redressal", href: "/grievance" },
 ];
