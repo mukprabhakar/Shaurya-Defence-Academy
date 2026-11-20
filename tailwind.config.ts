@@ -23,6 +23,7 @@ const config: Config = {
         display: ["var(--font-display)", "Oswald", "Impact", "sans-serif"],
         sans: ["var(--font-body)", "Inter", "system-ui", "sans-serif"],
         mono: ["var(--font-label)", "Rajdhani", "ui-monospace", "monospace"],
+        hindi: ["var(--font-hindi)", "Noto Sans Devanagari", "sans-serif"],
       },
       letterSpacing: {
         widest: "0.18em",

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import { examsByCategory, type Exam, type ExamCategory } from "@/lib/exams";
 import { moreNav, primaryNav, type SiteSettings } from "@/lib/site";
 
@@ -210,7 +211,8 @@ export function Header({
             </div>
           </nav>
 
-          <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden items-center gap-4 lg:flex">
+            <LanguageSwitch tone={solid ? "solid" : "light"} />
             <Link
               href="/admission"
               className={`btn px-5 py-3 text-[10px] ${
@@ -319,14 +321,17 @@ export function Header({
               <BrandMark className="h-8 w-8" />
               <span className="font-display text-sm uppercase tracking-[0.2em]">Aharada</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close navigation menu"
-              className="grid h-11 w-11 place-items-center border border-white/25"
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-4">
+              <LanguageSwitch tone="light" />
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+                className="grid h-11 w-11 place-items-center border border-white/25"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
           </div>
           <div className="container-x flex-1 overflow-y-auto pb-12">
             <nav aria-label="Mobile" className="divide-y divide-white/10 border-y border-white/10">

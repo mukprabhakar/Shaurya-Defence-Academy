@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description: settings.description,
-    alternates: { canonical: "/" },
+    alternates: { canonical: "/", languages: { "en-IN": "/", "hi-IN": "/hi" } },
     openGraph: { ...openGraphBase, url: "/", title, description: settings.description },
   };
 }

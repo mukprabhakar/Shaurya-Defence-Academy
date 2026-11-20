@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Oswald, Rajdhani } from "next/font/google";
+import { Inter, Noto_Sans_Devanagari, Oswald, Rajdhani } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { published, readContent } from "@/lib/content/store";
@@ -15,6 +15,13 @@ const display = Oswald({
 const body = Inter({
   subsets: ["latin"],
   variable: "--font-body",
+  display: "swap",
+});
+
+const hindi = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-hindi",
   display: "swap",
 });
 
@@ -96,7 +103,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const schema = siteSchema(settings);
 
   return (
-    <html lang="en-IN" className={`${display.variable} ${body.variable} ${label.variable}`}>
+    <html
+      lang="en-IN"
+      className={`${display.variable} ${body.variable} ${label.variable} ${hindi.variable}`}
+    >
       <body>
         <a
           href="#main"
