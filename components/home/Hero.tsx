@@ -1,9 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { HeroScene } from "@/components/three/SceneShell";
 import { Counter } from "@/components/ui/Counter";
 import type { SiteSettings } from "@/lib/site";
 import type { StatRecord } from "@/lib/content/types";
@@ -29,9 +29,16 @@ export function Hero({
 
   return (
     <section className="relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden bg-forest">
-      <HeroScene className="opacity-90" />
+      <Image
+        src="/images/hero/aspirants.jpg"
+        alt="Defence aspirants training on the academy ground at dawn"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-[68%_center]"
+      />
       <div
-        className="absolute inset-0 bg-gradient-to-r from-forest via-forest/85 to-forest/20"
+        className="absolute inset-0 bg-gradient-to-r from-forest via-forest/80 to-forest/30"
         aria-hidden="true"
       />
       <div

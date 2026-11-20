@@ -217,7 +217,16 @@
 
   .animate-sweep,
   .animate-scanline,
-  .animate-drift {
+  .animate-drift,
+  .animate-ticker {
     animation: none !important;
+  }
+
+  .ticker-viewport {
+    overflow-x: auto;
+  }
+
+  .ticker-viewport [aria-hidden="true"] {
+    display: none;
   }
 }

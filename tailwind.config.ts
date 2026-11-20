@@ -51,11 +51,16 @@ const config: Config = {
           "0%, 100%": { transform: "translate3d(0,0,0)" },
           "50%": { transform: "translate3d(0,-10px,0)" },
         },
+        "ticker": {
+          "0%": { transform: "translate3d(0,0,0)" },
+          "100%": { transform: "translate3d(-50%,0,0)" },
+        },
       },
       animation: {
         sweep: "sweep 2.6s cubic-bezier(0.22,1,0.36,1) infinite",
         scanline: "scanline 4s ease-in-out infinite",
         drift: "drift 7s ease-in-out infinite",
+        ticker: "ticker 75s linear infinite",
       },
     },
   },

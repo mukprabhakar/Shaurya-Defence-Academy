@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/home/Hero";
+import { NewsTicker } from "@/components/home/NewsTicker";
 import { AcademyIntro } from "@/components/home/AcademyIntro";
 import { ExamFamilies } from "@/components/home/ExamFamilies";
 import { ProgramTracks } from "@/components/home/ProgramTracks";
@@ -8,6 +9,7 @@ import { Achievements, Batches, Testimonials } from "@/components/home/ProofSect
 import { FaqSection } from "@/components/home/FaqSection";
 import { EnquiryCta } from "@/components/home/EnquiryCta";
 import { published, readContent } from "@/lib/content/store";
+import type { NewsItem } from "@/lib/content/types";
 import { jsonLd, openGraphBase } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +30,15 @@ export default async function HomePage() {
   const content = await readContent();
   const faqs = published(content.faqs);
 
+  // Pinned notices first, then newest — every live notice joins the ticker.
+  const tickerNews: NewsItem[] = [...published(content.news)].sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    const dateA = a.date ? Date.parse(a.date) : 0;
+    const dateB = b.date ? Date.parse(b.date) : 0;
+    if (dateB !== dateA) return dateB - dateA;
+    return (a.order ?? 0) - (b.order ?? 0);
+  });
+
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -41,6 +52,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero settings={content.settings} facts={published(content.stats)} />
+      <NewsTicker items={tickerNews} />
       <AcademyIntro />
       <ExamFamilies />
       <ProgramTracks />
