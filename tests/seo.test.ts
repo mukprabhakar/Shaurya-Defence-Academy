@@ -13,7 +13,7 @@ test("jsonLd escapes characters that could break out of a script tag", () => {
 test("jsonLd round-trips to the same object", () => {
   const data = {
     "@context": "https://schema.org",
-    name: "Shaurya Defence Academy",
+    name: "Aharada Defence Academy",
     offers: [{ price: "55000", currency: "INR" }],
   };
 

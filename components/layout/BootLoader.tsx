@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Crest } from "@/components/ui/Crest";
+import { BrandLockup } from "@/components/ui/BrandMark";
 
-const KEY = "shaurya-boot-shown";
+const KEY = "aharada-boot-shown";
 
 export function BootLoader() {
   const [state, setState] = useState<"idle" | "visible" | "leaving" | "done">("idle");
@@ -36,8 +36,8 @@ export function BootLoader() {
     >
       <div className="tactical-grid-light absolute inset-0 opacity-40" />
       <div className="relative flex flex-col items-center">
-        <Crest className="h-16 w-16 text-white" />
-        <p className="mt-6 font-display text-lg uppercase tracking-[0.34em] text-white">Shaurya</p>
+        <BrandLockup className="h-16" />
+        <p className="mt-6 font-display text-lg uppercase tracking-[0.34em] text-white">Aharada</p>
         <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.44em] text-white/45">
           Defence Academy
         </p>
@@ -48,7 +48,7 @@ export function BootLoader() {
           />
         </div>
         <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.3em] text-white/35">
-          Discipline · Courage · Honour
+          Discipline · Dedication · Determination
         </p>
       </div>
       <style>{`@keyframes bootbar{from{width:0%}to{width:100%}}`}</style>

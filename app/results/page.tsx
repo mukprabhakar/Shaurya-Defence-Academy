@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, FileCheck2, ShieldCheck, UserCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   description:
     "Selection records published by the academy — each entry backed by a recommendation letter or merit list, published only with the candidate's consent.",
   alternates: { canonical: "/results" },
-  openGraph: { url: "/results", title: "Results | Shaurya Defence Academy" },
+  openGraph: { ...openGraphBase, url: "/results", title: "Results | Aharada Defence Academy" },
 };
 
 const publicationSteps = [

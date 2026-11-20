@@ -1,4 +1,4 @@
-# Shaurya Defence Academy
+# Aharada Defence Academy
 
 Public website and admin panel for a defence-preparation academy. Every page —
 examinations, programs, fees, the cadet handbook, gallery, blog, news and the
@@ -47,8 +47,26 @@ npm run hash:password -- "a long password"
 ```
 
 Outside production the three demo accounts exist with the passwords documented
-in `lib/admin/auth.ts`. In production every account must come from the
-environment and `AUTH_SECRET` must be set, or the app refuses to sign sessions.
+under [Admin login](#admin-login-development). In production every account must
+come from the environment and `AUTH_SECRET` must be set, or the app refuses to
+sign sessions.
+
+## Admin login (development)
+
+Open `http://localhost:3000/admin/login` after `npm run db:seed`.
+
+| Role | Email | Password |
+|---|---|---|
+| Super Admin | `admin@aharada-defence.example` | `Aharada@2026` |
+| Managing Lead | `lead@aharada-defence.example` | `Aharada@Lead2026` |
+| Blog Editor | `editor@aharada-defence.example` | `Aharada@Blog2026` |
+
+These are development-only defaults from `lib/admin/auth.ts`; they are not
+created when `NODE_ENV=production`. To use your own account, set
+`ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` (and the `MANAGING_LEAD_*` /
+`BLOG_EDITOR_*` pairs) in `.env` — `npm run hash:password -- "your password"`
+prints the hash. Changing an account takes effect on the next request, and a
+password change invalidates nothing until the 8-hour session cookie expires.
 
 ## Scripts
 

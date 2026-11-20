@@ -41,6 +41,7 @@ export const allCollections: CollectionId[] = [
   "messMenu",
   "kitItems",
   "pages",
+  "legal",
 ];
 
 export const roleLabels: Record<AdminRole, string> = {
@@ -88,6 +89,7 @@ const roleCollections: Record<AdminRole, CollectionId[]> = {
     "messMenu",
     "kitItems",
     "pages",
+    "legal",
   ],
   BLOG_EDITOR: ["blog", "news"],
 };

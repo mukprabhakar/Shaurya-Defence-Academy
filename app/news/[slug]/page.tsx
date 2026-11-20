@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
@@ -25,9 +26,9 @@ export async function generateMetadata({
     title: notice.title,
     description: notice.summary,
     alternates: { canonical: `/news/${notice.slug}` },
-    openGraph: {
+    openGraph: { ...openGraphBase,
       url: `/news/${notice.slug}`,
-      title: `${notice.title} | Shaurya Defence Academy`,
+      title: `${notice.title} | Aharada Defence Academy`,
       description: notice.summary,
       type: "article",
       publishedTime: notice.date || undefined,

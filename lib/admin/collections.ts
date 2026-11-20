@@ -383,6 +383,51 @@ export const collections: CollectionConfig[] = [
     ],
   },
   {
+    id: "legal",
+    label: "Legal & policies",
+    singular: "Document",
+    description:
+      "Privacy notice, grievance redressal, terms of use and cookie notice, published at /policies. Revising a document here updates the public page immediately — no redeploy. Keep the wording aligned with the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.",
+    titleField: "title",
+    metaFields: ["slug", "updated"],
+    publicHref: "/policies",
+    slugField: "slug",
+    fields: [
+      { name: "title", label: "Document title", type: "text", required: true },
+      {
+        name: "slug",
+        label: "URL slug",
+        type: "text",
+        required: true,
+        help: "/privacy, /grievance and /terms read these slugs: privacy-policy, grievance-redressal, terms-of-use. Changing a slug changes the /policies address.",
+      },
+      {
+        name: "summary",
+        label: "Summary",
+        type: "textarea",
+        required: true,
+        help: "One or two sentences shown on the Policies index and beside search results.",
+      },
+      {
+        name: "body",
+        label: "Document body",
+        type: "textarea",
+        required: true,
+        help: "Separate paragraphs with a blank line. Start a section heading with ## and a bullet with - at the start of a line.",
+      },
+      {
+        name: "updated",
+        label: "Last updated",
+        type: "text",
+        required: true,
+        placeholder: "2026-11-20",
+        help: "YYYY-MM-DD. Shown at the top and bottom of the published document.",
+      },
+      orderField,
+      activeField,
+    ],
+  },
+  {
     id: "categories",
     label: "Examination families",
     singular: "Family",
@@ -942,7 +987,7 @@ export const settingFields: Field[] = [
     label: "Canonical site URL",
     type: "text",
     required: true,
-    placeholder: "https://shaurya-defence.example",
+    placeholder: "https://aharada-defence.example",
     help: "Used for metadata, sitemap, robots and structured data. No trailing slash.",
   },
   { name: "email", label: "Admissions email", type: "text", required: true },
@@ -991,7 +1036,30 @@ export const settingFields: Field[] = [
     type: "textarea",
     required: true,
   },
-
+  {
+    name: "grievanceOfficer",
+    label: "Grievance officer (name / designation)",
+    type: "text",
+    help: "Published on /grievance as the officer appointed for data protection grievances under the DPDP Act, 2023. Use the appointed person's name and designation once confirmed.",
+  },
+  {
+    name: "grievanceEmail",
+    label: "Grievance officer email",
+    type: "text",
+    placeholder: "grievance@your-domain.example",
+  },
+  {
+    name: "grievancePhone",
+    label: "Grievance officer phone",
+    type: "text",
+  },
+  {
+    name: "grievanceResponseDays",
+    label: "Grievance response target (days)",
+    type: "text",
+    placeholder: "30",
+    help: "Shown to complainants. The statutory time limits under the DPDP Act and its rules always prevail.",
+  },
 ];
 
 export const collectionById = (id: string) => collections.find((item) => item.id === id);

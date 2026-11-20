@@ -51,6 +51,7 @@ async function main() {
       prisma.messDay.deleteMany(),
       prisma.kitItem.deleteMany(),
       prisma.pageCopy.deleteMany(),
+      prisma.legalDocument.deleteMany(),
     ]);
   }
 
@@ -129,6 +130,7 @@ async function main() {
   await prisma.pageCopy.createMany({
     data: defaults.pages.map(({ key, ...rest }) => ({ ...rest, pageKey: key })),
   });
+  await prisma.legalDocument.createMany({ data: defaults.legal });
 
   const counts = {
     exams: await prisma.exam.count(),
@@ -142,6 +144,7 @@ async function main() {
     messDays: await prisma.messDay.count(),
     kitItems: await prisma.kitItem.count(),
     pages: await prisma.pageCopy.count(),
+    legal: await prisma.legalDocument.count(),
   };
   console.log("Seeded MySQL:", counts);
 }

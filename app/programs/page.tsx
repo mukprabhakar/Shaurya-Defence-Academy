@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   description:
     "Four academy training tracks: Foundation Batch for AISSEE, RMS and RIMC; Officer Entry Batch for NDA, CDS, AFCAT and CAPF AC; the Agniveer and police batch; and pre-admission physical and medical screening.",
   alternates: { canonical: "/programs" },
-  openGraph: { url: "/programs", title: "Training Programs | Shaurya Defence Academy" },
+  openGraph: { ...openGraphBase, url: "/programs", title: "Training Programs | Aharada Defence Academy" },
 };
 
 const trackTones = ["bg-paper", "bg-white", "bg-paper", "bg-white"];

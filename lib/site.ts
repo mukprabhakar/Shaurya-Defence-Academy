@@ -29,17 +29,22 @@ export type SiteSettings = {
   heroPromise: string;
   heroIntro: string;
   heroCoordinates: string;
+  /** DPDP Act 2023 grievance redressal contact shown on /grievance. */
+  grievanceOfficer: string;
+  grievanceEmail: string;
+  grievancePhone: string;
+  grievanceResponseDays: string;
 };
 
 export const site: SiteSettings = {
-  name: "Shaurya Defence Academy",
-  shortName: "Shaurya",
+  name: "Aharada Defence Academy",
+  shortName: "Aharada",
   tagline: "Discipline. Courage. Honour.",
   promise: "Prepare Today. Lead Tomorrow. Serve the Nation.",
   description:
     "A structured defence preparation academy for officer entries, Agniveer and police recruitment, and defence boarding schools — covering written examinations, physical conditioning and SSB interview training.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://shaurya-defence.example",
-  email: "admissions@shaurya-defence.example",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://aharada-defence.example",
+  email: "admissions@aharada-defence.example",
   phone: "+91 00000 00000",
   phoneHref: "tel:+910000000000",
   addressLines: ["Academy Campus", "India"],
@@ -57,6 +62,10 @@ export const site: SiteSettings = {
   heroIntro:
     "Academic preparation, ground conditioning and SSB interview training for officer entries, Agniveer and police recruitment, and defence boarding schools.",
   heroCoordinates: "30° 19′ N · 78° 02′ E",
+  grievanceOfficer: "Data Protection & Grievance Officer",
+  grievanceEmail: "grievance@aharada-defence.example",
+  grievancePhone: "+91 00000 00000",
+  grievanceResponseDays: "30",
 };
 
 export type NavItem = { label: string; href: string };
@@ -79,6 +88,9 @@ export const moreNav: NavItem[] = [
   { label: "Our Team", href: "/team" },
   { label: "Cadet Handbook", href: "/handbook" },
   { label: "Eligibility Calculator", href: "/eligibility-calculator" },
+  { label: "Privacy Notice", href: "/privacy" },
+  { label: "Policies", href: "/policies" },
+  { label: "Grievance Redressal", href: "/grievance" },
 ];
 
 export const contactNote =

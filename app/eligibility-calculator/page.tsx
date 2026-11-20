@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Calculator, Info, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -15,9 +16,9 @@ export const metadata: Metadata = {
   description:
     "Enter your date of birth, qualification, stream, gender and measurements to see which defence, paramilitary, police and military-school examinations you are eligible for.",
   alternates: { canonical: "/eligibility-calculator" },
-  openGraph: {
+  openGraph: { ...openGraphBase,
     url: "/eligibility-calculator",
-    title: "Eligibility Calculator | Shaurya Defence Academy",
+    title: "Eligibility Calculator | Aharada Defence Academy",
   },
 };
 

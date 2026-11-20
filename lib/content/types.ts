@@ -39,7 +39,8 @@ export type CollectionId =
   | "rules"
   | "messMenu"
   | "kitItems"
-  | "pages";
+  | "pages"
+  | "legal";
 
 export type LeadershipDesk = {
   id: string;
@@ -144,6 +145,9 @@ export type EnquiryStatus = "NEW" | "CONTACTED" | "CLOSED";
 export type Enquiry = {
   id: string;
   createdAt: string;
+  /** DPDP Act 2023: consent given through the admission form. */
+  consent: boolean;
+  consentAt?: string;
   studentName: string;
   email: string;
   mobile: string;
@@ -308,6 +312,19 @@ export type KitItem = {
 
 export type KitGroup = KitItem["group"];
 
+/** A privacy notice, grievance policy or other legal document. */
+export type LegalDocumentRecord = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  /** ISO date the published wording took effect. */
+  updated: string;
+  order: number;
+  active: boolean;
+};
+
 export type PageCopyRecord = {
   id: string;
   /** Route key the page looks up, e.g. "fees". */
@@ -348,6 +365,7 @@ export type SiteContent = {
   messMenu: MessDay[];
   kitItems: KitItem[];
   pages: PageCopyRecord[];
+  legal: LegalDocumentRecord[];
   enquiries: Enquiry[];
 };
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Mail, Phone, ShieldCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   description:
     "Academy appointments across leadership, academic faculty, training and ground staff, and admissions administration — with the responsibility each role carries.",
   alternates: { canonical: "/team" },
-  openGraph: { url: "/team", title: "Our Team | Shaurya Defence Academy" },
+  openGraph: { ...openGraphBase, url: "/team", title: "Our Team | Aharada Defence Academy" },
 };
 
 const departmentOrder: TeamDepartment[] = [

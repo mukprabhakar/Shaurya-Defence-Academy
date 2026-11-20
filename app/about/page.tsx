@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   description:
     "The academy's vision, mission, values and leadership — messages from the Chairman, Managing Director and directors, plus the academic and physical training methodology.",
   alternates: { canonical: "/about" },
-  openGraph: { url: "/about", title: "About the Academy | Shaurya Defence Academy" },
+  openGraph: { ...openGraphBase, url: "/about", title: "About the Academy | Aharada Defence Academy" },
 };
 
 const values = [

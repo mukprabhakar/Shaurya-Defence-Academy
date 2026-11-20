@@ -8,7 +8,7 @@ import { programLabelMap } from "@/lib/programs";
 import { published, readContent } from "@/lib/content/store";
 import { pageCopyFor } from "@/lib/content/page-copy";
 import { HeadlineLines } from "@/components/site/HeadlineLines";
-import { jsonLd } from "@/lib/seo";
+import { jsonLd, openGraphBase } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +17,9 @@ export const metadata: Metadata = {
   description:
     "A data-driven directory of 19 Indian defence, paramilitary, police and military-school entries — age limits, qualifications, physical standards, written papers and selection stages.",
   alternates: { canonical: "/exams" },
-  openGraph: {
+  openGraph: { ...openGraphBase,
     url: "/exams",
-    title: "Defence Examination Directory | Shaurya Defence Academy",
+    title: "Defence Examination Directory | Aharada Defence Academy",
     description:
       "Compare NDA, CDS, AFCAT, Agniveer, Navy, Coast Guard, CAPF, SSC, state police, AISSEE, RMS and RIMC entries in one searchable directory.",
   },

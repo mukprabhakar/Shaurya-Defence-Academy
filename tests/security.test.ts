@@ -11,11 +11,11 @@ import {
 } from "../lib/admin/security";
 
 test("a hashed password verifies only with the right input", () => {
-  const hash = hashPassword("Shaurya@2026");
+  const hash = hashPassword("Aharada@2026");
 
   assert.match(hash, /^scrypt:[0-9a-f]{32}:[0-9a-f]{64}$/);
-  assert.equal(verifyPassword("Shaurya@2026", hash), true);
-  assert.equal(verifyPassword("shaurya@2026", hash), false);
+  assert.equal(verifyPassword("Aharada@2026", hash), true);
+  assert.equal(verifyPassword("aharada@2026", hash), false);
   assert.equal(verifyPassword("", hash), false);
 });
 

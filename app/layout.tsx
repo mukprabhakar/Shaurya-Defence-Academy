@@ -3,7 +3,7 @@ import { Inter, Oswald, Rajdhani } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { published, readContent } from "@/lib/content/store";
-import { jsonLd } from "@/lib/seo";
+import { KEYWORDS, jsonLd, siteSchema } from "@/lib/seo";
 
 const display = Oswald({
   subsets: ["latin"],
@@ -28,26 +28,26 @@ const label = Rajdhani({
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await readContent();
   const title = `${settings.name} — ${settings.tagline}`;
+  const image = {
+    url: "/images/brand/og.png",
+    width: 1200,
+    height: 630,
+    alt: `${settings.name} — ${settings.tagline}`,
+  };
 
   return {
     metadataBase: new URL(settings.url),
     title: { default: title, template: `%s | ${settings.name}` },
     description: settings.description,
-    keywords: [
-      "defence academy",
-      "NDA coaching",
-      "CDS preparation",
-      "Agniveer training",
-      "SSB interview preparation",
-      "CAPF Assistant Commandant",
-      "Sainik School entrance",
-      "RIMC entrance",
-      "Indian Army preparation",
-    ],
-    authors: [{ name: settings.name }],
+    applicationName: settings.name,
+    keywords: KEYWORDS,
+    authors: [{ name: settings.name, url: settings.url }],
     creator: settings.name,
     publisher: settings.name,
+    category: "education",
+    classification: "Defence education and training",
     alternates: { canonical: "/" },
+    formatDetection: { email: false, address: false, telephone: false },
     openGraph: {
       type: "website",
       locale: "en_IN",
@@ -55,14 +55,31 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: settings.name,
       title,
       description: settings.description,
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: settings.description,
+      images: [image.url],
     },
-    robots: { index: true, follow: true },
-    category: "education",
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    referrer: "origin-when-cross-origin",
+    appleWebApp: {
+      capable: true,
+      title: settings.shortName,
+      statusBarStyle: "black-translucent",
+    },
   };
 }
 
@@ -76,20 +93,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const content = await readContent();
   const { settings } = content;
 
-  const organisation = {
-    "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    name: settings.name,
-    description: settings.description,
-    url: settings.url,
-    email: settings.email,
-    telephone: settings.phone,
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "IN",
-      addressLocality: settings.addressLines[0],
-    },
-  };
+  const schema = siteSchema(settings);
 
   return (
     <html lang="en-IN" className={`${display.variable} ${body.variable} ${label.variable}`}>
@@ -109,7 +113,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </SiteChrome>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLd(organisation) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
         />
       </body>
     </html>

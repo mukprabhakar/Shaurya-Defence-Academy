@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Timer } from "lucide-react";
@@ -25,9 +26,9 @@ export async function generateMetadata({
     title: post.title,
     description: post.excerpt,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
+    openGraph: { ...openGraphBase,
       url: `/blog/${post.slug}`,
-      title: `${post.title} | Shaurya Defence Academy`,
+      title: `${post.title} | Aharada Defence Academy`,
       description: post.excerpt,
       type: "article",
       publishedTime: post.date || undefined,

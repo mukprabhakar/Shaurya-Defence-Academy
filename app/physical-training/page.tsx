@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Clock, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   description:
     "Endurance running, strength, pull-ups, jumps and measurement preparation aligned to the physical efficiency tests used by the Army, Air Force, Navy, Coast Guard, CAPF and state police.",
   alternates: { canonical: "/physical-training" },
-  openGraph: { url: "/physical-training", title: "Physical Training | Shaurya Defence Academy" },
+  openGraph: { ...openGraphBase, url: "/physical-training", title: "Physical Training | Aharada Defence Academy" },
 };
 
 export default async function PhysicalTrainingPage() {

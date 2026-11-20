@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, ClipboardList, Mail, Phone, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   description:
     "Submit an admission enquiry for the Foundation, Officer Entry or Soldier & Police batch. Age, qualification and physical benchmarks are confirmed before batch allotment.",
   alternates: { canonical: "/admission" },
-  openGraph: { url: "/admission", title: "Admission & Enquiry | Shaurya Defence Academy" },
+  openGraph: { ...openGraphBase, url: "/admission", title: "Admission & Enquiry | Aharada Defence Academy" },
 };
 
 const steps = [

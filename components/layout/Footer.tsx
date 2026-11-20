@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
-import { Crest } from "@/components/ui/Crest";
+import { BrandLockup } from "@/components/ui/BrandMark";
 import type { ExamCategory } from "@/lib/exams";
 import type { SiteSettings } from "@/lib/site";
 
@@ -16,6 +16,8 @@ const academyLinks = [
   { label: "Gallery", href: "/gallery" },
   { label: "Eligibility Calculator", href: "/eligibility-calculator" },
   { label: "Admission Enquiry", href: "/admission" },
+  { label: "Privacy Notice", href: "/privacy" },
+  { label: "Grievance Redressal", href: "/grievance" },
 ];
 
 export function Footer({
@@ -32,17 +34,7 @@ export function Footer({
       <div className="container-x relative py-16 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <div className="flex items-center gap-3.5">
-              <Crest className="h-11 w-11" />
-              <span>
-                <span className="block font-display text-lg uppercase tracking-[0.18em]">
-                  Shaurya
-                </span>
-                <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.3em] text-white/50">
-                  Defence Academy
-                </span>
-              </span>
-            </div>
+            <BrandLockup className="h-16" />
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/60">
               Structured preparation for officer entries, Agniveer and police recruitment, and
               defence boarding schools — academic, physical and interview training under one
@@ -159,6 +151,18 @@ export function Footer({
               </Link>
               <Link href="/admission" className="transition-colors hover:text-white/70">
                 Admission
+              </Link>
+              <Link href="/privacy" className="transition-colors hover:text-white/70">
+                Privacy
+              </Link>
+              <Link href="/grievance" className="transition-colors hover:text-white/70">
+                Grievance
+              </Link>
+              <Link href="/policies" className="transition-colors hover:text-white/70">
+                Policies
+              </Link>
+              <Link href="/terms" className="transition-colors hover:text-white/70">
+                Terms
               </Link>
               <Link href="/sitemap.xml" className="transition-colors hover:text-white/70">
                 Sitemap

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, FileText, Timer } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   description:
     "Guidance notes from the academy on eligibility, physical standards, written preparation and the SSB interview — written by the desk accountable for each subject.",
   alternates: { canonical: "/blog" },
-  openGraph: { url: "/blog", title: "Blog | Shaurya Defence Academy" },
+  openGraph: { ...openGraphBase, url: "/blog", title: "Blog | Aharada Defence Academy" },
 };
 
 function MetaLine({ post }: { post: BlogPost }) {

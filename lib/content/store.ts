@@ -24,6 +24,7 @@ import type {
   HandbookRule,
   KitItem,
   LeadershipDesk,
+  LegalDocumentRecord,
   MessDay,
   NewsItem,
   ProgramRecord,
@@ -89,6 +90,10 @@ const readSettings = async (): Promise<SiteContent["settings"]> => {
     heroPromise: row.heroPromise,
     heroIntro: row.heroIntro,
     heroCoordinates: row.heroCoordinates,
+    grievanceOfficer: row.grievanceOfficer,
+    grievanceEmail: row.grievanceEmail,
+    grievancePhone: row.grievancePhone,
+    grievanceResponseDays: row.grievanceResponseDays,
   };
 };
 
@@ -138,6 +143,7 @@ async function loadContent(): Promise<SiteContent> {
     messMenu,
     kitItems,
     pages,
+    legal,
     enquiries,
   ] = await Promise.all([
     readSettings(),
@@ -166,6 +172,7 @@ async function loadContent(): Promise<SiteContent> {
     prisma.messDay.findMany({ orderBy: { order: "asc" } }),
     prisma.kitItem.findMany({ orderBy: { order: "asc" } }),
     prisma.pageCopy.findMany({ orderBy: { order: "asc" } }),
+    prisma.legalDocument.findMany({ orderBy: { order: "asc" } }),
     prisma.enquiry.findMany({ orderBy: { createdAt: "desc" } }),
   ]);
 
@@ -263,9 +270,11 @@ async function loadContent(): Promise<SiteContent> {
       headline: asStrings(row.headline),
       sections: asRecords<PageSectionCopy>(row.sections),
     })) as PageCopyRecord[],
+    legal: legal as LegalDocumentRecord[],
     enquiries: enquiries.map((row) => ({
       ...row,
       createdAt: row.createdAt.toISOString(),
+      consentAt: row.consentAt ? row.consentAt.toISOString() : undefined,
       status: row.status as EnquiryStatus,
     })) as Enquiry[],
   };
@@ -578,6 +587,17 @@ async function replaceCollection(id: CollectionId, raw: unknown) {
       ]);
       return;
     }
+    case "legal": {
+      const data = (raw as LegalDocumentRecord[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.legalDocument.deleteMany(),
+        prisma.legalDocument.createMany({ data }),
+      ]);
+      return;
+    }
   }
 }
 
@@ -660,6 +680,7 @@ export const collectionIds: CollectionId[] = [
   "messMenu",
   "kitItems",
   "pages",
+  "legal",
 ];
 
 export const isCollection = (value: string): value is CollectionId =>
@@ -676,7 +697,13 @@ export async function addEnquiry(
 ): Promise<string> {
   const id = randomUUID();
   await prisma.enquiry.create({
-    data: { ...input, id, status: "NEW" },
+    data: {
+      ...input,
+      id,
+      status: "NEW",
+      consent: input.consent,
+      consentAt: input.consent ? new Date() : null,
+    },
   });
   return id;
 }

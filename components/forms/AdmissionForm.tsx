@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import { examsByCategory, type Exam, type ExamCategory } from "@/lib/exams";
 import type { Program } from "@/lib/programs";
@@ -14,6 +15,7 @@ type FormState = {
   exam: string;
   program: string;
   message: string;
+  consent: boolean;
   company: string;
 };
 
@@ -26,6 +28,7 @@ const initialState: FormState = {
   exam: "",
   program: "",
   message: "",
+  consent: false,
   company: "",
 };
 
@@ -74,6 +77,9 @@ const validate = (values: FormState): Errors => {
   if (values.message.length > 600) {
     errors.message = "Keep the message under 600 characters.";
   }
+  if (!values.consent) {
+    errors.consent = "Consent is required before the enquiry can be submitted.";
+  }
 
   return errors;
 };
@@ -119,7 +125,7 @@ export function AdmissionForm({
       const response = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, consent: values.consent }),
       });
       const payload = (await response.json()) as {
         ok?: boolean;
@@ -459,6 +465,46 @@ export function AdmissionForm({
             onChange={update("company")}
           />
         </div>
+      </div>
+
+      <div className="mt-6 border border-forest/15 bg-paper p-4">
+        <label htmlFor="consent" className="flex items-start gap-3 text-[12.5px] leading-relaxed text-steel">
+          <input
+            id="consent"
+            name="consent"
+            type="checkbox"
+            checked={values.consent}
+            onChange={(event) => {
+              setValues((current) => ({ ...current, consent: event.target.checked }));
+              setErrors((current) => ({ ...current, consent: undefined }));
+            }}
+            aria-invalid={Boolean(errors.consent)}
+            aria-describedby={errors.consent ? "error-consent" : "consent-hint"}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-olive"
+          />
+          <span>
+            I have read the{" "}
+            <Link href="/privacy" className="text-olive underline">
+              Privacy &amp; Data Protection Notice
+            </Link>{" "}
+            and I consent to {`Aharada Defence Academy`} processing the details in this form to
+            respond to this admission enquiry. I am 18 or older, or I am the parent or lawful
+            guardian of the candidate and give consent on their behalf. I understand that consent
+            may be withdrawn, and that I can raise a grievance with the{" "}
+            <Link href="/grievance" className="text-olive underline">
+              Grievance Officer
+            </Link>
+            .
+          </span>
+        </label>
+        <p id="consent-hint" className="mt-2 pl-7 text-[11px] leading-relaxed text-steel/80">
+          Details are used only to answer this enquiry. They are not sold or used for advertising.
+        </p>
+        {errors.consent ? (
+          <p id="error-consent" className="mt-2 pl-7 text-[12px] text-red-800">
+            {errors.consent}
+          </p>
+        ) : null}
       </div>
 
       <div aria-live="polite" className="mt-5">

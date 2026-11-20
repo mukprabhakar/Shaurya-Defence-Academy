@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   description:
     "Batch durations, day-scholar and residential fee bands, installment plans, kit and hostel charges, scholarship concessions and the refund policy.",
   alternates: { canonical: "/fees" },
-  openGraph: { url: "/fees", title: "Fees, Batches & Scholarships" },
+  openGraph: { ...openGraphBase, url: "/fees", title: "Fees, Batches & Scholarships" },
 };
 
 const termGroups = ["Instalments", "Kit & hostel", "Refund & transfer"] as const;

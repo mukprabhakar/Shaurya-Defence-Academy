@@ -34,7 +34,7 @@ import type { CollectionId } from "@/lib/content/types";
 
 export type { AdminRole, AdminUser };
 
-export const ADMIN_COOKIE = "shaurya_admin";
+export const ADMIN_COOKIE = "aharada_admin";
 const MAX_AGE = 60 * 60 * 8;
 const MIN_SECRET_LENGTH = 32;
 
@@ -67,22 +67,22 @@ type Account = {
 const DEFAULT_ACCOUNTS: Array<{ prefix: string; email: string; password: string; name: string; role: AdminRole }> = [
   {
     prefix: "ADMIN",
-    email: "admin@shaurya-defence.example",
-    password: "Shaurya@2026",
+    email: "admin@aharada-defence.example",
+    password: "Aharada@2026",
     name: "Academy Administrator",
     role: "SUPER_ADMIN",
   },
   {
     prefix: "MANAGING_LEAD",
-    email: "lead@shaurya-defence.example",
-    password: "Shaurya@Lead2026",
+    email: "lead@aharada-defence.example",
+    password: "Aharada@Lead2026",
     name: "Managing Lead",
     role: "MANAGING_LEAD",
   },
   {
     prefix: "BLOG_EDITOR",
-    email: "editor@shaurya-defence.example",
-    password: "Shaurya@Blog2026",
+    email: "editor@aharada-defence.example",
+    password: "Aharada@Blog2026",
     name: "Blog Editor",
     role: "BLOG_EDITOR",
   },

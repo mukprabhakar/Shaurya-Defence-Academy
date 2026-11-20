@@ -11,6 +11,7 @@ import { faqs } from "@/lib/faq";
 import { programmeFacts, testimonials, upcomingBatches } from "@/lib/records";
 import { feePlans, feeTerms, scholarships } from "@/lib/fees";
 import { handbookRules, kitItems, messMenu } from "@/lib/handbook";
+import { legalDocuments } from "@/lib/legal";
 import { pageCopySeeds } from "./page-copy";
 import type { SiteContent } from "./types";
 
@@ -28,7 +29,7 @@ const leadership: SiteContent["leadership"] = [
   {
     id: "desk-chairman",
     role: "Chairman",
-    name: "",
+    name: "Mukesh",
     appointment: "Governance and institutional direction",
     message: `A defence academy is judged by the accuracy of what it tells a family, not by the size of its advertising. Our responsibility at the level of governance is to keep that standard: eligibility verified before a batch is sold, physical standards quoted from the current notification, and a clear line between what the academy teaches and what the selection authority decides.
 
@@ -654,6 +655,12 @@ export const defaults: SiteContent = {
   pages: pageCopySeeds.map((page, index) => ({
     ...page,
     key: page.id,
+    order: index + 1,
+    active: true,
+  })),
+  legal: legalDocuments.map((document, index) => ({
+    ...document,
+    id: seedId("legal", document.slug),
     order: index + 1,
     active: true,
   })),

@@ -8,7 +8,7 @@ import { Achievements, Batches, Testimonials } from "@/components/home/ProofSect
 import { FaqSection } from "@/components/home/FaqSection";
 import { EnquiryCta } from "@/components/home/EnquiryCta";
 import { published, readContent } from "@/lib/content/store";
-import { jsonLd } from "@/lib/seo";
+import { jsonLd, openGraphBase } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description: settings.description,
     alternates: { canonical: "/" },
-    openGraph: { url: "/", title, description: settings.description },
+    openGraph: { ...openGraphBase, url: "/", title, description: settings.description },
   };
 }
 

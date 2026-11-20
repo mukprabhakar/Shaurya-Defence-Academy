@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   description:
     "Code of conduct, attendance and leave rules, daily routine, weekly training schedule, mess menu and the hostel kit checklist for enrolled cadets.",
   alternates: { canonical: "/handbook" },
-  openGraph: { url: "/handbook", title: "Cadet Handbook" },
+  openGraph: { ...openGraphBase, url: "/handbook", title: "Cadet Handbook" },
 };
 
 const conductSections = [

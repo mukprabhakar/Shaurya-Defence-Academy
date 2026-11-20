@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Camera, Images } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   description:
     "A visual record of the academy's training estate and daily routine — drill square, measured track, obstacle area, strength park, instruction rooms and ceremonies.",
   alternates: { canonical: "/gallery" },
-  openGraph: { url: "/gallery", title: "Gallery | Shaurya Defence Academy" },
+  openGraph: { ...openGraphBase, url: "/gallery", title: "Gallery | Aharada Defence Academy" },
 };
 
 export default async function GalleryPage() {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraphBase } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Bell, CalendarDays } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   description:
     "Academy notices — admission updates, examination notices, document checklists and administrative announcements, dated and published by the academy office.",
   alternates: { canonical: "/news" },
-  openGraph: { url: "/news", title: "News | Shaurya Defence Academy" },
+  openGraph: { ...openGraphBase, url: "/news", title: "News | Aharada Defence Academy" },
 };
 
 export default async function NewsPage() {

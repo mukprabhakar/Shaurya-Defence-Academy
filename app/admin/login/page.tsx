@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AlertCircle, ArrowRight, ArrowUpRight, FileCheck2, ShieldCheck, Users } from "lucide-react";
 import { loginAction } from "@/app/admin/actions";
 import { getSession } from "@/lib/admin/auth";
-import { Crest } from "@/components/ui/Crest";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 export const dynamic = "force-dynamic";
 
@@ -32,10 +32,10 @@ export default function AdminLoginPage({
 
         <div className="relative z-[2] flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <Crest className="h-10 w-10 text-white" />
+            <BrandMark className="h-10 w-10" />
             <span className="leading-none">
               <span className="block font-display text-[15px] font-semibold uppercase tracking-[0.18em]">
-                Shaurya
+                Aharada
               </span>
               <span className="mt-1.5 block font-mono text-[8px] uppercase tracking-[0.3em] text-white/40">
                 Defence Academy
@@ -86,9 +86,9 @@ export default function AdminLoginPage({
       <section className="flex items-center justify-center px-5 py-12 sm:px-10">
         <div className="w-full max-w-sm">
           <div className="flex items-center gap-2 lg:hidden">
-            <Crest className="h-8 w-8 text-forest" />
+            <BrandMark className="h-8 w-8" />
             <span className="font-display text-[13px] font-semibold uppercase tracking-[0.16em] text-ink">
-              Shaurya Admin
+              Aharada Admin
             </span>
           </div>
 
@@ -111,7 +111,7 @@ export default function AdminLoginPage({
                 type="email"
                 required
                 autoComplete="username"
-                placeholder="admin@shaurya-defence.example"
+                placeholder="admin@aharada-defence.example"
                 className="h-11 w-full rounded-lg border border-ink/15 bg-white px-3.5 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink/30 focus:border-olive"
               />
             </label>

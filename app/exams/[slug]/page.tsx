@@ -11,7 +11,7 @@ import {
 } from "@/lib/exams";
 import { programLabelMap } from "@/lib/programs";
 import { published, readContent } from "@/lib/content/store";
-import { jsonLd } from "@/lib/seo";
+import { jsonLd, openGraphBase } from "@/lib/seo";
 
 type PageProps = { params: { slug: string } };
 
@@ -26,9 +26,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${exam.name} — Eligibility, Syllabus & Selection`,
     description: `${exam.name} (${exam.short}): age ${exam.age}, qualification ${exam.qualification}. Written papers, selection stages, physical and medical requirements, and the academy program that prepares for it.`,
     alternates: { canonical: `/exams/${exam.slug}` },
-    openGraph: {
+    openGraph: { ...openGraphBase,
       url: `/exams/${exam.slug}`,
-      title: `${exam.name} | Shaurya Defence Academy`,
+      title: `${exam.name} | Aharada Defence Academy`,
       description: exam.summary,
     },
   };

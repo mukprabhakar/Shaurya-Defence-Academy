@@ -33,6 +33,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     { url: `${base}/admission`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${base}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${base}/grievance`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${base}/policies`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${base}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
   ];
 
   const examRoutes: MetadataRoute.Sitemap = published(content.exams)
@@ -62,5 +66,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
-  return [...staticRoutes, ...examRoutes, ...blogRoutes, ...newsRoutes];
+  // Legal documents are served at /policies/[slug]; /privacy, /grievance and
+  // /terms are the canonical short addresses for three of them.
+  const aliasedSlugs = new Set(["privacy-policy", "grievance-redressal", "terms-of-use"]);
+  const legalRoutes: MetadataRoute.Sitemap = published(content.legal)
+    .filter((document) => document.slug && !aliasedSlugs.has(document.slug))
+    .map((document) => ({
+      url: `${base}/policies/${document.slug}`,
+      lastModified: document.updated ? new Date(document.updated) : now,
+      changeFrequency: "yearly" as const,
+      priority: 0.4,
+    }));
+
+  return [...staticRoutes, ...examRoutes, ...blogRoutes, ...newsRoutes, ...legalRoutes];
 }

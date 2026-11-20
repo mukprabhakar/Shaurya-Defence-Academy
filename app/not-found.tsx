@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Crest } from "@/components/ui/Crest";
+import { BrandLockup } from "@/components/ui/BrandMark";
 
 export default function NotFound() {
   return (
@@ -8,7 +8,7 @@ export default function NotFound() {
       <div className="tactical-grid-light absolute inset-0 opacity-40" aria-hidden="true" />
       <div className="noise-layer" aria-hidden="true" />
       <div className="container-x relative">
-        <Crest className="h-12 w-12 text-white/70" />
+        <BrandLockup className="h-14" />
         <p className="eyebrow-light mt-8">Error 404</p>
         <h1 className="display-xl mt-5 max-w-2xl text-white">Position not found.</h1>
         <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-white/60">

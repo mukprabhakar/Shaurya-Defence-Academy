@@ -1,4 +1,4 @@
-// Shaurya Defence Academy — Prisma schema
+// Aharada Defence Academy — Prisma schema
 // MySQL 8 with utf8mb4. Every record that used to live in data/content.json
 // now lives here. Nested lists (exam papers, program phases, facility specs)
 // are stored in JSON columns.
@@ -37,6 +37,10 @@ model SiteSettings {
   heroPromise           String  @db.Text
   heroIntro             String  @db.Text
   heroCoordinates       String  @db.Text
+  grievanceOfficer      String  @default("") @db.VarChar(160)
+  grievanceEmail        String  @default("") @db.VarChar(160)
+  grievancePhone        String  @default("") @db.VarChar(40)
+  grievanceResponseDays String  @default("30") @db.VarChar(16)
 
   @@map("site_settings")
 }
@@ -300,6 +304,8 @@ model Testimonial {
 model Enquiry {
   id            String   @id
   createdAt     DateTime @default(now())
+  consent       Boolean  @default(false)
+  consentAt     DateTime?
   studentName   String   @db.Text
   email         String
   mobile        String
@@ -392,6 +398,22 @@ model KitItem {
 
 /// Editable copy for one public page: eyebrow, headline lines, intro and the
 /// per-section headings.
+/// Legal and policy documents (privacy notice, grievance redressal, terms,
+/// cookie notice) published at /policies/[slug] and editable in the admin panel.
+model LegalDocument {
+  id      String  @id
+  slug    String  @unique
+  title   String  @db.Text
+  summary String  @db.Text
+  body    String  @db.Text
+  updated String
+  order   Int     @default(0)
+  active  Boolean @default(true)
+
+  @@index([active, order])
+  @@map("legal_documents")
+}
+
 model PageCopy {
   id       String  @id
   pageKey  String  @map("page_key")

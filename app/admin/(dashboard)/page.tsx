@@ -22,6 +22,7 @@ import {
   Megaphone,
   MessageSquareQuote,
   Quote,
+  Scale,
   ShieldCheck,
   Trophy,
   UsersRound,
@@ -65,6 +66,7 @@ const icons = {
   messMenu: UtensilsCrossed,
   kitItems: Backpack,
   pages: LayoutTemplate,
+  legal: Scale,
 } as const satisfies Record<CollectionId, typeof Quote>;
 
 export default async function AdminOverviewPage({

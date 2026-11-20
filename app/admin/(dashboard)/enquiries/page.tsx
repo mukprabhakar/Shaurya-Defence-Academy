@@ -88,6 +88,10 @@ export default async function EnquiriesPage({
                   </div>
                   <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/35">
                     {dateFormat(enquiry.createdAt)}
+                    {" · "}
+                    {enquiry.consent
+                      ? `Consent recorded${enquiry.consentAt ? ` ${dateFormat(enquiry.consentAt)}` : ""}`
+                      : "Consent not recorded"}
                   </p>
                 </div>
 

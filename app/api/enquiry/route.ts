@@ -13,6 +13,8 @@ type Payload = {
   exam?: string;
   program?: string;
   message?: string;
+  /** DPDP Act 2023 consent, given by the affirmative checkbox on the form. */
+  consent?: boolean;
   company?: string;
 };
 
@@ -116,6 +118,7 @@ export async function POST(request: Request) {
   if (!qualification) errors.push("qualification");
   if (!exam) errors.push("exam");
   if (!program) errors.push("program");
+  if (payload.consent !== true) errors.push("consent");
 
   if (errors.length) {
     return NextResponse.json(
@@ -137,6 +140,7 @@ export async function POST(request: Request) {
       exam,
       program,
       message,
+      consent: true,
     });
     stored = true;
     revalidateTag("content");
@@ -166,7 +170,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        source: "shaurya-defence-academy",
+        source: "aharada-defence-academy",
         receivedAt: new Date().toISOString(),
         studentName,
         email,
@@ -176,6 +180,8 @@ export async function POST(request: Request) {
         exam,
         program,
         message,
+        consent: true,
+        consentAt: new Date().toISOString(),
       }),
     });
 

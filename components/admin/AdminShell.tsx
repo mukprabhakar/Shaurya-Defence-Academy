@@ -28,6 +28,7 @@ import {
   Megaphone,
   MessageSquareQuote,
   Quote,
+  Scale,
   Settings,
   ShieldCheck,
   Trophy,
@@ -36,7 +37,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { logoutAction } from "@/app/admin/actions";
-import { Crest } from "@/components/ui/Crest";
+import { BrandMark } from "@/components/ui/BrandMark";
 import type { AdminRole } from "@/lib/admin/roles";
 import {
   canManageCollection,
@@ -83,6 +84,7 @@ const NAV: {
   { href: "/admin/content/pages", label: "Page copy", icon: LayoutTemplate, collection: "pages" },
   { href: "/admin/content/blog", label: "Blog", icon: FileText, collection: "blog" },
   { href: "/admin/content/news", label: "News", icon: Megaphone, collection: "news" },
+  { href: "/admin/content/legal", label: "Legal & policies", icon: Scale, collection: "legal" },
 ];
 
 function isActive(pathname: string, href: string, exact?: boolean) {
@@ -144,10 +146,10 @@ export function AdminShell({
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[252px] flex-col justify-between bg-ink px-3 py-5 lg:flex">
         <div>
           <Link href="/admin" className="flex items-center gap-2.5 px-2 pb-7">
-            <Crest className="h-9 w-9 text-white" />
+            <BrandMark className="h-9 w-9" />
             <span className="leading-none">
               <span className="block font-display text-[15px] font-semibold uppercase tracking-[0.18em] text-white">
-                Shaurya
+                Aharada
               </span>
               <span className="mt-1.5 block font-mono text-[8px] uppercase tracking-[0.3em] text-white/40">
                 Academy control room
@@ -193,7 +195,7 @@ export function AdminShell({
         <div className="sticky top-0 z-30 border-b border-white/10 bg-ink px-4 py-2 lg:hidden">
           <div className="flex items-center justify-between pb-2">
             <Link href="/admin" className="flex items-center gap-2">
-              <Crest className="h-7 w-7 text-white" />
+              <BrandMark className="h-7 w-7" />
               <span className="font-display text-[12.5px] font-semibold uppercase tracking-[0.16em] text-white">
                 Admin
               </span>

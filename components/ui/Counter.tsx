@@ -17,14 +17,18 @@ export function Counter({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const reduce = useReducedMotion();
-  const [display, setDisplay] = useState(0);
+  // The real figure is the default, so the server-rendered markup, a device with
+  // JavaScript disabled and any browser whose IntersectionObserver never reports
+  // the element (which left the mobile stats at 0) still show the correct
+  // number. The count-up below is only an enhancement.
+  const [display, setDisplay] = useState(value);
 
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
+    if (!inView || reduce) {
       setDisplay(value);
       return;
     }
+    setDisplay(0);
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
-import { Crest } from "@/components/ui/Crest";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { examsByCategory, type Exam, type ExamCategory } from "@/lib/exams";
 import { moreNav, primaryNav, type SiteSettings } from "@/lib/site";
 
@@ -84,7 +84,7 @@ export function Header({
         }`}
       >
         <div className="container-x flex h-9 items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-white/60">
-          <p>Indian defence · paramilitary · police preparation</p>
+          <p>Indian defence · paramilitary · police preparation · Sainik School </p>
           <div className="flex items-center gap-6">
             <span className="text-white/45">{settings.announcement}</span>
             {settings.announcementLinkLabel ? (
@@ -113,12 +113,12 @@ export function Header({
             className="group flex items-center gap-3.5"
             aria-label={`${settings.name} — home`}
           >
-            <Crest className={`h-9 w-9 transition-colors ${textTone}`} />
+            <BrandMark className="h-9 w-9" />
             <span className="leading-none">
               <span
                 className={`block font-display text-[15px] font-semibold uppercase tracking-[0.2em] transition-colors ${textTone}`}
               >
-                Shaurya
+                Aharada
               </span>
               <span
                 className={`mt-1 block font-mono text-[9px] uppercase tracking-[0.3em] transition-colors ${
@@ -316,8 +316,8 @@ export function Header({
         <div className="fixed inset-0 z-[60] flex flex-col bg-forest text-white lg:hidden">
           <div className="container-x flex h-[68px] shrink-0 items-center justify-between">
             <div className="flex items-center gap-3">
-              <Crest className="h-8 w-8" />
-              <span className="font-display text-sm uppercase tracking-[0.2em]">Shaurya</span>
+              <BrandMark className="h-8 w-8" />
+              <span className="font-display text-sm uppercase tracking-[0.2em]">Aharada</span>
             </div>
             <button
               type="button"
