@@ -775,6 +775,18 @@ export async function listAdmissionApplications() {
   return prisma.admissionApplication.findMany({ orderBy: { createdAt: "desc" } });
 }
 
+export async function countAdmissionApplications(): Promise<{ NEW: number; total: number }> {
+  try {
+    const [unread, total] = await Promise.all([
+      prisma.admissionApplication.count({ where: { status: "NEW" } }),
+      prisma.admissionApplication.count(),
+    ]);
+    return { NEW: unread, total };
+  } catch {
+    return { NEW: 0, total: 0 };
+  }
+}
+
 export async function setAdmissionApplicationStatus(id: string, status: string) {
   await prisma.admissionApplication.update({ where: { id }, data: { status } });
 }

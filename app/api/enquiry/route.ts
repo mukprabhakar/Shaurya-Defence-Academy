@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { addEnquiry } from "@/lib/content/store";
+import { notifyNewEnquiry } from "@/lib/email/notify";
 import { enquiryLimiter, getClientIp, getRateLimitHeaders } from "@/lib/rate-limit";
 import {
   isValidEmail,
@@ -141,6 +142,22 @@ export async function POST(request: Request) {
     stored = false;
   }
 
+  // The academy is emailed a copy so a new enquiry is seen without opening the
+  // admin panel. A mail failure never blocks the submission: the inbox record
+  // above is the source of truth.
+  const emailed = stored
+    ? await notifyNewEnquiry({
+        studentName,
+        email,
+        mobile: normalizedMobile!,
+        dob,
+        qualification,
+        exam,
+        program,
+        message,
+      })
+    : "skipped";
+
   const webhook = process.env.ENQUIRY_WEBHOOK_URL;
 
   if (!webhook) {
@@ -155,7 +172,7 @@ export async function POST(request: Request) {
       );
     }
     return NextResponse.json(
-      { ok: true, delivered: false, stored: true },
+      { ok: true, delivered: false, stored: true, emailed: emailed === "sent" },
       { headers: rateHeaders },
     );
   }
@@ -188,7 +205,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { ok: true, delivered: true, stored },
+      { ok: true, delivered: true, stored, emailed: emailed === "sent" },
       { headers: rateHeaders },
     );
   } catch {

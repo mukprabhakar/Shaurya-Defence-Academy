@@ -39,6 +39,10 @@ Copy `.env.example` to `.env` and fill it in. `.env` is gitignored.
 | `BLOG_EDITOR_EMAIL`, `BLOG_EDITOR_PASSWORD_HASH` | Blog Editor account |
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin (also editable in the admin panel) |
 | `ENQUIRY_WEBHOOK_URL` | Optional POST endpoint that receives enquiries |
+| `ENQUIRY_NOTIFY_EMAIL` | Where new-enquiry emails are sent (comma separated; defaults to `ADMIN_EMAIL`) |
+| `MAIL_FROM` | Sender line for notification emails, e.g. `Aharada Defence Academy <no-reply@yourdomain.com>` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | SMTP mailbox used to send the alert (any Hostinger/GoDaddy mailbox works) |
+| `RESEND_API_KEY` | Alternative to SMTP: Resend HTTPS API key, used when `SMTP_HOST` is empty |
 
 Generate a password hash with:
 

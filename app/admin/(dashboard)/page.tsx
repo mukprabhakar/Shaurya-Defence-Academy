@@ -3,6 +3,7 @@ import {
   Activity,
   ArrowRight,
   Backpack,
+  BellRing,
   BadgePercent,
   BarChart3,
   BookOpen,
@@ -10,6 +11,7 @@ import {
   ClipboardList,
   Clock,
   Dumbbell,
+  FileCheck2,
   FileText,
   Gauge,
   GraduationCap,
@@ -30,7 +32,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { PageHeader, Panel, StatCard } from "@/components/admin/AdminUI";
-import { listEnquiries, readContent } from "@/lib/content/store";
+import { countAdmissionApplications, listEnquiries, readContent } from "@/lib/content/store";
 import { collections } from "@/lib/admin/collections";
 import { requireAdmin } from "@/lib/admin/auth";
 import { canManageCollection, canViewEnquiries, roleDescriptions, roleLabels } from "@/lib/admin/roles";
@@ -77,12 +79,16 @@ export default async function AdminOverviewPage({
   const user = requireAdmin();
   const showEnquiries = canViewEnquiries(user.role);
 
-  const [content, enquiries] = await Promise.all([
+  const [content, enquiries, admissionInbox] = await Promise.all([
     readContent(),
     showEnquiries ? listEnquiries() : Promise.resolve([]),
+    showEnquiries
+      ? countAdmissionApplications()
+      : Promise.resolve({ NEW: 0, total: 0 }),
   ]);
 
   const newEnquiries = enquiries.filter((item) => item.status === "NEW");
+  const newAdmissions = admissionInbox.NEW;
   const contacted = enquiries.filter((item) => item.status === "CONTACTED");
   const activeTeam = content.team.filter((item) => item.active !== false).length;
   const activeResults = content.results.filter((item) => item.active !== false).length;
@@ -116,6 +122,37 @@ export default async function AdminOverviewPage({
         }
       />
 
+      {showEnquiries && (newEnquiries.length > 0 || newAdmissions > 0) ? (
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-xl border border-olive/30 bg-olive/[0.07] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-2.5">
+            <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-olive" aria-hidden="true" />
+            <p className="text-[12.5px] leading-relaxed text-ink">
+              <span className="font-semibold">New submissions waiting.</span>{" "}
+              {newEnquiries.length} new enquir{newEnquiries.length === 1 ? "y" : "ies"} and{" "}
+              {newAdmissions} admission form{newAdmissions === 1 ? "" : "s"} have not been
+              contacted yet.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2 pl-6 sm:pl-0">
+            <Link
+              href="/admin/enquiries"
+              className="inline-flex h-8 items-center rounded-full bg-olive px-3.5 text-[11.5px] font-semibold text-white transition hover:bg-ink"
+            >
+              Open enquiries
+            </Link>
+            <Link
+              href="/admin/admissions"
+              className="inline-flex h-8 items-center rounded-full border border-ink/20 px-3.5 text-[11.5px] font-semibold text-ink transition hover:border-ink"
+            >
+              Admission forms
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
       {searchParams.error === "forbidden" ? (
         <div
           role="alert"
@@ -135,6 +172,12 @@ export default async function AdminOverviewPage({
               hint={`${enquiries.length} total in the inbox`}
               icon={<Inbox className="h-4 w-4" aria-hidden="true" />}
               accent
+            />
+            <StatCard
+              label="Admission forms"
+              value={newAdmissions}
+              hint={`${admissionInbox.total} total received`}
+              icon={<FileCheck2 className="h-4 w-4" aria-hidden="true" />}
             />
             <StatCard
               label="Follow-up in progress"

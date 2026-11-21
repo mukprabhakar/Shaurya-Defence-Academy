@@ -51,6 +51,10 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  // Nodemailer loads its transport modules at runtime, so it must not be bundled.
+  experimental: {
+    serverComponentsExternalPackages: ["nodemailer"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 86400,

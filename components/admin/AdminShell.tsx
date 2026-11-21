@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Activity,
   Backpack,
@@ -93,14 +93,61 @@ function isActive(pathname: string, href: string, exact?: boolean) {
   return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+type InboxCounts = { enquiries: number; admissions: number };
+
+/** How often the admin shell re-reads unread counts while a tab is visible. */
+const INBOX_POLL_MS = 45_000;
+
 export function AdminShell({
   user,
+  inbox = null,
   children,
 }: {
   user: { email: string; name: string; role: AdminRole };
+  inbox?: InboxCounts | null;
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const [counts, setCounts] = useState<InboxCounts | null>(inbox);
+  const inboxEnabled = Boolean(inbox);
+
+  // Keeps the unread badges current, so an enquiry that arrives while the panel
+  // is open is visible without a reload. Counts only — no personal data.
+  useEffect(() => {
+    if (!inboxEnabled) return;
+
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const response = await fetch("/api/admin/inbox", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = (await response.json()) as InboxCounts;
+        if (!cancelled && Number.isFinite(data.enquiries) && Number.isFinite(data.admissions)) {
+          setCounts({ enquiries: data.enquiries, admissions: data.admissions });
+        }
+      } catch {
+        // Offline or a transient error: the last known counts stay on screen.
+      }
+    };
+
+    load();
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") load();
+    }, INBOX_POLL_MS);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [inboxEnabled]);
+
+  const unreadFor = (href: string) => {
+    if (!counts) return 0;
+    if (href === "/admin/enquiries") return counts.enquiries;
+    if (href === "/admin/admissions") return counts.admissions;
+    return 0;
+  };
 
   const visibleNav = NAV.filter((item) => {
     if (item.collection) return canManageCollection(user.role, item.collection);
@@ -137,6 +184,16 @@ export function AdminShell({
               aria-hidden="true"
             />
             <span className="whitespace-nowrap">{item.label}</span>
+            {unreadFor(item.href) > 0 ? (
+              <span
+                aria-label={`${unreadFor(item.href)} new`}
+                className={`ml-auto shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-semibold leading-none ${
+                  active ? "bg-olive text-white" : "bg-olive/20 text-olive"
+                }`}
+              >
+                {unreadFor(item.href)}
+              </span>
+            ) : null}
           </Link>
         );
       })}
