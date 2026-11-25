@@ -26,6 +26,21 @@ export const metadata: Metadata = {
   title: "About the Academy",
   description:
     "The academy's vision, mission, values and leadership — messages from the Chairman, Managing Director and directors, plus the academic and physical training methodology.",
+  keywords: [
+    "Defence Academy in Meerut",
+    "Best Defence Academy in Meerut",
+    "Defence Academy in Hapur",
+    "Defence academy in Kithore",
+    "Defence academy in Atrara",
+    "Defence Academy in Uttar Pradesh",
+    "Best Defence Coaching in UP",
+    "Best defence academy in Western UP",
+    "Defence training academy in Uttar Pradesh",
+    "Defence coaching academy near Delhi NCR",
+    "Military Academy in Meerut",
+    "How to Choose a Defence Academy in Meerut",
+    "Aharada Defence Academy",
+  ],
   alternates: { canonical: "/about" },
   openGraph: { ...openGraphBase, url: "/about", title: "About the Academy | Aharada Defence Academy" },
 };

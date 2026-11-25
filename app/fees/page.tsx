@@ -13,6 +13,12 @@ export const metadata: Metadata = {
   title: "Fees, Batches & Scholarships",
   description:
     "Batch durations, day-scholar and residential fee bands, installment plans, kit and hostel charges, scholarship concessions and the refund policy.",
+  keywords: [
+    "Defence Academy Fees",
+    "Defence academy fees in Meerut",
+    "NDA coaching fees in Meerut",
+    "Defence academy admission 2027",
+  ],
   alternates: { canonical: "/fees" },
   openGraph: { ...openGraphBase, url: "/fees", title: "Fees, Batches & Scholarships" },
 };

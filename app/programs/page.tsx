@@ -16,6 +16,18 @@ export const metadata: Metadata = {
   title: "Training Programs",
   description:
     "Four academy training tracks: Foundation Batch for AISSEE, RMS and RIMC; Officer Entry Batch for NDA, CDS, AFCAT and CAPF AC; the Agniveer and police batch; and pre-admission physical and medical screening.",
+  keywords: [
+    "SSB Coaching in Meerut",
+    "SSB interview coaching",
+    "SSB preparation centre",
+    "GTO training",
+    "SSB personality development",
+    "How to prepare for SSB interview",
+    "SSB Interview Preparation: Complete Guide",
+    "NDA coaching with SSB interview preparation",
+    "Defence coaching in Meerut",
+    "Defence coaching after 10th class",
+  ],
   alternates: { canonical: "/programs" },
   openGraph: { ...openGraphBase, url: "/programs", title: "Training Programs | Aharada Defence Academy" },
 };

@@ -17,6 +17,17 @@ export const metadata: Metadata = {
   title: "Physical Training",
   description:
     "Endurance running, strength, pull-ups, jumps and measurement preparation aligned to the physical efficiency tests used by the Army, Air Force, Navy, Coast Guard, CAPF and state police.",
+  keywords: [
+    "Army Physical Training in Meerut",
+    "Army Training Academy in Meerut",
+    "Defence physical training",
+    "Police physical test preparation",
+    "Army Bharti physical training centre near me",
+    "Defence academy with physical training in Meerut",
+    "How to Prepare for the Agniveer Physical Test",
+    "आर्मी फिजिकल ट्रेनिंग सेंटर",
+    "सेना भर्ती ट्रेनिंग सेंटर",
+  ],
   alternates: { canonical: "/physical-training" },
   openGraph: { ...openGraphBase, url: "/physical-training", title: "Physical Training | Aharada Defence Academy" },
 };

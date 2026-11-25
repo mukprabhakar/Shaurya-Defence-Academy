@@ -51,7 +51,7 @@ export const site: SiteSettings = {
   tagline: "Discipline. Courage. Honour.",
   promise: "Prepare Today. Lead Tomorrow. Serve the Nation.",
   description:
-    "A structured defence preparation academy for officer entries, Agniveer and police recruitment, and defence boarding schools — covering written examinations, physical conditioning and SSB interview training.",
+    "Aharada Defence Academy in Meerut (Western UP) — premier coaching for NDA, CDS, AFCAT, SSB interview, Army Agniveer, Sainik School, RIMC and police recruitment with dedicated academic curriculum and physical training ground.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://aharadadefenceacademy.com",
   email: "ada@aharadadefenceacademy.com",
   phone: "+91 89791 36222",

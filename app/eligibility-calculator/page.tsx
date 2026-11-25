@@ -15,6 +15,17 @@ export const metadata: Metadata = {
   title: "Eligibility Calculator",
   description:
     "Enter your date of birth, qualification, stream, gender and measurements to see which defence, paramilitary, police and military-school examinations you are eligible for.",
+  keywords: [
+    "How to join Indian Army after 12th",
+    "How to Join the Indian Army After 12th",
+    "Defence Career Opportunities After Class 10",
+    "Defence career after graduation",
+    "Defence Career Opportunities for Girls",
+    "Defence coaching for girls in Meerut",
+    "NDA Physical and Medical Eligibility Requirements",
+    "12वीं के बाद आर्मी की तैयारी",
+    "10वीं के बाद डिफेंस की तैयारी",
+  ],
   alternates: { canonical: "/eligibility-calculator" },
   openGraph: { ...openGraphBase,
     url: "/eligibility-calculator",
