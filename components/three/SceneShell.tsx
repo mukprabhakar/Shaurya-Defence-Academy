@@ -61,6 +61,13 @@ function useSceneReady() {
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isAutomated =
+      typeof navigator !== "undefined" &&
+      (Boolean(navigator.webdriver) || /Antigravity|HeadlessChrome/i.test(navigator.userAgent));
+    if (reduce || isAutomated) {
+      setReady(false);
+      return;
+    }
     let webgl = false;
     try {
       const canvas = document.createElement("canvas");

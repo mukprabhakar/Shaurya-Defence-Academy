@@ -74,22 +74,22 @@ export function Footer({
     <footer className="camo-field relative overflow-hidden text-white">
       <div className="noise-layer" aria-hidden="true" />
       <div className="tactical-grid-light absolute inset-0 opacity-60" aria-hidden="true" />
-      <div className="container-x relative pt-20 pb-16 lg:pt-24 lg:pb-20">
-        <div className="grid gap-12 lg:grid-cols-12">
+      <div className="container-x relative pt-20 pb-12 lg:pt-24 lg:pb-14">
+        <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Link
               href="/"
               className="inline-block transition-opacity hover:opacity-90"
               aria-label={`${settings.name} — home`}
             >
-              <BrandLockup className="h-16 lg:h-[70px]" />
+              <BrandLockup className="h-14 sm:h-16 lg:h-[64px]" />
             </Link>
-            <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/60">
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
               Structured preparation for officer entries, Agniveer and police recruitment, and
               defence boarding schools — academic, physical and interview training under one
               discipline.
             </p>
-            <p className="mt-6 font-display text-sm uppercase tracking-[0.24em] text-white/80">
+            <p className="mt-5 font-display text-sm uppercase tracking-[0.24em] text-white/80">
               {settings.tagline}
             </p>
             <SocialRow settings={settings} />
@@ -99,7 +99,7 @@ export function Footer({
             <h2 className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-white/45">
               Examinations
             </h2>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-4 space-y-2.5">
               {categories.map((category) => (
                 <li key={category.id}>
                   <Link
@@ -117,12 +117,12 @@ export function Footer({
             <h2 className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-white/45">
               Academy
             </h2>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-4 space-y-2 text-[13px]">
               {academyLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-white/70 transition-colors hover:text-white"
+                    className="text-white/70 transition-colors hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -135,7 +135,7 @@ export function Footer({
             <h2 className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-white/45">
               Contact
             </h2>
-            <ul className="mt-5 space-y-4 text-sm text-white/70">
+            <ul className="mt-4 space-y-3 text-sm text-white/70">
               <li className="flex items-start gap-3">
                 <Mail size={15} className="mt-0.5 shrink-0 text-olive" aria-hidden="true" />
                 <a href={`mailto:${settings.email}`} className="transition-colors hover:text-white">
@@ -171,13 +171,13 @@ export function Footer({
               </li>
             </ul>
             {settings.contactIsPlaceholder ? (
-              <p className="mt-4 text-[11px] leading-relaxed text-white/40">
+              <p className="mt-3 text-[11px] leading-relaxed text-white/40">
                 Contact details are placeholders to be replaced by the academy administration.
               </p>
             ) : null}
             <Link
               href="/admission"
-              className="mt-5 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.2em] text-white"
+              className="mt-4 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.2em] text-white"
             >
               Admission enquiry
               <ArrowUpRight size={13} aria-hidden="true" />
@@ -185,7 +185,7 @@ export function Footer({
           </div>
         </div>
 
-        <div className="mt-14 border-t border-white/12 pt-7">
+        <div className="mt-10 border-t border-white/12 pt-6">
           <p className="max-w-4xl text-[11.5px] leading-relaxed text-white/40">
             {settings.disclaimer}
           </p>
