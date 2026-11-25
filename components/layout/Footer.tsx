@@ -82,7 +82,7 @@ export function Footer({
               className="inline-block transition-opacity hover:opacity-90"
               aria-label={`${settings.name} — home`}
             >
-              <BrandLockup className="h-14 sm:h-16 lg:h-[64px]" />
+              <BrandLockup className="h-20 sm:h-24 lg:h-[96px]" />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/60">
               Structured preparation for officer entries, Agniveer and police recruitment, and

@@ -36,7 +36,7 @@ export function BootLoader() {
     >
       <div className="tactical-grid-light absolute inset-0 opacity-40" />
       <div className="relative flex flex-col items-center">
-        <BrandLockup className="h-16" />
+        <BrandLockup className="h-20 lg:h-[90px]" />
         <p className="mt-6 font-display text-lg uppercase tracking-[0.34em] text-white">Aharada</p>
         <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.44em] text-white/45">
           Defence Academy

@@ -115,17 +115,17 @@ export function Header({
         }`}
         onMouseLeave={scheduleClose}
       >
-        <div className="container-x flex h-[68px] items-center justify-between gap-6 lg:h-[78px]">
+        <div className="container-x flex h-[76px] items-center justify-between gap-6 lg:h-[88px]">
           <Link
             href="/"
-            className="group flex items-center py-1 transition-transform duration-200 hover:opacity-95"
+            className="group flex shrink-0 items-center py-1 transition-transform duration-200 hover:opacity-95"
             aria-label={`${settings.name} — home`}
           >
             <NavbarLogo solid={solid} priority />
             <span className="sr-only">{settings.name}</span>
           </Link>
 
-          <nav className="hidden items-center gap-4.5 xl:gap-7 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-3.5 xl:gap-5 2xl:gap-7 lg:flex" aria-label="Primary">
             {primaryNav.map((item) => {
               const active =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -329,7 +329,7 @@ export function Header({
 
       {mobileOpen ? (
         <div className="fixed inset-0 z-[60] flex flex-col bg-forest text-white lg:hidden">
-          <div className="container-x flex h-[68px] shrink-0 items-center justify-between">
+          <div className="container-x flex h-[76px] shrink-0 items-center justify-between">
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
