@@ -74,10 +74,16 @@ export function Footer({
     <footer className="camo-field relative overflow-hidden text-white">
       <div className="noise-layer" aria-hidden="true" />
       <div className="tactical-grid-light absolute inset-0 opacity-60" aria-hidden="true" />
-      <div className="container-x relative py-16 lg:py-20">
+      <div className="container-x relative pt-20 pb-16 lg:pt-24 lg:pb-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <BrandLockup className="h-16" />
+            <Link
+              href="/"
+              className="inline-block transition-opacity hover:opacity-90"
+              aria-label={`${settings.name} — home`}
+            >
+              <BrandLockup className="h-16 lg:h-[70px]" />
+            </Link>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/60">
               Structured preparation for officer entries, Agniveer and police recruitment, and
               defence boarding schools — academic, physical and interview training under one

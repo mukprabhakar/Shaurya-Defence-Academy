@@ -36,17 +36,16 @@ export function BrandLockup({
   priority?: boolean;
 }) {
   return (
-    <span className={`inline-flex items-center justify-center bg-white p-2 ${className}`}>
+    <div className={`inline-flex items-center ${className}`}>
       <Image
-        src="/images/brand/logo.png"
-        alt="Academy crest"
-        aria-hidden="true"
-        width={320}
-        height={142}
+        src="/images/brand/navbar-logo-white.png"
+        alt="Aharada Defence Academy"
+        width={360}
+        height={160}
         priority={priority}
-        className="h-full w-auto object-contain"
+        className="h-full w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
       />
-    </span>
+    </div>
   );
 }
 
