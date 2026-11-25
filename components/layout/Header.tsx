@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
-import { BrandMark, NavbarLogo } from "@/components/ui/BrandMark";
+import { NavbarLogo } from "@/components/ui/BrandMark";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import type { CategoryId, ExamCategory } from "@/lib/exams";
 import { moreNav, primaryNav, safeHref, type SiteSettings } from "@/lib/site";
@@ -31,9 +31,6 @@ export function Header({
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const onHome = pathname === "/";
-  const solid = scrolled || !onHome || megaOpen;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -77,28 +74,22 @@ export function Header({
     closeTimer.current = setTimeout(() => setMegaOpen(false), 140);
   };
 
-  const textTone = solid ? "text-forest" : "text-white";
-  const navTone = solid
-    ? "text-forest/75 hover:text-olive"
-    : "text-white/75 hover:text-white";
-
   return (
     <header className="fixed inset-x-0 top-0 z-50">
+      {/* Top utility bar: visible at the top, collapses on scroll */}
       <div
-        className={`hidden overflow-hidden border-b transition-all duration-500 lg:block ${
-          solid
-            ? "h-0 border-transparent bg-forest opacity-0"
-            : "h-9 border-white/10 bg-forest/40 opacity-100 backdrop-blur-sm"
+        className={`hidden overflow-hidden border-b border-white/10 bg-forest transition-all duration-300 lg:block ${
+          scrolled ? "h-0 border-transparent opacity-0" : "h-9 opacity-100"
         }`}
       >
-        <div className="container-x flex h-9 items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-white/60">
-          <p>Indian defence · paramilitary · police preparation · Sainik School </p>
+        <div className="container-x flex h-9 items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-white/70">
+          <p>Indian defence · paramilitary · police preparation · Sainik School</p>
           <div className="flex items-center gap-6">
-            <span className="text-white/45">{settings.announcement}</span>
+            <span className="text-white/60">{settings.announcement}</span>
             {settings.announcementLinkLabel ? (
               <Link
                 href={safeHref(settings.announcementHref, "/admission")}
-                className="text-white transition-colors hover:text-white/70"
+                className="text-white underline-offset-4 transition-colors hover:text-white/80 hover:underline"
               >
                 {settings.announcementLinkLabel}
               </Link>
@@ -107,12 +98,9 @@ export function Header({
         </div>
       </div>
 
+      {/* Main navigation bar: always solid white with subtle border and shadow */}
       <div
-        className={`relative transition-all duration-500 ${
-          solid
-            ? "border-b border-forest/10 bg-paper shadow-sm"
-            : "border-b border-transparent bg-transparent"
-        }`}
+        className="relative border-b border-forest/10 bg-white/95 shadow-xs backdrop-blur-md transition-colors duration-300"
         onMouseLeave={scheduleClose}
       >
         <div className="container-x flex h-[76px] items-center justify-between gap-6 lg:h-[88px]">
@@ -121,7 +109,7 @@ export function Header({
             className="group flex shrink-0 items-center py-1 transition-transform duration-200 hover:opacity-95"
             aria-label={`${settings.name} — home`}
           >
-            <NavbarLogo solid={solid} priority />
+            <NavbarLogo priority />
             <span className="sr-only">{settings.name}</span>
           </Link>
 
@@ -142,18 +130,14 @@ export function Header({
                       aria-haspopup="true"
                       className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] whitespace-nowrap transition-colors ${
                         active
-                          ? solid
-                            ? "text-olive font-semibold"
-                            : "text-white font-semibold"
-                          : solid
-                          ? "text-forest/75 hover:text-olive"
-                          : "text-white/75 hover:text-white"
+                          ? "text-olive font-semibold"
+                          : "text-forest/80 hover:text-olive"
                       }`}
                     >
                       {item.label}
                       <ChevronDown
                         size={13}
-                        className={`transition-transform ${megaOpen ? "rotate-180" : ""}`}
+                        className={`transition-transform duration-200 ${megaOpen ? "rotate-180" : ""}`}
                         aria-hidden="true"
                       />
                     </button>
@@ -163,10 +147,8 @@ export function Header({
                       aria-current={active ? "page" : undefined}
                       className={`font-mono text-[11px] uppercase tracking-[0.2em] whitespace-nowrap transition-colors ${
                         active
-                          ? solid
-                            ? "text-olive font-semibold"
-                            : "text-white font-semibold"
-                          : navTone
+                          ? "text-olive font-semibold"
+                          : "text-forest/80 hover:text-olive"
                       }`}
                     >
                       {item.label}
@@ -186,18 +168,14 @@ export function Header({
                 aria-haspopup="true"
                 className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] whitespace-nowrap transition-colors ${
                   moreOpen
-                    ? solid
-                      ? "text-olive font-semibold"
-                      : "text-white font-semibold"
-                    : solid
-                    ? "text-forest/75 hover:text-olive"
-                    : "text-white/75 hover:text-white"
+                    ? "text-olive font-semibold"
+                    : "text-forest/80 hover:text-olive"
                 }`}
               >
                 More
                 <ChevronDown
                   size={13}
-                  className={`transition-transform ${moreOpen ? "rotate-180" : ""}`}
+                  className={`transition-transform duration-200 ${moreOpen ? "rotate-180" : ""}`}
                   aria-hidden="true"
                 />
               </button>
@@ -222,14 +200,10 @@ export function Header({
           </nav>
 
           <div className="hidden items-center gap-4 lg:flex">
-            <LanguageSwitch tone={solid ? "solid" : "light"} />
+            <LanguageSwitch tone="solid" />
             <Link
               href="/admission"
-              className={`btn shrink-0 whitespace-nowrap px-5 py-3 text-[10px] ${
-                solid
-                  ? "border-olive bg-olive text-white hover:bg-forest"
-                  : "border-white bg-white text-forest hover:bg-paper"
-              }`}
+              className="btn shrink-0 whitespace-nowrap border-olive bg-olive px-5 py-3 text-[10px] text-white hover:bg-forest shadow-xs"
             >
               Enquire Now
               <ArrowRight size={13} aria-hidden="true" />
@@ -241,9 +215,7 @@ export function Header({
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
-            className={`grid h-11 w-11 place-items-center border lg:hidden ${
-              solid ? "border-forest/20 text-forest" : "border-white/30 text-white"
-            }`}
+            className="grid h-11 w-11 place-items-center border border-forest/20 text-forest hover:bg-forest/5 lg:hidden"
           >
             <Menu size={18} aria-hidden="true" />
           </button>
@@ -329,23 +301,23 @@ export function Header({
 
       {mobileOpen ? (
         <div className="fixed inset-0 z-[60] flex flex-col bg-forest text-white lg:hidden">
-          <div className="container-x flex h-[76px] shrink-0 items-center justify-between">
+          <div className="container-x flex h-[76px] shrink-0 items-center justify-between border-b border-forest/10 bg-white">
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center"
+              className="flex items-center py-1"
               aria-label={`${settings.name} — home`}
             >
               <NavbarLogo priority />
               <span className="sr-only">{settings.name}</span>
             </Link>
             <div className="flex items-center gap-4">
-              <LanguageSwitch tone="light" />
+              <LanguageSwitch tone="solid" />
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="grid h-11 w-11 place-items-center border border-white/25"
+                className="grid h-11 w-11 place-items-center border border-forest/20 text-forest hover:bg-forest/5"
               >
                 <X size={18} aria-hidden="true" />
               </button>

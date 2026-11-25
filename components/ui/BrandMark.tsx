@@ -54,30 +54,22 @@ export function BrandLockup({
 export function NavbarLogo({
   className = "",
   priority = false,
-  solid = false,
+  solid = true,
 }: {
   className?: string;
   priority?: boolean;
   solid?: boolean;
 }) {
   return (
-    <div className={`flex shrink-0 items-center transition-all duration-300 ${className}`}>
-      <span
-        className={`inline-flex shrink-0 items-center justify-center transition-all duration-300 ${
-          solid
-            ? "bg-transparent py-0.5"
-            : "rounded-xl bg-white px-4 py-2 shadow-sm ring-1 ring-black/5"
-        }`}
-      >
-        <Image
-          src="/images/brand/navbar-logo.png"
-          alt="Aharada Defence Academy"
-          width={995}
-          height={415}
-          priority={priority}
-          className="h-12 w-auto shrink-0 object-contain transition-all duration-300 sm:h-14 lg:h-[66px]"
-        />
-      </span>
+    <div className={`flex shrink-0 items-center py-1 transition-transform duration-200 hover:opacity-95 ${className}`}>
+      <Image
+        src="/images/brand/navbar-logo.png"
+        alt="Aharada Defence Academy"
+        width={995}
+        height={415}
+        priority={priority}
+        className="h-12 w-auto shrink-0 object-contain transition-all duration-300 sm:h-14 lg:h-[66px]"
+      />
     </div>
   );
 }
