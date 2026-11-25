@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
-import { BrandMark } from "@/components/ui/BrandMark";
+import { BrandMark, NavbarLogo } from "@/components/ui/BrandMark";
 import { LanguageSwitch } from "@/components/layout/LanguageSwitch";
 import type { CategoryId, ExamCategory } from "@/lib/exams";
 import { moreNav, primaryNav, safeHref, type SiteSettings } from "@/lib/site";
@@ -118,24 +118,11 @@ export function Header({
         <div className="container-x flex h-[68px] items-center justify-between gap-6 lg:h-[78px]">
           <Link
             href="/"
-            className="group flex items-center gap-3.5"
+            className="group flex items-center py-1 transition-transform duration-200 hover:opacity-95"
             aria-label={`${settings.name} — home`}
           >
-            <BrandMark className="h-9 w-9" />
-            <span className="leading-none">
-              <span
-                className={`block font-display text-[15px] font-semibold uppercase tracking-[0.2em] transition-colors ${textTone}`}
-              >
-                {settings.shortName || "Academy"}
-              </span>
-              <span
-                className={`mt-1 block font-mono text-[9px] uppercase tracking-[0.3em] transition-colors ${
-                  solid ? "text-steel" : "text-white/55"
-                }`}
-              >
-                {settings.name.replace(settings.shortName, "").trim() || "Defence Academy"}
-              </span>
-            </span>
+            <NavbarLogo solid={solid} priority />
+            <span className="sr-only">{settings.name}</span>
           </Link>
 
           <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
@@ -327,10 +314,15 @@ export function Header({
       {mobileOpen ? (
         <div className="fixed inset-0 z-[60] flex flex-col bg-forest text-white lg:hidden">
           <div className="container-x flex h-[68px] shrink-0 items-center justify-between">
-            <div className="flex items-center gap-3">
-              <BrandMark className="h-8 w-8" />
-              <span className="font-display text-sm uppercase tracking-[0.2em]">{settings.shortName || "Academy"}</span>
-            </div>
+            <Link
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center"
+              aria-label={`${settings.name} — home`}
+            >
+              <NavbarLogo priority />
+              <span className="sr-only">{settings.name}</span>
+            </Link>
             <div className="flex items-center gap-4">
               <LanguageSwitch tone="light" />
               <button

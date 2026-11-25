@@ -49,3 +49,28 @@ export function BrandLockup({
     </span>
   );
 }
+
+export function NavbarLogo({
+  className = "",
+  priority = false,
+  solid = false,
+}: {
+  className?: string;
+  priority?: boolean;
+  solid?: boolean;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center justify-center rounded-md bg-white/95 px-2.5 py-1 shadow-sm ring-1 ring-black/5 backdrop-blur-sm transition-all duration-300 ${className}`}
+    >
+      <Image
+        src="/images/brand/navbar-logo.png"
+        alt="Aharada Defence Academy"
+        width={320}
+        height={142}
+        priority={priority}
+        className="h-9 w-auto object-contain sm:h-10 lg:h-12"
+      />
+    </span>
+  );
+}
