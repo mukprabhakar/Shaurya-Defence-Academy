@@ -60,17 +60,17 @@ export function NavbarLogo({
   solid?: boolean;
 }) {
   return (
-    <span
-      className={`inline-flex items-center justify-center rounded-md bg-white/95 px-2.5 py-1 shadow-sm ring-1 ring-black/5 backdrop-blur-sm transition-all duration-300 ${className}`}
-    >
+    <div className={`flex items-center transition-all duration-300 ${className}`}>
       <Image
-        src="/images/brand/navbar-logo.png"
+        src={solid ? "/images/brand/navbar-logo.png" : "/images/brand/navbar-logo-white.png"}
         alt="Aharada Defence Academy"
-        width={320}
-        height={142}
+        width={360}
+        height={160}
         priority={priority}
-        className="h-9 w-auto object-contain sm:h-10 lg:h-12"
+        className={`h-11 w-auto object-contain transition-all duration-300 sm:h-12 lg:h-[58px] ${
+          solid ? "" : "drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+        }`}
       />
-    </span>
+    </div>
   );
 }

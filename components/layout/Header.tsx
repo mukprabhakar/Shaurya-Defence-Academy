@@ -110,7 +110,7 @@ export function Header({
       <div
         className={`relative transition-all duration-500 ${
           solid
-            ? "border-b border-forest/10 bg-paper/95 backdrop-blur-md"
+            ? "border-b border-forest/10 bg-paper shadow-sm"
             : "border-b border-transparent bg-transparent"
         }`}
         onMouseLeave={scheduleClose}
@@ -125,7 +125,7 @@ export function Header({
             <span className="sr-only">{settings.name}</span>
           </Link>
 
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-4.5 xl:gap-7 lg:flex" aria-label="Primary">
             {primaryNav.map((item) => {
               const active =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -140,8 +140,14 @@ export function Header({
                       onClick={() => setMegaOpen((value) => !value)}
                       aria-expanded={megaOpen}
                       aria-haspopup="true"
-                      className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors ${
-                        active || solid ? "text-olive" : "text-white"
+                      className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] whitespace-nowrap transition-colors ${
+                        active
+                          ? solid
+                            ? "text-olive font-semibold"
+                            : "text-white font-semibold"
+                          : solid
+                          ? "text-forest/75 hover:text-olive"
+                          : "text-white/75 hover:text-white"
                       }`}
                     >
                       {item.label}
@@ -155,8 +161,12 @@ export function Header({
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`font-mono text-[11px] uppercase tracking-[0.2em] transition-colors ${
-                        active ? "text-olive" : navTone
+                      className={`font-mono text-[11px] uppercase tracking-[0.2em] whitespace-nowrap transition-colors ${
+                        active
+                          ? solid
+                            ? "text-olive font-semibold"
+                            : "text-white font-semibold"
+                          : navTone
                       }`}
                     >
                       {item.label}
@@ -174,8 +184,14 @@ export function Header({
                 onClick={() => setMoreOpen((value) => !value)}
                 aria-expanded={moreOpen}
                 aria-haspopup="true"
-                className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors ${
-                  moreOpen || solid ? "text-olive" : "text-white"
+                className={`flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] whitespace-nowrap transition-colors ${
+                  moreOpen
+                    ? solid
+                      ? "text-olive font-semibold"
+                      : "text-white font-semibold"
+                    : solid
+                    ? "text-forest/75 hover:text-olive"
+                    : "text-white/75 hover:text-white"
                 }`}
               >
                 More
@@ -209,7 +225,7 @@ export function Header({
             <LanguageSwitch tone={solid ? "solid" : "light"} />
             <Link
               href="/admission"
-              className={`btn px-5 py-3 text-[10px] ${
+              className={`btn shrink-0 whitespace-nowrap px-5 py-3 text-[10px] ${
                 solid
                   ? "border-olive bg-olive text-white hover:bg-forest"
                   : "border-white bg-white text-forest hover:bg-paper"
