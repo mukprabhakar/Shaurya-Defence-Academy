@@ -11,7 +11,6 @@ import {
   Youtube,
 } from "lucide-react";
 import { BrandLockup } from "@/components/ui/BrandMark";
-import { RegionalSeoDirectory } from "@/components/site/RegionalSeoDirectory";
 import type { ExamCategory } from "@/lib/exams";
 import { socialHref, type SiteSettings } from "@/lib/site";
 
@@ -185,8 +184,6 @@ export function Footer({
             </Link>
           </div>
         </div>
-
-        <RegionalSeoDirectory />
 
         <div className="mt-10 border-t border-white/12 pt-6">
           <p className="max-w-4xl text-[11.5px] leading-relaxed text-white/40">
