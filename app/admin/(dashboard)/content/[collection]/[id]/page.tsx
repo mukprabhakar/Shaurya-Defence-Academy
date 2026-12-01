@@ -77,6 +77,7 @@ export default async function ContentEditorPage({
                 key={field.name}
                 className={
                   field.type === "textarea" ||
+                  field.type === "richtext" ||
                   field.type === "lines" ||
                   field.type === "json" ||
                   field.type === "image" ||

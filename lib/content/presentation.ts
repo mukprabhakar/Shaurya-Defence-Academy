@@ -1,3 +1,5 @@
+import { stripArticleMarkup } from "@/lib/content/rich-article";
+
 /** Formatting helpers shared by the blog and news pages. */
 
 export function formatDate(value: string): string {
@@ -20,7 +22,7 @@ export function paragraphs(body: string): string[] {
 }
 
 export function readingMinutes(body: string): number {
-  const words = body.split(/\s+/).filter(Boolean).length;
+  const words = stripArticleMarkup(body).split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
 

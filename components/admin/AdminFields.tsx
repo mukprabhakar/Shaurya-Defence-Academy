@@ -1,4 +1,5 @@
 import type { Field } from "@/lib/admin/collections";
+import { RichArticleEditor } from "@/components/admin/RichArticleEditor";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-ink/15 bg-white px-3.5 text-[13.5px] text-ink outline-none transition-colors placeholder:text-ink/30 focus:border-olive";
@@ -51,7 +52,15 @@ export function AdminField({ field, value }: { field: Field; value: unknown }) {
         {field.required ? <span className="ml-1 text-olive">*</span> : null}
       </label>
 
-      {field.type === "textarea" ? (
+      {field.type === "richtext" ? (
+        <RichArticleEditor
+          id={id}
+          name={field.name}
+          defaultValue={asString(value)}
+          placeholder={field.placeholder}
+          describedBy={field.help ? `${id}-help` : undefined}
+        />
+      ) : field.type === "textarea" ? (
         <textarea
           id={id}
           name={field.name}

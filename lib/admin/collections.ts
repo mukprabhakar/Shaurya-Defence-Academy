@@ -3,6 +3,7 @@ import type { CollectionId } from "@/lib/content/types";
 export type FieldType =
   | "text"
   | "textarea"
+  | "richtext"
   | "number"
   | "checkbox"
   | "select"
@@ -286,9 +287,9 @@ export const collections: CollectionConfig[] = [
       {
         name: "body",
         label: "Article body",
-        type: "textarea",
+        type: "richtext",
         required: true,
-        help: "Separate paragraphs with a blank line.",
+        help: "Use the formatting toolbar, paste clean HTML (<h2>, <p>, <ul>, <table>, <blockquote>), or write Markdown. Use Split view or Live preview to check the layout before saving.",
       },
       {
         name: "author",

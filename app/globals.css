@@ -120,6 +120,119 @@
   .link-underline {
     @apply relative inline-flex items-center gap-2 text-sm font-medium text-forest transition-colors hover:text-olive;
   }
+
+  .article-prose {
+    @apply text-[15.5px] leading-[1.85] text-forest/80;
+  }
+
+  .article-prose > :first-child {
+    @apply mt-0;
+  }
+
+  .article-prose > p:first-child {
+    @apply text-[17px] leading-[1.7] text-forest;
+  }
+
+  .article-prose p {
+    @apply my-5;
+  }
+
+  .article-prose h2 {
+    @apply mt-10 mb-4 border-b border-forest/12 pb-2.5 font-display text-xl uppercase tracking-wide text-forest sm:text-2xl;
+  }
+
+  .article-prose h3 {
+    @apply mt-8 mb-3 font-display text-lg uppercase tracking-wide text-forest sm:text-xl;
+  }
+
+  .article-prose h4 {
+    @apply mt-6 mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-olive;
+  }
+
+  .article-prose strong,
+  .article-prose b {
+    @apply font-semibold text-forest;
+  }
+
+  .article-prose ul {
+    @apply my-5 list-disc space-y-2.5 pl-6 marker:text-olive;
+  }
+
+  .article-prose ol {
+    @apply my-5 list-decimal space-y-2.5 pl-6 marker:font-mono marker:text-xs marker:font-semibold marker:text-olive;
+  }
+
+  .article-prose li {
+    @apply leading-[1.8];
+  }
+
+  .article-prose blockquote {
+    @apply my-6 border-l-2 border-olive bg-white/80 px-5 py-4 text-[14.5px] leading-[1.75] text-forest/85;
+  }
+
+  .article-prose blockquote p {
+    @apply my-0;
+  }
+
+  .article-prose a {
+    @apply font-medium text-olive underline decoration-olive/40 underline-offset-4 transition-colors hover:text-forest hover:decoration-forest;
+  }
+
+  .article-prose hr {
+    @apply my-8 border-0 border-t border-forest/15;
+  }
+
+  .article-prose img {
+    @apply my-6 max-h-[460px] w-full border border-forest/12 bg-white object-cover;
+  }
+
+  .article-prose figure {
+    @apply my-6;
+  }
+
+  .article-prose figcaption {
+    @apply mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-steel;
+  }
+
+  .article-prose code {
+    @apply rounded bg-forest/8 px-1.5 py-0.5 font-mono text-[13px] text-forest;
+  }
+
+  .article-prose pre {
+    @apply my-6 overflow-x-auto border border-forest/15 bg-forest p-4 text-[13px] leading-relaxed text-paper;
+  }
+
+  .article-prose pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+
+  .article-prose .article-table-wrap {
+    @apply my-6 overflow-x-auto border border-forest/15 bg-white;
+  }
+
+  .article-prose table {
+    @apply w-full border-collapse text-left text-[14px];
+  }
+
+  .article-prose thead {
+    @apply bg-forest text-white;
+  }
+
+  .article-prose th {
+    @apply border-b border-forest/15 px-4 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.16em];
+  }
+
+  .article-prose td {
+    @apply border-b border-forest/10 px-4 py-3 align-top leading-relaxed text-forest/85;
+  }
+
+  .article-prose tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .article-prose tbody tr:nth-child(even) {
+    @apply bg-paper/60;
+  }
 }
 
 @layer utilities {

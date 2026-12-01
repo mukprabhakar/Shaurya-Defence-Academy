@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Timer } from "lucide-react";
+import { ArticleBody } from "@/components/blog/ArticleBody";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { byNewest, formatDate, paragraphs, readingMinutes } from "@/lib/content/presentation";
+import { byNewest, formatDate, readingMinutes } from "@/lib/content/presentation";
 import { published, readContent } from "@/lib/content/store";
 
 export const dynamic = "force-dynamic";
@@ -100,16 +101,7 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
 
       <section className="bg-paper py-14 lg:py-20">
         <div className="container-x max-w-3xl">
-          <article className="space-y-6">
-            {paragraphs(post.body).map((paragraph, index) => (
-              <p
-                key={index}
-                className="text-[15.5px] leading-[1.85] text-forest/80 first:text-[17px] first:leading-[1.7] first:text-forest"
-              >
-                {paragraph}
-              </p>
-            ))}
-          </article>
+          <ArticleBody body={post.body} />
 
           <div className="mt-12 border-t border-forest/12 pt-6">
             <p className="text-[12px] leading-relaxed text-steel/80">

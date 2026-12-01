@@ -132,7 +132,7 @@ export async function saveItemAction(formData: FormData) {
   }
 
   // Guard against oversized pasted content (the store is shared by every page).
-  const MAX_FIELD_LENGTH = 20_000;
+  const MAX_FIELD_LENGTH = 50_000;
   const tooLong = config.fields.find(
     (field) =>
       typeof values[field.name] === "string" &&
