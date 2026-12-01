@@ -315,7 +315,7 @@ export const collections: CollectionConfig[] = [
         name: "image",
         label: "Header image URL",
         type: "image",
-        help: "Optional. A path inside /public or an external https URL.",
+        help: "Optional. Upload an image directly (JPG, PNG, WebP, GIF, AVIF up to 5 MB), or paste a /images path or https:// URL.",
       },
       {
         name: "featured",

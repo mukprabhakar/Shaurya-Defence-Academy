@@ -1,4 +1,5 @@
 import type { Field } from "@/lib/admin/collections";
+import { ImageFieldInput } from "@/components/admin/ImageFieldInput";
 import { RichArticleEditor } from "@/components/admin/RichArticleEditor";
 
 const inputClass =
@@ -54,6 +55,14 @@ export function AdminField({ field, value }: { field: Field; value: unknown }) {
 
       {field.type === "richtext" ? (
         <RichArticleEditor
+          id={id}
+          name={field.name}
+          defaultValue={asString(value)}
+          placeholder={field.placeholder}
+          describedBy={field.help ? `${id}-help` : undefined}
+        />
+      ) : field.type === "image" ? (
+        <ImageFieldInput
           id={id}
           name={field.name}
           defaultValue={asString(value)}
@@ -126,18 +135,6 @@ export function AdminField({ field, value }: { field: Field; value: unknown }) {
           className={inputClass}
         />
       )}
-
-      {field.type === "image" && asString(value) ? (
-        <div className="mt-2 flex items-center gap-3 rounded-lg border border-ink/10 bg-paper p-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={asString(value)}
-            alt=""
-            className="h-12 w-20 border border-ink/10 bg-white object-cover"
-          />
-          <p className="truncate font-mono text-[10px] text-ink/40">{asString(value)}</p>
-        </div>
-      ) : null}
 
       {help}
     </div>

@@ -13,11 +13,13 @@ import {
   Link2,
   List,
   ListOrdered,
+  Loader2,
   Minus,
   Pilcrow,
   Quote,
   Sparkles,
   Table2,
+  Upload,
 } from "lucide-react";
 import { renderArticleHtml, stripArticleMarkup } from "@/lib/content/rich-article";
 
@@ -83,9 +85,12 @@ export function RichArticleEditor({
   const [imageUrl, setImageUrl] = useState("");
   const [imageAlt, setImageAlt] = useState("");
   const [imageCaption, setImageCaption] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState("");
   const [templateNotice, setTemplateNotice] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const inlineImageFileRef = useRef<HTMLInputElement>(null);
 
   const previewHtml = useMemo(() => renderArticleHtml(value), [value]);
   const stats = useMemo(() => {
@@ -152,6 +157,38 @@ export function RichArticleEditor({
     setPanel(null);
   };
 
+  const handleInlineImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setUploadError("");
+    setUploadingImage(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = (await response.json()) as {
+        ok?: boolean;
+        url?: string;
+        error?: string;
+      };
+      if (!response.ok || !data.ok || !data.url) {
+        setUploadError(data.error ?? "Upload failed.");
+        return;
+      }
+      setImageUrl(data.url);
+    } catch {
+      setUploadError("Network error while uploading image.");
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   const handleInsertImage = () => {
     const src = imageUrl.trim();
     if (!src) return;
@@ -164,6 +201,7 @@ export function RichArticleEditor({
     setImageUrl("");
     setImageAlt("");
     setImageCaption("");
+    setUploadError("");
     setPanel(null);
   };
 
@@ -404,42 +442,80 @@ export function RichArticleEditor({
 
           {/* Inline Image Builder */}
           {panel === "image" ? (
-            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-ink/12 bg-white p-2.5">
-              <input
-                type="text"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="Image URL (/images/... or https://...)"
-                className="h-8 min-w-[200px] flex-1 rounded border border-ink/15 px-2.5 text-[12.5px] outline-none focus:border-olive"
-              />
-              <input
-                type="text"
-                value={imageAlt}
-                onChange={(e) => setImageAlt(e.target.value)}
-                placeholder="Alt description"
-                className="h-8 min-w-[150px] flex-1 rounded border border-ink/15 px-2.5 text-[12.5px] outline-none focus:border-olive"
-              />
-              <input
-                type="text"
-                value={imageCaption}
-                onChange={(e) => setImageCaption(e.target.value)}
-                placeholder="Caption (optional)"
-                className="h-8 min-w-[150px] flex-1 rounded border border-ink/15 px-2.5 text-[12.5px] outline-none focus:border-olive"
-              />
-              <button
-                type="button"
-                onClick={handleInsertImage}
-                className="h-8 rounded bg-olive px-3 text-[12px] font-semibold text-white transition hover:bg-forest"
-              >
-                Insert image
-              </button>
-              <button
-                type="button"
-                onClick={() => setPanel(null)}
-                className="h-8 rounded border border-ink/15 px-2.5 text-[12px] text-ink/60 hover:text-ink"
-              >
-                Cancel
-              </button>
+            <div className="mt-2 space-y-2 rounded-lg border border-ink/12 bg-white p-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={imageUrl}
+                  onChange={(e) => {
+                    setImageUrl(e.target.value);
+                    if (uploadError) setUploadError("");
+                  }}
+                  placeholder="Image URL (/images/... or upload)"
+                  className="h-8 min-w-[200px] flex-1 rounded border border-ink/15 px-2.5 text-[12.5px] outline-none focus:border-olive"
+                />
+                <input
+                  ref={inlineImageFileRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                  onChange={handleInlineImageUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={uploadingImage}
+                  onClick={() => inlineImageFileRef.current?.click()}
+                  className="inline-flex h-8 items-center gap-1.5 rounded border border-olive/35 bg-olive/10 px-3 text-[12px] font-semibold text-olive transition hover:bg-olive hover:text-white disabled:opacity-60"
+                >
+                  {uploadingImage ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      Uploading…
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      Upload
+                    </>
+                  )}
+                </button>
+                <input
+                  type="text"
+                  value={imageAlt}
+                  onChange={(e) => setImageAlt(e.target.value)}
+                  placeholder="Alt description"
+                  className="h-8 min-w-[140px] flex-1 rounded border border-ink/15 px-2.5 text-[12.5px] outline-none focus:border-olive"
+                />
+                <input
+                  type="text"
+                  value={imageCaption}
+                  onChange={(e) => setImageCaption(e.target.value)}
+                  placeholder="Caption (optional)"
+                  className="h-8 min-w-[140px] flex-1 rounded border border-ink/15 px-2.5 text-[12.5px] outline-none focus:border-olive"
+                />
+                <button
+                  type="button"
+                  onClick={handleInsertImage}
+                  className="h-8 rounded bg-olive px-3 text-[12px] font-semibold text-white transition hover:bg-forest"
+                >
+                  Insert image
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPanel(null);
+                    setUploadError("");
+                  }}
+                  className="h-8 rounded border border-ink/15 px-2.5 text-[12px] text-ink/60 hover:text-ink"
+                >
+                  Cancel
+                </button>
+              </div>
+              {uploadError ? (
+                <p className="text-[11.5px] font-medium text-red-700" role="alert">
+                  {uploadError}
+                </p>
+              ) : null}
             </div>
           ) : null}
         </div>

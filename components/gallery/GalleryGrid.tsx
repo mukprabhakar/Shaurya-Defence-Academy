@@ -97,7 +97,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 priority={index < 3}
-                unoptimized={item.image.endsWith(".svg")}
+                unoptimized={item.image.endsWith(".svg") || item.image.startsWith("/api/")}
                 className="h-full w-full object-cover transition-transform duration-700 ease-tactical group-hover:scale-[1.04]"
               />
             </div>
@@ -165,7 +165,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 width={1200}
                 height={800}
                 priority
-                unoptimized={active.image.endsWith(".svg")}
+                unoptimized={active.image.endsWith(".svg") || active.image.startsWith("/api/")}
                 className="mx-auto max-h-[70vh] w-auto max-w-full border border-white/15 object-contain"
               />
               <figcaption className="mx-auto mt-4 max-w-2xl text-center">

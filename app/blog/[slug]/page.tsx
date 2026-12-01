@@ -92,7 +92,7 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
               width={1200}
               height={500}
               priority
-              unoptimized={post.image.endsWith(".svg")}
+              unoptimized={post.image.endsWith(".svg") || post.image.startsWith("/api/")}
               className="max-h-[420px] w-full border border-forest/12 object-cover"
             />
           </div>

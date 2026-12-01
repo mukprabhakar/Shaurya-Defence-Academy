@@ -58,7 +58,7 @@ function MemberCard({ member, index }: { member: TeamMember; index: number }) {
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             priority={index < 3}
-            unoptimized={member.photo.endsWith(".svg")}
+            unoptimized={member.photo.endsWith(".svg") || member.photo.startsWith("/api/")}
             className="h-full w-full object-cover transition-transform duration-700 ease-tactical group-hover:scale-[1.03]"
           />
         ) : (
