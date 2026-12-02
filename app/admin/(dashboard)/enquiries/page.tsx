@@ -1,4 +1,4 @@
-import { Inbox, Mail, Phone, Trash2 } from "lucide-react";
+import { Inbox, Mail, MessageCircle, Phone, Trash2 } from "lucide-react";
 import {
   deleteEnquiryAction,
   updateEnquiryAction,
@@ -7,6 +7,7 @@ import { EmptyState, Flash, PageHeader, Panel, StatCard } from "@/components/adm
 import { requireEnquiryAccess } from "@/lib/admin/auth";
 import { listEnquiries } from "@/lib/content/store";
 import type { Enquiry } from "@/lib/content/types";
+import { whatsappChatHref } from "@/lib/whatsapp/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -149,6 +150,17 @@ export default async function EnquiriesPage({
                   <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                   {enquiry.mobile}
                 </a>
+                {whatsappChatHref(enquiry.mobile, enquiry.studentName, enquiry.exam) ? (
+                  <a
+                    href={whatsappChatHref(enquiry.mobile, enquiry.studentName, enquiry.exam)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-olive/30 bg-olive/[0.08] px-3 py-1 text-[11.5px] font-semibold text-olive transition hover:bg-olive hover:text-white"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    WhatsApp
+                  </a>
+                ) : null}
                 <form
                   action={deleteEnquiryAction}
                   className="ml-auto flex items-center"

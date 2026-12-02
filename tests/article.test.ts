@@ -58,14 +58,17 @@ test("renders authored HTML cleanly and wraps tables for responsive scroll", () 
 test("sanitizeArticleHtml strips scripts, event handlers, and unsafe URLs", () => {
   const dirty = `
     <h2>Safe Heading</h2>
-    <script>alert("xss")</script>
-    <p onclick="alert(1)">Hello <img src="javascript:alert(1)" onerror="alert(2)" /> world</p>
+    <script>alert("xss")</script >
+    <scr<!-- -->ipt>alert("comment-bypass")</scr<!-- -->ipt>
+    <p onclick="alert(1)">Hello <img src="javascript:alert(1)" onerror="alert(2)" /> <img src="//evil.example/x.png" /> world</p>
     <a href="javascript:alert(3)">Bad link</a>
     <iframe src="https://evil.example"></iframe>
   `;
 
   const clean = sanitizeArticleHtml(dirty);
   assert.equal(clean.includes("<script"), false);
+  assert.equal(clean.includes("comment-bypass"), false);
+  assert.equal(clean.includes("evil.example"), false);
   assert.equal(clean.includes("onclick"), false);
   assert.equal(clean.includes("onerror"), false);
   assert.equal(clean.includes("javascript:"), false);

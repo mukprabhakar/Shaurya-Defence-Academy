@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/admin/auth";
+import { getClientIp, getRateLimitHeaders, uploadLimiter } from "@/lib/rate-limit";
 import {
   buildSafeUploadFilename,
   detectImageType,
@@ -13,12 +14,47 @@ import {
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+function isSameOriginRequest(request: Request): boolean {
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite === "cross-site") return false;
+
+  const origin = request.headers.get("origin");
+  if (origin) {
+    const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+    if (!host) return false;
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (originHost !== host.split(",")[0].trim().toLowerCase()) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json(
+      { ok: false, error: "Cross-site upload requests are not permitted." },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const ip = getClientIp(request.headers);
+  const limitResult = uploadLimiter.limit(ip);
+  const rateHeaders = getRateLimitHeaders(limitResult);
+  if (!limitResult.success) {
+    return NextResponse.json(
+      { ok: false, error: "Too many uploads. Please wait a few minutes and try again." },
+      { status: 429, headers: { "Cache-Control": "no-store", ...rateHeaders } },
+    );
+  }
+
   const user = getSession();
   if (!user) {
     return NextResponse.json(
       { ok: false, error: "Sign in to upload images." },
-      { status: 401, headers: { "Cache-Control": "no-store" } },
+      { status: 401, headers: { "Cache-Control": "no-store", ...rateHeaders } },
     );
   }
 

@@ -150,7 +150,9 @@ export function isValidImagePath(path: unknown): boolean {
   if (typeof path !== "string") return false;
   const trimmed = path.trim();
   if (!trimmed) return true; // Optional image field
-  if (trimmed.startsWith("/")) return true;
+  if (trimmed.startsWith("/")) {
+    return !trimmed.startsWith("//") && !trimmed.startsWith("/\\");
+  }
   return isValidHttpUrl(trimmed) && trimmed.startsWith("https://");
 }
 

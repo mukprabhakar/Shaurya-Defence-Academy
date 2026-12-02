@@ -185,11 +185,18 @@ export function RichArticleEditor({
     });
   };
 
+  const escapeAttrValue = (val: string) =>
+    val.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  const escapeTextValue = (val: string) =>
+    val.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
   const handleInsertLink = () => {
     const url = linkUrl.trim();
     if (!url || url === "https://") return;
+    if (!/^(?:\/(?!\/)|#|https?:\/\/|mailto:|tel:)/i.test(url)) return;
     const label = linkText.trim() || url;
-    insertSnippet(`<a href="${url}">`, "</a>", label);
+    insertSnippet(`<a href="${escapeAttrValue(url)}">`, "</a>", escapeTextValue(label));
     setLinkText("");
     setLinkUrl("https://");
     setPanel(null);
@@ -230,11 +237,16 @@ export function RichArticleEditor({
   const handleInsertImage = () => {
     const src = imageUrl.trim();
     if (!src) return;
-    const alt = imageAlt.trim() || "Academy training visual";
-    const caption = imageCaption.trim();
+    if (!/^(?:\/(?!\/)|https?:\/\/)/i.test(src)) {
+      setUploadError("Image URL must start with / or https://");
+      return;
+    }
+    const alt = escapeAttrValue(imageAlt.trim() || "Academy training visual");
+    const caption = escapeTextValue(imageCaption.trim());
+    const safeSrc = escapeAttrValue(src);
     const block = caption
-      ? `<figure>\n  <img src="${src}" alt="${alt}" />\n  <figcaption>${caption}</figcaption>\n</figure>`
-      : `<img src="${src}" alt="${alt}" />`;
+      ? `<figure>\n  <img src="${safeSrc}" alt="${alt}" />\n  <figcaption>${caption}</figcaption>\n</figure>`
+      : `<img src="${safeSrc}" alt="${alt}" />`;
     insertBlock(block);
     setImageUrl("");
     setImageAlt("");

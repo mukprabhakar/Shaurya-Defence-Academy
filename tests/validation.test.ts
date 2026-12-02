@@ -130,6 +130,8 @@ test("isValidImagePath restricts to local paths or secure https URLs", () => {
   assert.equal(isValidImagePath(""), true); // optional field
 
   assert.equal(isValidImagePath("http://insecure.example.com/pic.jpg"), false);
+  assert.equal(isValidImagePath("//evil.example.com/pic.jpg"), false);
+  assert.equal(isValidImagePath("/\\evil.example.com/pic.jpg"), false);
   assert.equal(isValidImagePath("javascript:alert(document.cookie)"), false);
   assert.equal(isValidImagePath("data:image/svg+xml,..."), false);
 });

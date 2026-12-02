@@ -13,7 +13,7 @@ const ANY_BLOCK_HTML_RE =
   /<(?:h[1-6]|p|ul|ol|blockquote|table|div|section|article|figure|hr|pre)\b/i;
 
 const DANGEROUS_CONTAINER_RE =
-  /<(script|style|noscript|iframe|object|embed|svg|math|form|textarea|select|button)\b[^>]*>[\s\S]*?<\/\1>/gi;
+  /<(script|style|noscript|iframe|object|embed|svg|math|form|textarea|select|button)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
 
 const SELF_CLOSING_DANGEROUS_RE =
   /<(?:script|style|iframe|object|embed|svg|math|form|input|meta|link|base)\b[^>]*\/?>/gi;
@@ -89,14 +89,16 @@ function decodeBasicEntities(value: string): string {
 function isSafeHref(raw: string): boolean {
   const value = decodeBasicEntities(raw).replace(/[\u0000-\u0020]+/g, "");
   if (!value) return false;
-  if (value.startsWith("/") || value.startsWith("#")) return !value.startsWith("//");
+  if (value.startsWith("/") || value.startsWith("#")) {
+    return !value.startsWith("//") && !value.startsWith("/\\");
+  }
   return /^(?:https?:|mailto:|tel:)/i.test(value);
 }
 
 function isSafeImageSrc(raw: string): boolean {
   const value = decodeBasicEntities(raw).replace(/[\u0000-\u0020]+/g, "");
   if (!value) return false;
-  if (value.startsWith("/")) return !value.startsWith("//");
+  if (value.startsWith("/")) return !value.startsWith("//") && !value.startsWith("/\\");
   return /^https?:\/\//i.test(value);
 }
 
@@ -205,7 +207,8 @@ function renderInlineMarkdown(text: string): string {
   const tokens: string[] = [];
   const placeholder = (index: number) => `\u0000TAG${index}\u0000`;
 
-  const withPlaceholders = text.replace(
+  const cleanText = text.replace(/\u0000/g, "");
+  const withPlaceholders = cleanText.replace(
     /<\/?(?:strong|b|em|i|u|s|mark|small|sub|sup|code|br|a|img|span)\b[^>]*>/gi,
     (match) => {
       const idx = tokens.length;

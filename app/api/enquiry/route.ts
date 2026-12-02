@@ -1,7 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { addEnquiry } from "@/lib/content/store";
-import { notifyNewEnquiry } from "@/lib/email/notify";
+import { notifyNewEnquiry, sendEnquiryConfirmationToStudent } from "@/lib/email/notify";
+import { notifyWhatsAppLead } from "@/lib/whatsapp/notify";
 import { enquiryLimiter, getClientIp, getRateLimitHeaders } from "@/lib/rate-limit";
 import {
   isValidEmail,
@@ -142,21 +143,41 @@ export async function POST(request: Request) {
     stored = false;
   }
 
-  // The academy is emailed a copy so a new enquiry is seen without opening the
-  // admin panel. A mail failure never blocks the submission: the inbox record
-  // above is the source of truth.
-  const emailed = stored
-    ? await notifyNewEnquiry({
-        studentName,
-        email,
-        mobile: normalizedMobile!,
-        dob,
-        qualification,
-        exam,
-        program,
-        message,
-      })
-    : "skipped";
+  // The academy and student are emailed (via SMTP) and academy WhatsApp is notified
+  // in parallel. A delivery failure never blocks the stored inbox record.
+  const [emailed, studentEmailed, whatsapp] = stored
+    ? await Promise.all([
+        notifyNewEnquiry({
+          studentName,
+          email,
+          mobile: normalizedMobile!,
+          dob,
+          qualification,
+          exam,
+          program,
+          message,
+        }),
+        sendEnquiryConfirmationToStudent({
+          studentName,
+          email,
+          mobile: normalizedMobile!,
+          qualification,
+          exam,
+          program,
+        }),
+        notifyWhatsAppLead({
+          kind: "enquiry",
+          studentName,
+          email,
+          mobile: normalizedMobile!,
+          dob,
+          qualification,
+          exam,
+          program,
+          message,
+        }),
+      ])
+    : (["skipped", "skipped", "skipped"] as const);
 
   const webhook = process.env.ENQUIRY_WEBHOOK_URL;
 
@@ -172,7 +193,14 @@ export async function POST(request: Request) {
       );
     }
     return NextResponse.json(
-      { ok: true, delivered: false, stored: true, emailed: emailed === "sent" },
+      {
+        ok: true,
+        delivered: false,
+        stored: true,
+        emailed: emailed === "sent",
+        studentEmailed: studentEmailed === "sent",
+        whatsapp: whatsapp === "sent",
+      },
       { headers: rateHeaders },
     );
   }

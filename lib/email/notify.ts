@@ -1,5 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
+import { site } from "@/lib/site";
+import { isValidEmail } from "@/lib/validation";
 
 /**
  * Internal notification email.
@@ -62,10 +64,10 @@ function transportConfigured() {
 
 let warned = false;
 
-async function deliver(mail: Outgoing): Promise<NotificationResult> {
-  const to = notificationRecipients();
+async function deliver(mail: Outgoing, explicitRecipients?: string[]): Promise<NotificationResult> {
+  const to = explicitRecipients ?? notificationRecipients();
   if (!to.length || !transportConfigured()) {
-    if (!warned) {
+    if (!explicitRecipients && !warned) {
       warned = true;
       console.info(
         "Enquiry email notifications are not configured. Set SMTP_HOST + SMTP_USER + SMTP_PASS (or RESEND_API_KEY) and ENQUIRY_NOTIFY_EMAIL to turn them on. Enquiries are still saved in the admin inbox.",
@@ -248,4 +250,80 @@ export async function notifyNewAdmission(input: {
     text: plainText(entries, footnote),
     html: layout("New admission form", "A candidate submitted the student admission & pre-medical form.", rows(entries), footnote),
   });
+}
+
+/** Acknowledgement email sent directly to the student after submitting /admission enquiry. */
+export async function sendEnquiryConfirmationToStudent(input: {
+  studentName: string;
+  email: string;
+  mobile: string;
+  qualification: string;
+  exam: string;
+  program: string;
+}): Promise<NotificationResult> {
+  if (!isValidEmail(input.email)) return "skipped";
+
+  const replyAddress = notificationRecipients()[0] || site.email;
+  const entries: Array<[string, string]> = [
+    ["Student", input.studentName],
+    ["Mobile", input.mobile],
+    ["Qualification", input.qualification],
+    ["Target examination", input.exam],
+    ["Preferred program", input.program],
+    ["Admissions phone", `${site.phone} / ${site.landline}`],
+    ["Admissions email", site.email],
+  ];
+
+  const intro = `Dear ${input.studentName}, thank you for contacting ${site.name}. We have received your admission enquiry. Our admissions office will review your target entry and reach out with batch timings, preliminary screening details, and required documents.`;
+  const footnote =
+    "Note: Submitting an enquiry is not an offer of admission. Always verify age, qualification, and physical standards against the latest official recruitment notification.";
+
+  return deliver(
+    {
+      subject: `Enquiry received — ${site.name} (${input.exam})`,
+      replyTo: replyAddress,
+      text: `${intro}\n\n${plainText(entries, footnote)}`,
+      html: layout("Enquiry confirmation", intro, rows(entries), footnote),
+    },
+    [input.email.trim()],
+  );
+}
+
+/** Acknowledgement email sent directly to the student after submitting /admission-form. */
+export async function sendAdmissionConfirmationToStudent(input: {
+  fullName: string;
+  email: string;
+  mobile: string;
+  targetForce: string;
+  targetEntry: string;
+  programTrack: string;
+  reference: string;
+}): Promise<NotificationResult> {
+  if (!isValidEmail(input.email)) return "skipped";
+
+  const replyAddress = notificationRecipients()[0] || site.email;
+  const entries: Array<[string, string]> = [
+    ["Reference ID", input.reference],
+    ["Candidate", input.fullName],
+    ["Mobile", input.mobile],
+    ["Target force", input.targetForce],
+    ["Entry level", input.targetEntry],
+    ["Program track", input.programTrack],
+    ["Admissions phone", `${site.phone} / ${site.landline}`],
+    ["Admissions email", site.email],
+  ];
+
+  const intro = `Dear ${input.fullName}, your student admission and pre-medical application (${input.reference}) has been recorded with ${site.name}. Please keep this reference number for document verification and preliminary physical screening at the academy.`;
+  const footnote =
+    "Please carry original academic marksheets, photo ID, and photographs at reporting. Preliminary screening at the academy is guidance only and not an official medical certification.";
+
+  return deliver(
+    {
+      subject: `Application received (${input.reference}) — ${site.name}`,
+      replyTo: replyAddress,
+      text: `${intro}\n\n${plainText(entries, footnote)}`,
+      html: layout("Application confirmation", intro, rows(entries), footnote),
+    },
+    [input.email.trim()],
+  );
 }

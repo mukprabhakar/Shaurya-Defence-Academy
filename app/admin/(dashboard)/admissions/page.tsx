@@ -1,9 +1,10 @@
-import { FileCheck2, Mail, Phone, Trash2 } from "lucide-react";
+import { FileCheck2, Mail, MessageCircle, Phone, Trash2 } from "lucide-react";
 import { deleteAdmissionAction, updateAdmissionStatusAction } from "@/app/admin/actions";
 import { EmptyState, Flash, PageHeader, Panel, StatCard } from "@/components/admin/AdminUI";
 import { requireEnquiryAccess } from "@/lib/admin/auth";
 import { listAdmissionApplications } from "@/lib/content/store";
 import { ADMISSION_FIELD_LABELS } from "@/lib/admission-form";
+import { whatsappChatHref } from "@/lib/whatsapp/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -211,6 +212,21 @@ export default async function AdmissionsPage({
                     <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                     Call candidate
                   </a>
+                  {whatsappChatHref(application.mobile, application.fullName, application.targetEntry) ? (
+                    <a
+                      href={whatsappChatHref(
+                        application.mobile,
+                        application.fullName,
+                        application.targetEntry,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-olive/30 bg-olive/[0.08] px-3 py-1 text-[11.5px] font-semibold text-olive transition hover:bg-olive hover:text-white"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      WhatsApp candidate
+                    </a>
+                  ) : null}
                 </div>
 
                 {submitted.length ? (

@@ -2,7 +2,8 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { ADMISSION_FIELDS, REQUIRED_ADMISSION_FIELDS } from "@/lib/admission-form";
 import { addAdmissionApplication } from "@/lib/content/store";
-import { notifyNewAdmission } from "@/lib/email/notify";
+import { notifyNewAdmission, sendAdmissionConfirmationToStudent } from "@/lib/email/notify";
+import { notifyWhatsAppLead } from "@/lib/whatsapp/notify";
 import { admissionLimiter, getClientIp, getRateLimitHeaders } from "@/lib/rate-limit";
 import {
   isValidAadhaar,
@@ -168,23 +169,46 @@ export async function POST(request: Request) {
 
     const reference = id.slice(0, 8).toUpperCase();
 
-    // Best-effort notification: the stored record is the source of truth.
-    const emailed = await notifyNewAdmission({
-      fullName: data.fullName,
-      email,
-      mobile: data.mobile,
-      targetForce: data.targetForce,
-      targetEntry: data.targetEntry,
-      programTrack: data.programTrack,
-      reference,
-      data,
-    });
+    // Best-effort notifications (academy SMTP + student confirmation + WhatsApp): the stored record is the source of truth.
+    const [emailed, studentEmailed, whatsapp] = await Promise.all([
+      notifyNewAdmission({
+        fullName: data.fullName,
+        email,
+        mobile: data.mobile,
+        targetForce: data.targetForce,
+        targetEntry: data.targetEntry,
+        programTrack: data.programTrack,
+        reference,
+        data,
+      }),
+      sendAdmissionConfirmationToStudent({
+        fullName: data.fullName,
+        email,
+        mobile: data.mobile,
+        targetForce: data.targetForce,
+        targetEntry: data.targetEntry,
+        programTrack: data.programTrack,
+        reference,
+      }),
+      notifyWhatsAppLead({
+        kind: "admission",
+        reference,
+        fullName: data.fullName,
+        email,
+        mobile: data.mobile,
+        targetForce: data.targetForce,
+        targetEntry: data.targetEntry,
+        programTrack: data.programTrack,
+      }),
+    ]);
 
     return NextResponse.json(
       {
         ok: true,
         reference,
         emailed: emailed === "sent",
+        studentEmailed: studentEmailed === "sent",
+        whatsapp: whatsapp === "sent",
       },
       { headers: rateHeaders },
     );

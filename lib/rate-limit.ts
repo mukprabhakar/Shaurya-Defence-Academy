@@ -241,3 +241,10 @@ export const globalApiLimiter = createRateLimiter({
   windowMs: 60 * 1000,
   maxRequests: 60,
 });
+
+/** Admin image upload endpoint: 20 uploads per 10 minutes per IP */
+export const uploadLimiter = createRateLimiter({
+  name: "upload",
+  windowMs: 10 * 60 * 1000,
+  maxRequests: 20,
+});

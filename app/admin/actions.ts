@@ -300,6 +300,30 @@ export async function saveSettingsAction(formData: FormData) {
     redirect(`/admin/settings?error=${encodeURIComponent("Site URL must be a valid http:// or https:// address")}`);
   }
 
+  if (values.announcementHref) {
+    const href = String(values.announcementHref).trim();
+    const isSafeLocal = href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/\\");
+    if (!isSafeLocal && !isValidHttpUrl(href)) {
+      redirect(
+        `/admin/settings?error=${encodeURIComponent(
+          "Announcement link must start with / or https://",
+        )}`,
+      );
+    }
+  }
+
+  const MAX_SETTINGS_LENGTH = 10_000;
+  const tooLongSetting = settingFields.find(
+    (field) =>
+      typeof values[field.name] === "string" &&
+      (values[field.name] as string).length > MAX_SETTINGS_LENGTH,
+  );
+  if (tooLongSetting) {
+    redirect(
+      `/admin/settings?error=${encodeURIComponent(`${tooLongSetting.label} is too long`)}`,
+    );
+  }
+
   const socialFields = [
     "socialFacebook",
     "socialLinkedin",
