@@ -1,4 +1,7 @@
 import type { Enquiry, EnquiryStatus } from "@/lib/content/types";
+import { csvCell, toCsv } from "./csv";
+
+export { csvCell };
 
 export type EnquiryStatusFilter = "ALL" | EnquiryStatus;
 export type EnquirySortOrder = "newest" | "oldest" | "name";
@@ -87,20 +90,6 @@ export function filterEnquiries(items: Enquiry[], params: EnquiryFilterParams): 
   });
 }
 
-/** Escapes a single CSV cell and neutralises Excel/Sheets formula injection. */
-export function csvCell(value: unknown): string {
-  let text = value === null || value === undefined ? "" : String(value);
-  text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-  // Prevent CSV formula injection (=cmd, +123, -123, @SUM, leading tab/CR)
-  if (/^[=+\-@\t\r]/.test(text)) {
-    text = `'${text}`;
-  }
-  if (/[",\n]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`;
-  }
-  return text;
-}
-
 const CSV_HEADERS = [
   "ID",
   "Submitted At",
@@ -119,29 +108,24 @@ const CSV_HEADERS = [
 
 /** Builds an Excel-compatible UTF-8 CSV (with BOM) from filtered enquiries. */
 export function buildEnquiriesCsv(items: Enquiry[]): string {
-  const rows = [
-    CSV_HEADERS.map(csvCell).join(","),
-    ...items.map((item) =>
-      [
-        item.id,
-        item.createdAt,
-        item.status,
-        item.studentName,
-        item.email,
-        item.mobile,
-        item.dob,
-        item.qualification,
-        item.exam,
-        item.program,
-        item.message,
-        item.consent ? "Yes" : "No",
-        item.consentAt ?? "",
-      ]
-        .map(csvCell)
-        .join(","),
-    ),
-  ];
-  return `\uFEFF${rows.join("\r\n")}\r\n`;
+  return toCsv(
+    CSV_HEADERS,
+    items.map((item) => [
+      item.id,
+      item.createdAt,
+      item.status,
+      item.studentName,
+      item.email,
+      item.mobile,
+      item.dob,
+      item.qualification,
+      item.exam,
+      item.program,
+      item.message,
+      item.consent ? "Yes" : "No",
+      item.consentAt ?? "",
+    ]),
+  );
 }
 
 /** Builds a structured JSON export from filtered enquiries. */

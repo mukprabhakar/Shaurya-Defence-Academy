@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { deleteEnquiryAction, updateEnquiryAction } from "@/app/admin/actions";
 import { EmptyState, Panel } from "@/components/admin/AdminUI";
+import { formatAdminDateIST } from "@/lib/admin/csv";
 import {
   buildExportQuery,
   filterEnquiries,
@@ -26,35 +27,13 @@ import {
   type EnquiryStatusFilter,
 } from "@/lib/admin/enquiry-tools";
 import type { Enquiry } from "@/lib/content/types";
+import { whatsappChatHref } from "@/lib/whatsapp/notify";
 
 const statusTone: Record<Enquiry["status"], string> = {
   NEW: "border-olive/30 bg-olive/[0.08] text-olive",
   CONTACTED: "border-ink/20 bg-paper text-ink/60",
   CLOSED: "border-ink/10 bg-paper text-ink/35",
 };
-
-const dateFormat = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
-
-function buildWhatsAppHref(mobile: string, studentName: string, exam: string): string {
-  const digits = mobile.replace(/[^\d]/g, "");
-  let clean = digits;
-  if (digits.length === 10 && /^[6-9]/.test(digits)) clean = `91${digits}`;
-  else if (digits.length === 11 && digits.startsWith("0")) clean = `91${digits.slice(1)}`;
-  if (clean.length < 10 || clean.length > 15) return "";
-  const msg = `Namaste ${studentName}, thank you for your enquiry regarding ${exam} at Aharada Defence Academy. Let us know a good time to connect for counselling.`;
-  return `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`;
-}
 
 export function EnquiriesClient({ enquiries }: { enquiries: Enquiry[] }) {
   const [q, setQ] = useState("");
@@ -421,7 +400,7 @@ export function EnquiriesClient({ enquiries }: { enquiries: Enquiry[] }) {
               </thead>
               <tbody className="divide-y divide-ink/[0.07]">
                 {filtered.map((enquiry) => {
-                  const waHref = buildWhatsAppHref(
+                  const waHref = whatsappChatHref(
                     enquiry.mobile,
                     enquiry.studentName,
                     enquiry.exam,
@@ -461,7 +440,7 @@ export function EnquiriesClient({ enquiries }: { enquiries: Enquiry[] }) {
                         <p className="mt-0.5 text-[11px] text-ink/50">{enquiry.program}</p>
                       </td>
                       <td className="whitespace-nowrap px-3.5 py-3 font-mono text-[10.5px] text-ink/50">
-                        {dateFormat(enquiry.createdAt)}
+                        {formatAdminDateIST(enquiry.createdAt)}
                       </td>
                       <td className="whitespace-nowrap px-3.5 py-3 text-right print:hidden">
                         <div className="flex items-center justify-end gap-1.5">
@@ -528,7 +507,7 @@ export function EnquiriesClient({ enquiries }: { enquiries: Enquiry[] }) {
       ) : (
         <div className="space-y-3">
           {filtered.map((enquiry) => {
-            const waHref = buildWhatsAppHref(
+            const waHref = whatsappChatHref(
               enquiry.mobile,
               enquiry.studentName,
               enquiry.exam,
@@ -548,10 +527,10 @@ export function EnquiriesClient({ enquiries }: { enquiries: Enquiry[] }) {
                       </span>
                     </div>
                     <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/35">
-                      {dateFormat(enquiry.createdAt)}
+                      {formatAdminDateIST(enquiry.createdAt)}
                       {" · "}
                       {enquiry.consent
-                        ? `Consent recorded${enquiry.consentAt ? ` ${dateFormat(enquiry.consentAt)}` : ""}`
+                        ? `Consent recorded${enquiry.consentAt ? ` ${formatAdminDateIST(enquiry.consentAt)}` : ""}`
                         : "Consent not recorded"}
                     </p>
                   </div>
