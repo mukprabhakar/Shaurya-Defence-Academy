@@ -84,6 +84,54 @@ export function formatWhatsAppLeadText(lead: WhatsAppLeadInput): string {
   ].join("\n");
 }
 
+/** Builds a clean JSON payload compatible with Formspree, Make, n8n, and Pabbly webhooks. */
+export function buildWhatsAppWebhookPayload(lead: WhatsAppLeadInput) {
+  const text = formatWhatsAppLeadText(lead);
+  const base = {
+    source: "aharada-defence-academy",
+    receivedAt: new Date().toISOString(),
+    leadType: lead.kind,
+    _subject:
+      lead.kind === "enquiry"
+        ? `WhatsApp Alert: New Enquiry — ${lead.studentName} (${lead.exam})`
+        : `WhatsApp Alert: Admission Form (#${lead.reference}) — ${lead.fullName}`,
+    whatsappLink: whatsappChatHref(
+      lead.mobile,
+      lead.kind === "enquiry" ? lead.studentName : lead.fullName,
+      lead.kind === "enquiry" ? lead.exam : lead.targetEntry,
+    ),
+    text,
+    message: text,
+  };
+
+  if (lead.kind === "enquiry") {
+    return {
+      ...base,
+      name: lead.studentName,
+      mobile: lead.mobile,
+      email: lead.email,
+      dob: lead.dob,
+      qualification: lead.qualification,
+      exam: lead.exam,
+      program: lead.program,
+      candidateNote: lead.message ?? "",
+      lead,
+    };
+  }
+
+  return {
+    ...base,
+    reference: lead.reference,
+    name: lead.fullName,
+    mobile: lead.mobile,
+    email: lead.email,
+    targetForce: lead.targetForce,
+    targetEntry: lead.targetEntry,
+    programTrack: lead.programTrack,
+    lead,
+  };
+}
+
 export async function notifyWhatsAppLead(lead: WhatsAppLeadInput): Promise<WhatsAppResult> {
   const phone = clean(process.env.WHATSAPP_CALLMEBOT_PHONE).replace(/[^\d]/g, "");
   const apiKey = clean(process.env.WHATSAPP_CALLMEBOT_APIKEY);
@@ -116,14 +164,11 @@ export async function notifyWhatsAppLead(lead: WhatsAppLeadInput): Promise<Whats
     attempts.push(
       fetch(webhookUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source: "aharada-defence-academy",
-          receivedAt: new Date().toISOString(),
-          leadType: lead.kind,
-          text,
-          lead,
-        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(buildWhatsAppWebhookPayload(lead)),
         signal: AbortSignal.timeout(8_000),
       })
         .then((res) => res.ok)

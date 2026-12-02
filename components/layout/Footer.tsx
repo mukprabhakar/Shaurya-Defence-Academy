@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { BrandLockup } from "@/components/ui/BrandMark";
 import type { ExamCategory } from "@/lib/exams";
-import { socialHref, type SiteSettings } from "@/lib/site";
+import { campusLocation, socialHref, type SiteSettings } from "@/lib/site";
 
 /** Footer social profiles, hidden when the academy has not published a URL. */
 function SocialRow({ settings }: { settings: SiteSettings }) {
@@ -49,6 +49,7 @@ function SocialRow({ settings }: { settings: SiteSettings }) {
 const academyLinks = [
   { label: "About the Academy", href: "/about" },
   { label: "Our Team", href: "/team" },
+  { label: "Advisory Committee", href: "/advisory-committee" },
   { label: "Training Programs", href: "/programs" },
   { label: "Physical Training", href: "/physical-training" },
   { label: "Examination Directory", href: "/exams" },
@@ -167,6 +168,15 @@ export function Footer({
                       {line}
                     </span>
                   ))}
+                  <a
+                    href={campusLocation.mapSearchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-olive transition-colors hover:text-white"
+                  >
+                    {campusLocation.dms} · Google Maps
+                    <ArrowUpRight size={12} aria-hidden="true" />
+                  </a>
                 </span>
               </li>
             </ul>

@@ -6,6 +6,7 @@ import { ExamFamilies } from "@/components/home/ExamFamilies";
 import { ProgramTracks } from "@/components/home/ProgramTracks";
 import { WhyChoose } from "@/components/home/WhyChoose";
 import { Achievements, Batches, Testimonials } from "@/components/home/ProofSections";
+import { AdvisoryBoard } from "@/components/home/AdvisoryBoard";
 import { FaqSection } from "@/components/home/FaqSection";
 import { EnquiryCta } from "@/components/home/EnquiryCta";
 import { published, readContent } from "@/lib/content/store";
@@ -60,6 +61,7 @@ export default async function HomePage() {
       <ProgramTracks />
       <WhyChoose />
       <Achievements />
+      <AdvisoryBoard />
       <Testimonials />
       <Batches />
       <FaqSection />

@@ -4,7 +4,7 @@
  */
 
 import type { Metadata } from "next";
-import { site, type SiteSettings } from "@/lib/site";
+import { campusLocation, site, type SiteSettings } from "@/lib/site";
 
 export const SITE_NAME = site.name;
 
@@ -187,7 +187,6 @@ function parsePostalAddress(addressLines: string[]) {
 export function siteSchema(settings: Settings) {
   const url = base(settings);
   const address = settings.addressLines.filter(Boolean);
-  const fullAddress = address.join(", ");
   const sameAs = [
     settings.socialFacebook,
     settings.socialLinkedin,
@@ -225,13 +224,12 @@ export function siteSchema(settings: Settings) {
         telephone: settings.phone,
         ...(sameAs.length > 0 ? { sameAs } : {}),
         address: parsePostalAddress(address),
-        ...(fullAddress
-          ? {
-              hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                `${settings.name}, ${fullAddress}`,
-              )}`,
-            }
-          : {}),
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: campusLocation.latitude,
+          longitude: campusLocation.longitude,
+        },
+        hasMap: campusLocation.mapSearchUrl,
         areaServed: [
           { "@type": "City", name: "Meerut" },
           { "@type": "City", name: "Hapur" },

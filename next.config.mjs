@@ -17,7 +17,7 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
   `connect-src 'self' https:${isDev ? " ws: wss:" : ""}`,
-  "frame-src 'self' https://www.googletagmanager.com",
+  "frame-src 'self' https://www.googletagmanager.com https://maps.google.com https://www.google.com",
   "worker-src 'self' blob:",
   "media-src 'self'",
   "object-src 'none'",

@@ -13,7 +13,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:setup": "prisma db push && tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "test": "tsx --test tests/seo.test.ts tests/eligibility.test.ts tests/security.test.ts tests/rate-limit.test.ts tests/validation.test.ts tests/article.test.ts tests/uploads.test.ts tests/whatsapp.test.ts",
+    "test": "tsx --test tests/seo.test.ts tests/eligibility.test.ts tests/security.test.ts tests/rate-limit.test.ts tests/validation.test.ts tests/article.test.ts tests/uploads.test.ts tests/whatsapp.test.ts tests/email.test.ts tests/enquiry-tools.test.ts",
     "hash:password": "node scripts/hash-password.mjs",
     "secret": "node scripts/secret.mjs"
   },

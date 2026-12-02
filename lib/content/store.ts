@@ -5,6 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { defaults } from "./defaults";
 import type {
+  AdvisoryMember,
   PageCopyRecord,
   PageSectionCopy,
   BatchRecord,
@@ -128,6 +129,7 @@ async function loadContent(): Promise<SiteContent> {
       settings,
       leadership,
       team,
+      advisoryCommittee,
       gallery,
       results,
       facilities,
@@ -156,6 +158,7 @@ async function loadContent(): Promise<SiteContent> {
       readSettings(),
       prisma.leadershipDesk.findMany({ orderBy: { order: "asc" } }),
       prisma.teamMember.findMany({ orderBy: { order: "asc" } }),
+      prisma.advisoryMember.findMany({ orderBy: { order: "asc" } }),
       prisma.galleryItem.findMany({ orderBy: { order: "asc" } }),
       prisma.resultEntry.findMany({ orderBy: { order: "asc" } }),
       prisma.facility.findMany({ orderBy: { order: "asc" } }),
@@ -189,6 +192,7 @@ async function loadContent(): Promise<SiteContent> {
         ...row,
         department: row.department as TeamDepartment,
       })) as TeamMember[],
+      advisoryCommittee: advisoryCommittee as AdvisoryMember[],
       gallery: gallery.map((row) => ({
         ...row,
         category: row.category as GalleryItem["category"],
@@ -311,6 +315,17 @@ async function replaceCollection(id: CollectionId, raw: unknown) {
       await prisma.$transaction([
         prisma.teamMember.deleteMany(),
         prisma.teamMember.createMany({ data }),
+      ]);
+      return;
+    }
+    case "advisoryCommittee": {
+      const data = (raw as AdvisoryMember[]).map(({ id: rowId, ...rest }) => ({
+        id: rowId,
+        ...rest,
+      }));
+      await prisma.$transaction([
+        prisma.advisoryMember.deleteMany(),
+        prisma.advisoryMember.createMany({ data }),
       ]);
       return;
     }
@@ -650,6 +665,7 @@ export async function updateContent(
 export const collectionIds: CollectionId[] = [
   "leadership",
   "team",
+  "advisoryCommittee",
   "gallery",
   "results",
   "facilities",

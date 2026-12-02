@@ -17,6 +17,7 @@ export type { PageSectionCopy };
 export type CollectionId =
   | "leadership"
   | "team"
+  | "advisoryCommittee"
   | "gallery"
   | "results"
   | "facilities"
@@ -65,6 +66,17 @@ export type TeamMember = {
   photo: string;
   email: string;
   phone: string;
+  order: number;
+  active: boolean;
+};
+
+export type AdvisoryMember = {
+  id: string;
+  name: string;
+  position: string;
+  service: string;
+  description: string;
+  photo: string;
   order: number;
   active: boolean;
 };
@@ -342,6 +354,7 @@ export type SiteContent = {
   settings: SiteSettings;
   leadership: LeadershipDesk[];
   team: TeamMember[];
+  advisoryCommittee: AdvisoryMember[];
   gallery: GalleryItem[];
   results: ResultEntry[];
   facilities: Facility[];

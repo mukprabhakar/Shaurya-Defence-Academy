@@ -53,7 +53,7 @@ const photoField: Field = {
   name: "photo",
   label: "Photograph URL",
   type: "image",
-  help: "Paste an image path from /images or an external https URL. Leave blank to show the appointment tile instead.",
+  help: "Upload an image (JPG, PNG, WebP, GIF, or AVIF up to 5 MB) or paste a /images/... path or https:// URL. Leave blank to show the appointment tile instead.",
 };
 
 export const collections: CollectionConfig[] = [
@@ -132,6 +132,49 @@ export const collections: CollectionConfig[] = [
       photoField,
       { name: "email", label: "Email", type: "text" },
       { name: "phone", label: "Phone", type: "text" },
+      orderField,
+      activeField,
+    ],
+  },
+  {
+    id: "advisoryCommittee",
+    label: "Advisory committee",
+    singular: "Advisor",
+    description:
+      "Serving Indian Armed Forces, defence and government dignitaries guiding the academy. Published advisors appear in exact order on both /advisory-committee and the Homepage.",
+    titleField: "name",
+    metaFields: ["position", "service"],
+    publicHref: "/advisory-committee",
+    fields: [
+      {
+        name: "name",
+        label: "Full name & rank",
+        type: "text",
+        required: true,
+        placeholder: "Maj Gen (Dr.) R. K. Verma / Shri A. K. Sharma",
+      },
+      {
+        name: "position",
+        label: "Position in Indian Army / Government",
+        type: "text",
+        required: true,
+        placeholder: "Serving Senior Officer, Indian Army / Defence Advisor, Govt. of India",
+      },
+      {
+        name: "service",
+        label: "Wing / Service branch",
+        type: "text",
+        placeholder: "Indian Army · Ministry of Defence · CAPF · Civil Services",
+        help: "Optional badge shown alongside their appointment (e.g., Indian Army, Indian Air Force, Ministry of Defence).",
+      },
+      {
+        name: "description",
+        label: "Profile description",
+        type: "textarea",
+        required: true,
+        help: "Service profile, domain expertise, and advisory role at the academy. Separate paragraphs with a blank line.",
+      },
+      photoField,
       orderField,
       activeField,
     ],

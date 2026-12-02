@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Mail, Phone } from "lucide-react";
+import { ArrowRight, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { readContent } from "@/lib/content/store";
+import { campusLocation } from "@/lib/site";
 
 export async function EnquiryCta() {
   const { settings } = await readContent();
@@ -73,6 +74,23 @@ export async function EnquiryCta() {
                       </a>
                     </li>
                   ) : null}
+                  <li>
+                    <a
+                      href={campusLocation.mapSearchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-start gap-3 text-sm text-white/75 transition-colors hover:text-white"
+                    >
+                      <MapPin size={15} className="mt-0.5 shrink-0 text-olive" aria-hidden="true" />
+                      <span>
+                        <span className="block">{settings.addressLines.join(", ")}</span>
+                        <span className="mt-1 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-olive">
+                          {campusLocation.dms} · Google Maps
+                          <ExternalLink size={11} aria-hidden="true" />
+                        </span>
+                      </span>
+                    </a>
+                  </li>
                 </ul>
                 {settings.contactIsPlaceholder ? (
                   <p className="mt-5 text-[11px] leading-relaxed text-white/35">

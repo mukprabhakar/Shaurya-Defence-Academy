@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Activity,
   ArrowRight,
+  Award,
   Backpack,
   BellRing,
   BadgePercent,
@@ -45,6 +46,7 @@ export const metadata = { title: "Overview" };
 const icons = {
   leadership: Quote,
   team: UsersRound,
+  advisoryCommittee: Award,
   gallery: Images,
   results: Trophy,
   facilities: Dumbbell,

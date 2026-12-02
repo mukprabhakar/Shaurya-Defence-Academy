@@ -82,6 +82,19 @@ model TeamMember {
   @@map("team_members")
 }
 
+model AdvisoryMember {
+  id          String  @id
+  name        String  @db.Text
+  position    String  @db.Text
+  service     String  @default("")
+  description String  @db.Text
+  photo       String  @db.Text
+  order       Int     @default(0)
+  active      Boolean @default(true)
+  @@index([active, order])
+  @@map("advisory_members")
+}
+
 model GalleryItem {
   id       String  @id
   title    String  @db.Text

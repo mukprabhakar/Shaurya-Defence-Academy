@@ -2,6 +2,13 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { site } from "@/lib/site";
 import { isValidEmail } from "@/lib/validation";
+import {
+  mailtoLink,
+  renderEmailHtml,
+  renderEmailText,
+  telLink,
+  type EmailRow,
+} from "./templates";
 
 /**
  * Internal notification email.
@@ -29,14 +36,6 @@ type Outgoing = {
 };
 
 const MAX_LIST = 5;
-
-const escapeHtml = (value: string) =>
-  value.replace(
-    /[&<>"']/g,
-    (char) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char,
-  );
-
 const clean = (value: string | undefined) => (value ?? "").trim();
 
 export function notificationRecipients(): string[] {
@@ -133,51 +132,6 @@ async function deliver(mail: Outgoing, explicitRecipients?: string[]): Promise<N
   }
 }
 
-/** A labelled table for the HTML part of the notification. */
-function rows(entries: Array<[string, string]>) {
-  return entries
-    .filter(([, value]) => Boolean(value))
-    .map(
-      ([label, value]) =>
-        `<tr><td style="padding:6px 12px 6px 0;color:#737B70;font:12px Arial,sans-serif;vertical-align:top;white-space:nowrap">${escapeHtml(
-          label,
-        )}</td><td style="padding:6px 0;color:#142B1E;font:13px Arial,sans-serif">${escapeHtml(
-          value,
-        )}</td></tr>`,
-    )
-    .join("");
-}
-
-function layout(heading: string, intro: string, table: string, footnote: string) {
-  return `<!doctype html><html><body style="margin:0;background:#F4F6F2;padding:24px">
-  <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e6dd;border-radius:12px;overflow:hidden">
-    <div style="background:#142B1E;padding:18px 22px">
-      <p style="margin:0;color:#ffffff;font:600 14px Arial,sans-serif;letter-spacing:0.12em;text-transform:uppercase">Aharada Defence Academy</p>
-      <p style="margin:6px 0 0;color:#ffffff99;font:11px Arial,sans-serif;letter-spacing:0.18em;text-transform:uppercase">${escapeHtml(
-        heading,
-      )}</p>
-    </div>
-    <div style="padding:22px">
-      <p style="margin:0 0 16px;color:#142B1E;font:14px Arial,sans-serif;line-height:1.5">${escapeHtml(
-        intro,
-      )}</p>
-      <table style="border-collapse:collapse;width:100%">${table}</table>
-      <p style="margin:18px 0 0;color:#737B70;font:11.5px Arial,sans-serif;line-height:1.6">${escapeHtml(
-        footnote,
-      )}</p>
-    </div>
-  </div>
-</body></html>`;
-}
-
-function plainText(entries: Array<[string, string]>, footnote: string) {
-  return [
-    ...entries.filter(([, value]) => Boolean(value)).map(([label, value]) => `${label}: ${value}`),
-    "",
-    footnote,
-  ].join("\n");
-}
-
 /** Notification for the short admission enquiry form. */
 export async function notifyNewEnquiry(input: {
   studentName: string;
@@ -189,25 +143,46 @@ export async function notifyNewEnquiry(input: {
   program: string;
   message: string;
 }): Promise<NotificationResult> {
-  const entries: Array<[string, string]> = [
-    ["Candidate", input.studentName],
-    ["Email", input.email],
-    ["Mobile", input.mobile],
-    ["Date of birth", input.dob],
-    ["Qualification", input.qualification],
-    ["Target examination", input.exam],
-    ["Program", input.program],
-    ["Message", input.message],
+  const baseUrl = site.url.replace(/\/$/, "");
+  const rows: EmailRow[] = [
+    { label: "Candidate", value: input.studentName },
+    { label: "Email", value: input.email, href: mailtoLink(input.email) },
+    { label: "Mobile", value: input.mobile, href: telLink(input.mobile) },
+    { label: "Date of birth", value: input.dob },
+    { label: "Qualification", value: input.qualification },
+    { label: "Target examination", value: input.exam },
+    { label: "Preferred program", value: input.program },
+    { label: "Candidate message", value: input.message },
   ];
 
+  const intro =
+    "A prospective candidate has submitted an admission enquiry on the website. Review their target examination and contact them promptly for counselling.";
   const footnote =
-    "The full enquiry is saved in the admin panel: /admin/enquiries. Reply to this email to answer the candidate directly.";
+    "Saved automatically in the Admin Enquiries Inbox. Replying to this email will respond directly to the candidate's address.";
+  const actions = [
+    { label: "Open Enquiries Inbox", href: `${baseUrl}/admin/enquiries`, primary: true },
+  ];
 
   return deliver({
     subject: `New enquiry — ${input.studentName} · ${input.exam}`,
     replyTo: input.email,
-    text: plainText(entries, footnote),
-    html: layout("New admission enquiry", "A candidate submitted the admission enquiry form.", rows(entries), footnote),
+    text: renderEmailText({
+      eyebrow: "Admin Lead Alert",
+      title: `New Admission Enquiry · ${input.studentName}`,
+      intro,
+      rows,
+      footnote,
+    }),
+    html: renderEmailHtml({
+      preheader: `New admission enquiry from ${input.studentName} for ${input.exam}`,
+      eyebrow: "Admin Lead Alert",
+      title: `New Admission Enquiry`,
+      referenceBadge: input.exam,
+      intro,
+      rows,
+      actions,
+      footnote,
+    }),
   });
 }
 
@@ -222,33 +197,58 @@ export async function notifyNewAdmission(input: {
   reference: string;
   data: Record<string, string>;
 }): Promise<NotificationResult> {
+  const baseUrl = site.url.replace(/\/$/, "");
   const aadhaar = input.data.aadhaar ?? "";
   const maskedAadhaar = aadhaar ? `XXXX XXXX ${aadhaar.replace(/\s/g, "").slice(-4)}` : "";
 
-  const entries: Array<[string, string]> = [
-    ["Reference", input.reference],
-    ["Candidate", input.fullName],
-    ["Email", input.email],
-    ["Mobile", input.mobile],
-    ["Target force", input.targetForce],
-    ["Entry level", input.targetEntry],
-    ["Program track", input.programTrack],
-    ["Date of birth", input.data.dob ?? ""],
-    ["Gender", input.data.gender ?? ""],
-    ["Category", input.data.category ?? ""],
-    ["State", input.data.state ?? input.data.domicileState ?? ""],
-    ["Class 12", [input.data.class12Board, input.data.class12Percent].filter(Boolean).join(" · ")],
-    ["Aadhaar", maskedAadhaar],
+  const rows: EmailRow[] = [
+    { label: "Reference ID", value: input.reference },
+    { label: "Candidate", value: input.fullName },
+    { label: "Email", value: input.email, href: mailtoLink(input.email) },
+    { label: "Mobile", value: input.mobile, href: telLink(input.mobile) },
+    { label: "Target force", value: input.targetForce },
+    { label: "Entry level", value: input.targetEntry },
+    { label: "Program track", value: input.programTrack },
+    { label: "Date of birth", value: input.data.dob ?? "" },
+    { label: "Gender", value: input.data.gender ?? "" },
+    { label: "Category", value: input.data.category ?? "" },
+    { label: "State", value: input.data.state ?? input.data.domicileState ?? "" },
+    {
+      label: "Class 12",
+      value: [input.data.class12Board, input.data.class12Percent].filter(Boolean).join(" · "),
+    },
+    { label: "Aadhaar", value: maskedAadhaar },
   ];
 
+  const intro =
+    "A candidate has submitted the complete Student Admission & Pre-Medical Application form. Verify eligibility documents and schedule preliminary ground & medical screening.";
   const footnote =
-    "The full form, including the address, guardian and education sections, is saved in the admin panel: /admin/admissions. Section 4 (medical screening) stays with the academy medical cell.";
+    "The full dossier (including guardian contact, address, academic marksheets, and medical screening notes) is stored in Admin → Admission Forms.";
+  const actions = [
+    { label: "Open Admission Forms", href: `${baseUrl}/admin/admissions`, primary: true },
+  ];
 
   return deliver({
     subject: `New admission form — ${input.fullName} (${input.reference})`,
     replyTo: input.email,
-    text: plainText(entries, footnote),
-    html: layout("New admission form", "A candidate submitted the student admission & pre-medical form.", rows(entries), footnote),
+    text: renderEmailText({
+      eyebrow: "Admin Lead Alert",
+      title: `New Admission Application · ${input.fullName}`,
+      referenceBadge: `REF #${input.reference}`,
+      intro,
+      rows,
+      footnote,
+    }),
+    html: renderEmailHtml({
+      preheader: `New admission application #${input.reference} from ${input.fullName} (${input.targetForce})`,
+      eyebrow: "Admin Lead Alert",
+      title: "New Admission Application",
+      referenceBadge: `REF #${input.reference}`,
+      intro,
+      rows,
+      actions,
+      footnote,
+    }),
   });
 }
 
@@ -263,27 +263,60 @@ export async function sendEnquiryConfirmationToStudent(input: {
 }): Promise<NotificationResult> {
   if (!isValidEmail(input.email)) return "skipped";
 
-  const replyAddress = notificationRecipients()[0] || site.email;
-  const entries: Array<[string, string]> = [
-    ["Student", input.studentName],
-    ["Mobile", input.mobile],
-    ["Qualification", input.qualification],
-    ["Target examination", input.exam],
-    ["Preferred program", input.program],
-    ["Admissions phone", `${site.phone} / ${site.landline}`],
-    ["Admissions email", site.email],
+  const baseUrl = site.url.replace(/\/$/, "");
+  const rows: EmailRow[] = [
+    { label: "Candidate name", value: input.studentName },
+    { label: "Registered mobile", value: input.mobile, href: telLink(input.mobile) },
+    { label: "Qualification", value: input.qualification },
+    { label: "Target examination", value: input.exam },
+    { label: "Preferred program", value: input.program },
+    {
+      label: "Admissions helpline",
+      value: `${site.phone}${site.landline ? ` / ${site.landline}` : ""}`,
+      href: site.phoneHref,
+    },
+    { label: "Admissions email", value: site.email, href: mailtoLink(site.email) },
   ];
 
-  const intro = `Dear ${input.studentName}, thank you for contacting ${site.name}. We have received your admission enquiry. Our admissions office will review your target entry and reach out with batch timings, preliminary screening details, and required documents.`;
+  const intro = `Dear ${input.studentName}, thank you for contacting ${site.name}. Your admission enquiry has been received by our admissions office. We verify every candidate's age window, educational stream, and service physical standards before recommending a batch.`;
+  const nextSteps = [
+    "Counsellor review: Our admissions team will verify eligibility for your target examination and call you shortly.",
+    "Counselling & screening: Visit the Meerut campus with academic records for preliminary height, vision, and fitness assessment.",
+    "Batch confirmation: Syllabus plan, daily timetable, and fee structure are finalised transparently before enrolment.",
+  ];
+  const actions = [
+    { label: "Check Eligibility", href: `${baseUrl}/eligibility-calculator`, primary: true },
+    { label: "Campus Location (Map)", href: `${baseUrl}/admission#campus-map` },
+  ];
   const footnote =
-    "Note: Submitting an enquiry is not an offer of admission. Always verify age, qualification, and physical standards against the latest official recruitment notification.";
+    "Note: Submitting an enquiry is not an offer of admission. Eligibility, physical standards, and vacancies are governed by the latest official recruitment notification.";
 
   return deliver(
     {
       subject: `Enquiry received — ${site.name} (${input.exam})`,
-      replyTo: replyAddress,
-      text: `${intro}\n\n${plainText(entries, footnote)}`,
-      html: layout("Enquiry confirmation", intro, rows(entries), footnote),
+      replyTo: site.email,
+      text: renderEmailText({
+        eyebrow: "Enquiry Confirmation",
+        title: `Thank you, ${input.studentName}`,
+        referenceBadge: input.exam,
+        intro,
+        rows,
+        nextStepsTitle: "What happens next",
+        nextSteps,
+        footnote,
+      }),
+      html: renderEmailHtml({
+        preheader: `Thank you ${input.studentName} — your admission enquiry for ${input.exam} at ${site.name} has been received.`,
+        eyebrow: "Enquiry Confirmation",
+        title: "Admission Enquiry Received",
+        referenceBadge: input.exam,
+        intro,
+        rows,
+        nextStepsTitle: "What happens next",
+        nextSteps,
+        actions,
+        footnote,
+      }),
     },
     [input.email.trim()],
   );
@@ -301,28 +334,61 @@ export async function sendAdmissionConfirmationToStudent(input: {
 }): Promise<NotificationResult> {
   if (!isValidEmail(input.email)) return "skipped";
 
-  const replyAddress = notificationRecipients()[0] || site.email;
-  const entries: Array<[string, string]> = [
-    ["Reference ID", input.reference],
-    ["Candidate", input.fullName],
-    ["Mobile", input.mobile],
-    ["Target force", input.targetForce],
-    ["Entry level", input.targetEntry],
-    ["Program track", input.programTrack],
-    ["Admissions phone", `${site.phone} / ${site.landline}`],
-    ["Admissions email", site.email],
+  const baseUrl = site.url.replace(/\/$/, "");
+  const rows: EmailRow[] = [
+    { label: "Application reference", value: `#${input.reference}` },
+    { label: "Candidate name", value: input.fullName },
+    { label: "Registered mobile", value: input.mobile, href: telLink(input.mobile) },
+    { label: "Target force", value: input.targetForce },
+    { label: "Entry level", value: input.targetEntry },
+    { label: "Program track", value: input.programTrack },
+    {
+      label: "Admissions helpline",
+      value: `${site.phone}${site.landline ? ` / ${site.landline}` : ""}`,
+      href: site.phoneHref,
+    },
+    { label: "Admissions email", value: site.email, href: mailtoLink(site.email) },
   ];
 
-  const intro = `Dear ${input.fullName}, your student admission and pre-medical application (${input.reference}) has been recorded with ${site.name}. Please keep this reference number for document verification and preliminary physical screening at the academy.`;
+  const intro = `Dear ${input.fullName}, your Student Admission & Pre-Medical Application has been officially recorded with ${site.name}. Please preserve your Reference ID (#${input.reference}) for document verification and baseline screening at the campus.`;
+  const nextSteps = [
+    "Keep originals ready: Class 10 & 12 marksheets, Aadhaar / photo ID, and 2 passport-size photographs.",
+    "Reporting & screening: Complete preliminary physical and visual screening with our academy staff before batch allocation.",
+    "Need assistance? Reply to this email or call our Meerut admissions desk directly.",
+  ];
+  const actions = [
+    { label: "View Fee & Batch Schedule", href: `${baseUrl}/fees`, primary: true },
+    { label: "Campus Location (Map)", href: `${baseUrl}/admission#campus-map` },
+  ];
   const footnote =
-    "Please carry original academic marksheets, photo ID, and photographs at reporting. Preliminary screening at the academy is guidance only and not an official medical certification.";
+    "Pre-admission screening at the academy is preliminary guidance only and does not constitute an official military/medical fitness certification.";
 
   return deliver(
     {
-      subject: `Application received (${input.reference}) — ${site.name}`,
-      replyTo: replyAddress,
-      text: `${intro}\n\n${plainText(entries, footnote)}`,
-      html: layout("Application confirmation", intro, rows(entries), footnote),
+      subject: `Application received (#${input.reference}) — ${site.name}`,
+      replyTo: site.email,
+      text: renderEmailText({
+        eyebrow: "Application Confirmation",
+        title: `Application Recorded`,
+        referenceBadge: `REF #${input.reference}`,
+        intro,
+        rows,
+        nextStepsTitle: "Reporting checklist",
+        nextSteps,
+        footnote,
+      }),
+      html: renderEmailHtml({
+        preheader: `Application #${input.reference} recorded with ${site.name}. Keep this reference for campus reporting.`,
+        eyebrow: "Application Confirmation",
+        title: "Admission Application Recorded",
+        referenceBadge: `REF #${input.reference}`,
+        intro,
+        rows,
+        nextStepsTitle: "Reporting checklist",
+        nextSteps,
+        actions,
+        footnote,
+      }),
     },
     [input.email.trim()],
   );

@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Clock, Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
+import { ArrowRight, Clock, ExternalLink, Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
 import { LegalArticle } from "@/components/legal/LegalArticle";
 import { published, readContent } from "@/lib/content/store";
+import { campusLocation } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +93,15 @@ export default async function GrievancePage() {
               </span>
             ))}
           </address>
+          <a
+            href={campusLocation.mapSearchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-olive hover:text-forest"
+          >
+            {campusLocation.dms} · Google Maps
+            <ExternalLink size={11} aria-hidden="true" />
+          </a>
         </div>
 
         <div className="bg-white p-5">

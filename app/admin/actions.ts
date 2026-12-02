@@ -146,6 +146,21 @@ export async function saveItemAction(formData: FormData) {
     );
   }
 
+  const invalidEmail = config.fields.find(
+    (field) =>
+      field.name === "email" &&
+      typeof values[field.name] === "string" &&
+      Boolean(values[field.name]) &&
+      !isValidEmail(String(values[field.name])),
+  );
+  if (invalidEmail) {
+    redirect(
+      `/admin/content/${collection}/${id || "new"}?error=${encodeURIComponent(
+        `${invalidEmail.label} must be a valid email address`,
+      )}`,
+    );
+  }
+
   const invalidImage = config.fields.find(
     (field) =>
       field.type === "image" &&
@@ -211,6 +226,9 @@ export async function saveItemAction(formData: FormData) {
   revalidatePath(`/admin/content/${collection}`);
   const basePublicHref = config.publicHref.split("#")[0];
   revalidatePath(basePublicHref);
+  if (collection === "advisoryCommittee") {
+    revalidatePath("/");
+  }
   if (config.slugField && typeof values[config.slugField] === "string" && values[config.slugField]) {
     revalidatePath(`${basePublicHref}/${values[config.slugField]}`);
   }
@@ -244,6 +262,9 @@ export async function deleteItemAction(formData: FormData) {
   revalidatePath(`/admin/content/${collection}`);
   const basePublicHref = config.publicHref.split("#")[0];
   revalidatePath(basePublicHref);
+  if (collection === "advisoryCommittee") {
+    revalidatePath("/");
+  }
   if (deletedSlug) {
     revalidatePath(`${basePublicHref}/${deletedSlug}`);
   }

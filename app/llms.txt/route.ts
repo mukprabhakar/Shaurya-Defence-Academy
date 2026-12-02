@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { byNewest } from "@/lib/content/presentation";
 import { published, readContent } from "@/lib/content/store";
+import { campusLocation } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,8 @@ export async function GET() {
     `- Official Website: ${base}`,
     `- Hindi Overview: ${base}/hi`,
     `- Campus Address: ${address}`,
+    `- Campus Coordinates: ${campusLocation.dms} (${campusLocation.latitude}, ${campusLocation.longitude})`,
+    `- Google Maps Pin: ${campusLocation.mapSearchUrl}`,
     `- Admissions Phone: ${settings.phone}${settings.landline ? ` / ${settings.landline}` : ""}`,
     `- Admissions Email: ${settings.email}`,
     `- Geographic Service Area: Meerut, Hapur, Ghaziabad, Modinagar, Bulandshahr, Baghpat, Muzaffarnagar, Western Uttar Pradesh, Delhi NCR, and pan-India residential candidates.`,
@@ -37,6 +40,7 @@ export async function GET() {
     "## Core Pages",
     `- [Home](${base}/): Overview of training tracks, batches, and FAQs`,
     `- [About the Academy](${base}/about): Campus leadership, methodology, and training standards`,
+    `- [Advisory Committee](${base}/advisory-committee): Defence and government advisory committee`,
     `- [Examinations Directory](${base}/exams): Eligibility, age limits, syllabus, and selection stages`,
     `- [Eligibility Calculator](${base}/eligibility-calculator): Check eligible defence entries by DOB and qualification`,
     `- [Training Programs](${base}/programs): Foundation, Officer, Soldier/Police, and SSB capsule batches`,

@@ -18,6 +18,7 @@ export type AdminUser = {
 export const allCollections: CollectionId[] = [
   "leadership",
   "team",
+  "advisoryCommittee",
   "gallery",
   "results",
   "facilities",
@@ -66,6 +67,7 @@ const roleCollections: Record<AdminRole, CollectionId[]> = {
   SUPER_ADMIN: allCollections,
   MANAGING_LEAD: [
     "team",
+    "advisoryCommittee",
     "gallery",
     "results",
     "facilities",

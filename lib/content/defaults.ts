@@ -563,6 +563,7 @@ export const defaults: SiteContent = {
   settings: site,
   leadership,
   team,
+  advisoryCommittee: [],
   gallery,
   results: [],
   facilities,

@@ -100,11 +100,28 @@ export default async function ContentListPage({
                 {rows.map((row) => {
                   const id = String(row.id);
                   const title = display(row[config.titleField]);
+                  const thumb =
+                    typeof row.photo === "string" && row.photo
+                      ? row.photo
+                      : typeof row.image === "string" && row.image
+                        ? row.image
+                        : "";
                   return (
                     <tr key={id} className="align-top">
                       <th scope="row" className="max-w-[260px] px-5 py-4 text-[13px] font-semibold text-ink">
-                        <Link href={`/admin/content/${config.id}/${id}`} className="hover:text-olive">
-                          {title}
+                        <Link
+                          href={`/admin/content/${config.id}/${id}`}
+                          className="flex items-center gap-3 hover:text-olive"
+                        >
+                          {thumb ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={thumb}
+                              alt=""
+                              className="h-9 w-9 shrink-0 rounded-md border border-ink/10 bg-paper object-cover object-top"
+                            />
+                          ) : null}
+                          <span className="min-w-0">{title}</span>
                         </Link>
                       </th>
                       {config.metaFields.map((field) => (

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Counter } from "@/components/ui/Counter";
-import type { SiteSettings } from "@/lib/site";
+import { campusLocation, type SiteSettings } from "@/lib/site";
 import type { StatRecord } from "@/lib/content/types";
 
 export function Hero({
@@ -131,9 +131,15 @@ export function Hero({
             />
             Scroll to explore the directory
           </Link>
-          <p className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-white/30 sm:block">
-            {settings.heroCoordinates}
-          </p>
+          <a
+            href={campusLocation.mapSearchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open academy campus location on Google Maps"
+            className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-white/40 transition-colors hover:text-white/80 sm:block"
+          >
+            {settings.heroCoordinates || campusLocation.formatted}
+          </a>
         </div>
       </div>
     </section>

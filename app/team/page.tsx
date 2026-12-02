@@ -49,7 +49,7 @@ function MemberCard({ member, index }: { member: TeamMember; index: number }) {
       delay={Math.min(index * 0.04, 0.2)}
       className="group flex flex-col border border-forest/12 bg-white transition-colors duration-500 hover:border-olive/45"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-forest">
+      <div className="relative aspect-square overflow-hidden bg-forest">
         {member.photo ? (
           <Image
             src={member.photo}
@@ -57,13 +57,13 @@ function MemberCard({ member, index }: { member: TeamMember; index: number }) {
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             priority={index < 3}
-            unoptimized={member.photo.endsWith(".svg") || member.photo.startsWith("/api/")}
-            className="h-full w-full object-cover transition-transform duration-700 ease-tactical group-hover:scale-[1.03]"
+            unoptimized={/\.svg(?:$|\?)/i.test(member.photo) || member.photo.startsWith("/api/")}
+            className="h-full w-full object-cover object-top transition-transform duration-700 ease-tactical group-hover:scale-[1.03]"
           />
         ) : (
           <div className="tactical-grid-light flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
             <span className="grid h-16 w-16 place-items-center border border-white/25 font-display text-xl tracking-[0.12em] text-white/80">
-              {initials(member.role) || "SD"}
+              {initials(member.name || member.role) || "SD"}
             </span>
             <span className="font-mono text-[8.5px] uppercase tracking-[0.24em] text-white/35">
               Appointment profile

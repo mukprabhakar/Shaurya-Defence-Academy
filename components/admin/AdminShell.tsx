@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Activity,
+  Award,
   Backpack,
   BadgePercent,
   BarChart3,
@@ -63,6 +64,7 @@ const NAV: {
   { href: "/admin/settings", label: "Site settings", icon: Settings, settings: true },
   { href: "/admin/content/leadership", label: "Leadership desks", icon: Quote, collection: "leadership" },
   { href: "/admin/content/team", label: "Team profiles", icon: UsersRound, collection: "team" },
+  { href: "/admin/content/advisoryCommittee", label: "Advisory committee", icon: Award, collection: "advisoryCommittee" },
   { href: "/admin/content/gallery", label: "Gallery", icon: Images, collection: "gallery" },
   { href: "/admin/content/results", label: "Results", icon: Trophy, collection: "results" },
   { href: "/admin/content/facilities", label: "Training estate", icon: Dumbbell, collection: "facilities" },

@@ -81,6 +81,12 @@ test("siteSchema parses Meerut Uttar Pradesh PostalAddress and avoids stuffed al
     addressCountry: "IN",
   });
   assert.equal((node.alternateName as string[]).includes("Best Defence Academy in Meerut"), false);
+  assert.deepEqual(node.geo, {
+    "@type": "GeoCoordinates",
+    latitude: 28.8063194,
+    longitude: 77.8043222,
+  });
+  assert.equal(node.hasMap, "https://www.google.com/maps/search/?api=1&query=28.8063194,77.8043222");
   assert.match(String(node.hasMap), /^https:\/\/www\.google\.com\/maps\/search\//);
 });
 

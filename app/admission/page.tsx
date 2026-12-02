@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { breadcrumbSchema, buildPageMetadata, jsonLd } from "@/lib/seo";
 import Link from "next/link";
-import { ArrowRight, ClipboardList, Mail, Phone, ShieldAlert } from "lucide-react";
+import { ArrowRight, ClipboardList, ExternalLink, Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { AdmissionForm } from "@/components/forms/AdmissionForm";
+import { CampusMap } from "@/components/site/CampusMap";
 import { published, readContent } from "@/lib/content/store";
 import { pageCopyFor } from "@/lib/content/page-copy";
 import { HeadlineLines } from "@/components/site/HeadlineLines";
+import { campusLocation } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -152,6 +154,23 @@ export default async function AdmissionPage() {
                       </a>
                     </li>
                   ) : null}
+                  <li className="flex items-start gap-3 border-t border-white/10 pt-3">
+                    <MapPin size={15} className="mt-0.5 shrink-0 text-olive" aria-hidden="true" />
+                    <div>
+                      <span className="block leading-relaxed">
+                        {settings.addressLines.join(", ")}
+                      </span>
+                      <a
+                        href={campusLocation.mapSearchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-olive hover:text-white"
+                      >
+                        {campusLocation.dms}
+                        <ExternalLink size={11} aria-hidden="true" />
+                      </a>
+                    </div>
+                  </li>
                 </ul>
                 {settings.contactIsPlaceholder ? (
                   <p className="mt-4 text-[11px] leading-relaxed text-white/35">
@@ -201,6 +220,9 @@ export default async function AdmissionPage() {
           </aside>
         </div>
       </section>
+
+      <CampusMap academyName={settings.name} addressLines={settings.addressLines} />
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(schemas) }}

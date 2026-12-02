@@ -45,6 +45,18 @@ export type SiteSettings = {
   socialTwitter: string;
 };
 
+/** Verified campus GPS coordinates (Near Durga Mandir, Atrara, Hapur-Kithore Marg, Meerut). */
+export const campusLocation = {
+  dms: `28°48'22.75"N 77°48'15.56"E`,
+  formatted: "28° 48′ 22.75″ N · 77° 48′ 15.56″ E",
+  latitude: 28.8063194,
+  longitude: 77.8043222,
+  mapSearchUrl: "https://www.google.com/maps/search/?api=1&query=28.8063194,77.8043222",
+  directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=28.8063194,77.8043222",
+  embedUrl:
+    "https://www.google.com/maps/embed?origin=mfe&pb=!1m4!2m1!1s28.8063194,77.8043222!5e0!6i16",
+} as const;
+
 export const site: SiteSettings = {
   name: "Aharada Defence Academy",
   shortName: "Aharada",
@@ -76,7 +88,7 @@ export const site: SiteSettings = {
   heroPromise: "Prepare Today. Lead Tomorrow. Serve the Nation.",
   heroIntro:
     "Academic preparation, ground conditioning and SSB interview training for officer entries, Agniveer and police recruitment, and defence boarding schools.",
-  heroCoordinates: "30° 19′ N · 78° 02′ E",
+  heroCoordinates: campusLocation.formatted,
   grievanceOfficer: "Data Protection & Grievance Officer",
   grievanceEmail: "grievance@aharadadefenceacademy.com",
   grievancePhone: "0121-2992399",
@@ -129,6 +141,7 @@ export const moreNav: NavItem[] = [
   { label: "Results", href: "/results" },
   { label: "Gallery", href: "/gallery" },
   { label: "Our Team", href: "/team" },
+  { label: "Advisory Committee", href: "/advisory-committee" },
   { label: "Cadet Handbook", href: "/handbook" },
   { label: "Eligibility Calculator", href: "/eligibility-calculator" },
   { label: "Privacy Notice", href: "/privacy" },

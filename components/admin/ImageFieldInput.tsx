@@ -22,6 +22,7 @@ export function ImageFieldInput({
   const [value, setValue] = useState(defaultValue);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [previewError, setPreviewError] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -30,6 +31,7 @@ export function ImageFieldInput({
     if (!file) return;
 
     setError("");
+    setPreviewError(false);
     setUploading(true);
 
     try {
@@ -41,14 +43,20 @@ export function ImageFieldInput({
         body: formData,
       });
 
-      const data = (await response.json()) as {
-        ok?: boolean;
-        url?: string;
-        error?: string;
-      };
+      const rawText = await response.text();
+      let data: { ok?: boolean; url?: string; error?: string } = {};
+      try {
+        data = JSON.parse(rawText) as { ok?: boolean; url?: string; error?: string };
+      } catch {
+        data = {};
+      }
 
       if (!response.ok || !data.ok || !data.url) {
-        setError(data.error ?? "Upload failed. Try a JPG, PNG, WebP, GIF, or AVIF image.");
+        const fallback =
+          response.status === 413
+            ? "Image exceeds the server upload size limit (max 5 MB)."
+            : `Upload failed (HTTP ${response.status}). Try a JPG, PNG, WebP, GIF, or AVIF image.`;
+        setError(data.error ?? fallback);
         return;
       }
 
@@ -71,6 +79,7 @@ export function ImageFieldInput({
           onChange={(e) => {
             setValue(e.target.value);
             if (error) setError("");
+            if (previewError) setPreviewError(false);
           }}
           placeholder={placeholder ?? "/images/... or upload a file"}
           aria-describedby={describedBy}
@@ -118,15 +127,25 @@ export function ImageFieldInput({
             <img
               src={value}
               alt=""
-              className="h-12 w-20 shrink-0 border border-ink/10 bg-white object-cover"
+              onLoad={() => setPreviewError(false)}
+              onError={() => setPreviewError(true)}
+              className="h-14 w-14 shrink-0 rounded-md border border-ink/10 bg-white object-cover object-top"
             />
-            <p className="truncate font-mono text-[10px] text-ink/50">{value}</p>
+            <div className="min-w-0">
+              <p className="truncate font-mono text-[10px] text-ink/50">{value}</p>
+              {previewError ? (
+                <p className="mt-0.5 text-[11px] font-medium text-amber-700">
+                  Preview failed to load. Check the URL or upload an image file.
+                </p>
+              ) : null}
+            </div>
           </div>
           <button
             type="button"
             onClick={() => {
               setValue("");
               setError("");
+              setPreviewError(false);
             }}
             className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-ink/12 bg-white px-2.5 text-[11px] font-medium text-ink/60 transition hover:border-red-700/30 hover:text-red-700"
           >

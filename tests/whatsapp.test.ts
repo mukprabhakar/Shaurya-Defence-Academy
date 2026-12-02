@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildWhatsAppWebhookPayload,
   formatWhatsAppLeadText,
   normalizeWhatsAppNumber,
   notifyWhatsAppLead,
@@ -49,6 +50,26 @@ test("formatWhatsAppLeadText formats enquiry and admission alerts", () => {
   assert.match(admissionText, /#AB12CD34/);
   assert.match(admissionText, /Priya Sharma/);
   assert.match(admissionText, /AFCAT/);
+});
+
+test("buildWhatsAppWebhookPayload includes flat Formspree-compatible fields and WhatsApp text", () => {
+  const payload = buildWhatsAppWebhookPayload({
+    kind: "enquiry",
+    studentName: "Mukesh Pal",
+    mobile: "8416982676",
+    email: "mukesh@example.com",
+    dob: "2004-09-20",
+    qualification: "Graduate",
+    exam: "SSC CPO",
+    program: "Officer Entry Batch",
+    message: "Want morning batch details",
+  });
+
+  assert.equal(payload.name, "Mukesh Pal");
+  assert.equal(payload.mobile, "8416982676");
+  assert.equal("exam" in payload ? payload.exam : undefined, "SSC CPO");
+  assert.match(payload.whatsappLink, /^https:\/\/wa\.me\/918416982676\?text=/);
+  assert.match(payload.text, /New Admission Enquiry/);
 });
 
 test("notifyWhatsAppLead returns skipped when no WhatsApp env is configured", async () => {

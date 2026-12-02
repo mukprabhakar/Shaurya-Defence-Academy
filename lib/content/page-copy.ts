@@ -185,6 +185,15 @@ export const pageCopySeeds: PageCopySeed[] = [
     sections: emptySections,
   },
   {
+    id: "advisory-committee",
+    label: "Advisory committee (/advisory-committee)",
+    eyebrow: "Advisory committee",
+    headline: ["Guided by service.", "Grounded in standard."],
+    intro:
+      "Officers and specialists serving across India's defence and government systems who guide the academy's institutional discipline, officer orientation, and academic standards.",
+    sections: emptySections,
+  },
+  {
     id: "eligibility-calculator",
     label: "Eligibility calculator (/eligibility-calculator)",
     eyebrow: "Eligibility check",

@@ -28,6 +28,7 @@ async function main() {
     await prisma.$transaction([
       prisma.leadershipDesk.deleteMany(),
       prisma.teamMember.deleteMany(),
+      prisma.advisoryMember.deleteMany(),
       prisma.galleryItem.deleteMany(),
       prisma.resultEntry.deleteMany(),
       prisma.facility.deleteMany(),
@@ -64,6 +65,9 @@ async function main() {
 
   await prisma.leadershipDesk.createMany({ data: defaults.leadership });
   await prisma.teamMember.createMany({ data: defaults.team });
+  if (defaults.advisoryCommittee.length > 0) {
+    await prisma.advisoryMember.createMany({ data: defaults.advisoryCommittee });
+  }
   await prisma.galleryItem.createMany({ data: defaults.gallery });
   await prisma.resultEntry.createMany({ data: defaults.results });
   await prisma.facility.createMany({

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { ArrowRight, ExternalLink, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { readContent } from "@/lib/content/store";
 import { buildPageMetadata } from "@/lib/seo";
+import { campusLocation } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -309,10 +310,21 @@ export default async function HindiPage() {
               <Mail size={15} className="text-olive" aria-hidden="true" />
               {settings.email}
             </a>
-            <p className="flex items-start gap-3 border border-white/15 px-5 py-4 text-sm text-white/60">
+            <a
+              href={campusLocation.mapSearchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-3 border border-white/15 px-5 py-4 text-sm text-white/75 transition-colors hover:border-olive hover:text-white"
+            >
               <MapPin size={15} className="mt-0.5 shrink-0 text-olive" aria-hidden="true" />
-              {settings.addressLines.join(", ")}
-            </p>
+              <span>
+                <span className="block">{settings.addressLines.join(", ")}</span>
+                <span className="mt-1 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-olive">
+                  {campusLocation.dms} · Google Maps पर देखें
+                  <ExternalLink size={11} aria-hidden="true" />
+                </span>
+              </span>
+            </a>
             {settings.contactIsPlaceholder ? (
               <p className="text-[11.5px] leading-relaxed text-white/35">
                 संपर्क विवरण अभी प्लेसहोल्डर हैं — अकादमी प्रशासन इन्हें लॉन्च से पहले बदलेगा।
