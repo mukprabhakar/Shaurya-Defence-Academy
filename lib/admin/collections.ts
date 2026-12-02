@@ -19,6 +19,7 @@ export type Field = {
   placeholder?: string;
   options?: { value: string; label: string }[];
   required?: boolean;
+  templateKind?: "blog" | "notice";
 };
 
 export type CollectionConfig = {
@@ -361,9 +362,10 @@ export const collections: CollectionConfig[] = [
       {
         name: "body",
         label: "Notice detail",
-        type: "textarea",
+        type: "richtext",
+        templateKind: "notice",
         required: true,
-        help: "Separate paragraphs with a blank line.",
+        help: "Use the formatting toolbar, paste clean HTML (<h2>, <p>, <ul>, <table>, <blockquote>), upload inline images, or write Markdown. Use Split view or Live preview to check the layout before saving.",
       },
       {
         name: "date",

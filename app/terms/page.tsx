@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { LegalArticle } from "@/components/legal/LegalArticle";
 import { published, readContent } from "@/lib/content/store";
@@ -16,18 +16,15 @@ async function findDocument() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { document } = await findDocument();
-  if (!document) return { title: "Terms of use" };
+  if (!document) {
+    return { title: "Terms of use", robots: { index: false, follow: false } };
+  }
 
-  return {
+  return buildPageMetadata({
     title: "Terms of Use",
     description: document.summary,
-    alternates: { canonical: "/terms" },
-    openGraph: { ...openGraphBase,
-      url: "/terms",
-      title: "Terms of Use | Aharada Defence Academy",
-      description: document.summary,
-    },
-  };
+    path: "/terms",
+  });
 }
 
 export default async function TermsPage() {

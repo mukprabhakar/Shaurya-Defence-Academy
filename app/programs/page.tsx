@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -12,25 +12,18 @@ import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Training Programs",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Training Programs & Batches",
   description:
-    "Four academy training tracks: Foundation Batch for AISSEE, RMS and RIMC; Officer Entry Batch for NDA, CDS, AFCAT and CAPF AC; the Agniveer and police batch; and pre-admission physical and medical screening.",
+    "Four structured tracks: Foundation Batch (AISSEE, RMS, RIMC), Officer Entry (NDA, CDS, AFCAT, CAPF), Agniveer & Police Batch, and Screening.",
+  path: "/programs",
   keywords: [
     "SSB Coaching in Meerut",
-    "SSB interview coaching",
-    "SSB preparation centre",
-    "GTO training",
-    "SSB personality development",
-    "How to prepare for SSB interview",
-    "SSB Interview Preparation: Complete Guide",
-    "NDA coaching with SSB interview preparation",
+    "NDA coaching with SSB preparation",
+    "Sainik School coaching in Meerut",
     "Defence coaching in Meerut",
-    "Defence coaching after 10th class",
   ],
-  alternates: { canonical: "/programs" },
-  openGraph: { ...openGraphBase, url: "/programs", title: "Training Programs | Aharada Defence Academy" },
-};
+});
 
 const trackTones = ["bg-paper", "bg-white", "bg-paper", "bg-white"];
 

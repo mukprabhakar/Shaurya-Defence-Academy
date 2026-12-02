@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, ShieldAlert } from "lucide-react";
@@ -13,24 +13,18 @@ import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Physical Training",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Physical Training & Ground Conditioning",
   description:
-    "Endurance running, strength, pull-ups, jumps and measurement preparation aligned to the physical efficiency tests used by the Army, Air Force, Navy, Coast Guard, CAPF and state police.",
+    "Endurance running, pull-ups, jumps, obstacle training, and preliminary screening aligned to Army, Navy, Air Force, CAPF, and police standards.",
+  path: "/physical-training",
   keywords: [
     "Army Physical Training in Meerut",
-    "Army Training Academy in Meerut",
     "Defence physical training",
     "Police physical test preparation",
-    "Army Bharti physical training centre near me",
-    "Defence academy with physical training in Meerut",
-    "How to Prepare for the Agniveer Physical Test",
-    "आर्मी फिजिकल ट्रेनिंग सेंटर",
-    "सेना भर्ती ट्रेनिंग सेंटर",
+    "Agniveer physical training",
   ],
-  alternates: { canonical: "/physical-training" },
-  openGraph: { ...openGraphBase, url: "/physical-training", title: "Physical Training | Aharada Defence Academy" },
-};
+});
 
 export default async function PhysicalTrainingPage() {
   const content = await readContent();

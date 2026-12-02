@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Clock, Mail, MapPin, Phone, ShieldAlert } from "lucide-react";
@@ -18,18 +18,15 @@ async function findDocument() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { document } = await findDocument();
-  if (!document) return { title: "Grievance redressal" };
+  if (!document) {
+    return { title: "Grievance redressal", robots: { index: false, follow: false } };
+  }
 
-  return {
+  return buildPageMetadata({
     title: "Grievance Redressal",
     description: document.summary,
-    alternates: { canonical: "/grievance" },
-    openGraph: { ...openGraphBase,
-      url: "/grievance",
-      title: "Grievance Redressal | Aharada Defence Academy",
-      description: document.summary,
-    },
-  };
+    path: "/grievance",
+  });
 }
 
 export default async function GrievancePage() {

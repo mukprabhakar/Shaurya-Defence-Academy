@@ -11,7 +11,7 @@ import {
 } from "@/lib/exams";
 import { programLabelMap } from "@/lib/programs";
 import { published, readContent } from "@/lib/content/store";
-import { jsonLd, openGraphBase } from "@/lib/seo";
+import { breadcrumbSchema, buildPageMetadata, jsonLd } from "@/lib/seo";
 
 type PageProps = { params: { slug: string } };
 
@@ -20,18 +20,17 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const content = await readContent();
   const exam = examBySlug(published(content.exams), params.slug);
-  if (!exam) return { title: "Examination not found" };
+  if (!exam) {
+    return { title: "Examination not found", robots: { index: false, follow: false } };
+  }
 
-  return {
+  return buildPageMetadata({
     title: `${exam.name} — Eligibility, Syllabus & Selection`,
-    description: `${exam.name} (${exam.short}): age ${exam.age}, qualification ${exam.qualification}. Written papers, selection stages, physical and medical requirements, and the academy program that prepares for it.`,
-    alternates: { canonical: `/exams/${exam.slug}` },
-    openGraph: { ...openGraphBase,
-      url: `/exams/${exam.slug}`,
-      title: `${exam.name} | Aharada Defence Academy`,
-      description: exam.summary,
-    },
-  };
+    ogTitle: `${exam.name} | Aharada Defence Academy`,
+    description: `${exam.name} (${exam.short}): age ${exam.age}, qualification ${exam.qualification}. Written papers, physical standards, and selection stages.`,
+    ogDescription: exam.summary,
+    path: `/exams/${exam.slug}`,
+  });
 }
 
 function Section({
@@ -71,16 +70,14 @@ export default async function ExamDetailPage({ params }: PageProps) {
     { label: exam.name },
   ];
 
+  const cleanUrl = settings.url.replace(/\/$/, "");
   const courseSchema = {
     "@context": "https://schema.org",
     "@type": "Course",
     name: `${exam.name} preparation`,
     description: exam.summary,
-    provider: {
-      "@type": "EducationalOrganization",
-      name: settings.name,
-      url: settings.url,
-    },
+    url: `${cleanUrl}/exams/${exam.slug}`,
+    provider: { "@id": `${cleanUrl}/#organization` },
     educationalCredentialAwarded: "Preparation for a government recruitment examination",
     hasCourseInstance: {
       "@type": "CourseInstance",
@@ -88,6 +85,41 @@ export default async function ExamDetailPage({ params }: PageProps) {
       courseWorkload: programLabels[exam.program] ?? exam.program,
     },
   };
+
+  const examFaqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: `What is the age limit for ${exam.name}?`,
+        acceptedAnswer: { "@type": "Answer", text: exam.age },
+      },
+      {
+        "@type": "Question",
+        name: `What educational qualification is required for ${exam.name}?`,
+        acceptedAnswer: { "@type": "Answer", text: exam.qualification },
+      },
+      {
+        "@type": "Question",
+        name: `What are the selection stages for ${exam.name}?`,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: exam.selection.join(" → ") || exam.summary,
+        },
+      },
+    ],
+  };
+
+  const schemas = [
+    courseSchema,
+    examFaqSchema,
+    breadcrumbSchema(settings.url, [
+      { name: "Home", path: "/" },
+      { name: "Examinations", path: "/exams" },
+      { name: exam.name, path: `/exams/${exam.slug}` },
+    ]),
+  ];
 
   return (
     <>
@@ -368,7 +400,7 @@ export default async function ExamDetailPage({ params }: PageProps) {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(courseSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(schemas) }}
       />
     </>
   );

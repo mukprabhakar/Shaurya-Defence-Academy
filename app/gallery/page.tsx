@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Camera, Images } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -11,13 +11,12 @@ import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Gallery",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Campus & Training Gallery",
   description:
-    "A visual record of the academy's training estate and daily routine — drill square, measured track, obstacle area, strength park, instruction rooms and ceremonies.",
-  alternates: { canonical: "/gallery" },
-  openGraph: { ...openGraphBase, url: "/gallery", title: "Gallery | Aharada Defence Academy" },
-};
+    "Photographs of Aharada Defence Academy's training estate — drill square, measured running track, obstacle course, strength park, and classrooms.",
+  path: "/gallery",
+});
 
 export default async function GalleryPage() {
   const content = await readContent();

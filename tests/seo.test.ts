@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { jsonLd, siteSchema, twitterHandle } from "../lib/seo";
+import { articleSchema, breadcrumbSchema, buildPageMetadata, jsonLd, siteSchema, twitterHandle } from "../lib/seo";
 
 const settings = {
   name: "Aharada Defence Academy",
@@ -63,4 +63,66 @@ test("jsonLd round-trips to the same object", () => {
   };
 
   assert.deepEqual(JSON.parse(jsonLd(data)), data);
+});
+
+test("siteSchema parses Meerut Uttar Pradesh PostalAddress and avoids stuffed alternateName", () => {
+  const node = organization({
+    ...settings,
+    addressLines: ["Near Durga Mandir, Atrara", "Hapur-Kithore Marg", "Meerut, Uttar Pradesh – 245206"],
+  });
+
+  assert.deepEqual(node["@type"], ["EducationalOrganization", "LocalBusiness"]);
+  assert.deepEqual(node.address, {
+    "@type": "PostalAddress",
+    streetAddress: "Near Durga Mandir, Atrara, Hapur-Kithore Marg, Meerut, Uttar Pradesh – 245206",
+    addressLocality: "Meerut",
+    addressRegion: "Uttar Pradesh",
+    postalCode: "245206",
+    addressCountry: "IN",
+  });
+  assert.equal((node.alternateName as string[]).includes("Best Defence Academy in Meerut"), false);
+  assert.match(String(node.hasMap), /^https:\/\/www\.google\.com\/maps\/search\//);
+});
+
+test("articleSchema and breadcrumbSchema build valid JSON-LD", () => {
+  const article = articleSchema({
+    baseUrl: "https://aharadadefenceacademy.com/",
+    path: "/blog/test-post",
+    type: "BlogPosting",
+    title: "Test Post",
+    description: "Summary",
+    datePublished: "2026-12-01",
+    authorName: "Academy Editorial Desk",
+    authorRole: "Admissions",
+    wordCount: 450,
+  });
+
+  assert.equal(article["@type"], "BlogPosting");
+  assert.equal(article.headline, "Test Post");
+  assert.equal(article.image, "https://aharadadefenceacademy.com/images/brand/og.png");
+  assert.deepEqual(article.publisher, { "@id": "https://aharadadefenceacademy.com/#organization" });
+
+  const crumbs = breadcrumbSchema("https://aharadadefenceacademy.com/", [
+    { name: "Home", path: "/" },
+    { name: "Blog", path: "/blog" },
+  ]);
+  assert.equal(crumbs["@type"], "BreadcrumbList");
+  assert.equal(crumbs.itemListElement.length, 2);
+  assert.equal(crumbs.itemListElement[1].item, "https://aharadadefenceacademy.com/blog");
+});
+
+test("buildPageMetadata populates og:description, twitter card, and canonical url", () => {
+  const meta = buildPageMetadata({
+    title: "Fees, Batches & Scholarships",
+    description: "Day-scholar and residential fee bands.",
+    path: "/fees",
+  });
+
+  assert.equal(meta.title, "Fees, Batches & Scholarships");
+  assert.equal(meta.description, "Day-scholar and residential fee bands.");
+  assert.equal(meta.alternates?.canonical, "/fees");
+  assert.equal(meta.openGraph?.title, "Fees, Batches & Scholarships | Aharada Defence Academy");
+  assert.equal(meta.openGraph?.description, "Day-scholar and residential fee bands.");
+  assert.equal(meta.twitter?.title, "Fees, Batches & Scholarships | Aharada Defence Academy");
+  assert.equal(meta.twitter?.description, "Day-scholar and residential fee bands.");
 });

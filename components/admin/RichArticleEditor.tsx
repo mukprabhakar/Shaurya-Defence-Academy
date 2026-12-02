@@ -64,18 +64,56 @@ const STARTER_TEMPLATE = `<p>Write a clear two-sentence introduction explaining 
   <p>Eligibility, dates, and vacancies change every cycle. Always verify against the latest official notification issued by UPSC, the Indian Army, Navy, or Air Force before applying.</p>
 </blockquote>`;
 
+const NOTICE_TEMPLATE = `<p>State the key announcement clearly in one or two sentences — what the notice applies to, who should act, and the effective date.</p>
+
+<h2>Key dates and schedule</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Milestone</th>
+      <th>Date / Window</th>
+      <th>Remarks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Application / Reporting Opens</td>
+      <td>DD Month YYYY</td>
+      <td>At academy office / online portal</td>
+    </tr>
+    <tr>
+      <td>Last Date</td>
+      <td>DD Month YYYY</td>
+      <td>Late entries will not be accepted</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Instructions &amp; documents required</h2>
+<ul>
+  <li><strong>Identity &amp; age proof:</strong> Original Aadhaar card and Class 10 marksheet.</li>
+  <li><strong>Academic records:</strong> Marksheets and certificates required for the target entry.</li>
+  <li><strong>Verification:</strong> Carry two passport-size photographs and parent/guardian contact details.</li>
+</ul>
+
+<blockquote>
+  <p>Issued by the academy office. Eligibility, physical standards, and selection stages remain governed by the latest official notification from the recruiting authority.</p>
+</blockquote>`;
+
 export function RichArticleEditor({
   id,
   name,
   defaultValue,
   placeholder,
   describedBy,
+  templateKind = "blog",
 }: {
   id: string;
   name: string;
   defaultValue: string;
   placeholder?: string;
   describedBy?: string;
+  templateKind?: "blog" | "notice";
 }) {
   const [value, setValue] = useState(defaultValue);
   const [mode, setMode] = useState<EditorMode>("write");
@@ -205,9 +243,11 @@ export function RichArticleEditor({
     setPanel(null);
   };
 
+  const starterTemplate = templateKind === "notice" ? NOTICE_TEMPLATE : STARTER_TEMPLATE;
+
   const handleInsertTemplate = () => {
     if (!value.trim()) {
-      setValue(STARTER_TEMPLATE);
+      setValue(starterTemplate);
       setTemplateNotice(false);
       return;
     }
@@ -215,7 +255,7 @@ export function RichArticleEditor({
       setTemplateNotice(true);
       return;
     }
-    insertBlock(STARTER_TEMPLATE);
+    insertBlock(starterTemplate);
     setTemplateNotice(false);
   };
 

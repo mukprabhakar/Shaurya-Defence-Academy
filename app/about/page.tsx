@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -22,28 +22,18 @@ import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About the Academy",
   description:
-    "The academy's vision, mission, values and leadership — messages from the Chairman, Managing Director and directors, plus the academic and physical training methodology.",
+    "Vision, mission, leadership desks, and training methodology at Aharada Defence Academy in Meerut — structured academics, PT, and SSB mentoring.",
+  path: "/about",
   keywords: [
-    "Defence Academy in Meerut",
-    "Best Defence Academy in Meerut",
-    "Defence Academy in Hapur",
-    "Defence academy in Kithore",
-    "Defence academy in Atrara",
-    "Defence Academy in Uttar Pradesh",
-    "Best Defence Coaching in UP",
-    "Best defence academy in Western UP",
-    "Defence training academy in Uttar Pradesh",
-    "Defence coaching academy near Delhi NCR",
-    "Military Academy in Meerut",
-    "How to Choose a Defence Academy in Meerut",
     "Aharada Defence Academy",
+    "Defence Academy in Meerut",
+    "Defence Academy in Hapur",
+    "Defence Academy in Uttar Pradesh",
   ],
-  alternates: { canonical: "/about" },
-  openGraph: { ...openGraphBase, url: "/about", title: "About the Academy | Aharada Defence Academy" },
-};
+});
 
 const values = [
   {

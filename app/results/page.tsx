@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, FileCheck2, ShieldCheck, UserCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -12,13 +12,12 @@ import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Results",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Verified Selection Results",
   description:
-    "Selection records published by the academy — each entry backed by a recommendation letter or merit list, published only with the candidate's consent.",
-  alternates: { canonical: "/results" },
-  openGraph: { ...openGraphBase, url: "/results", title: "Results | Aharada Defence Academy" },
-};
+    "Verified defence and military-school selection records published by Aharada Defence Academy — each entry backed by documentation and candidate consent.",
+  path: "/results",
+});
 
 const publicationSteps = [
   {

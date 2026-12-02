@@ -209,7 +209,11 @@ export async function saveItemAction(formData: FormData) {
   revalidateTag("content");
   revalidatePath("/admin");
   revalidatePath(`/admin/content/${collection}`);
-  revalidatePath(config.publicHref.split("#")[0]);
+  const basePublicHref = config.publicHref.split("#")[0];
+  revalidatePath(basePublicHref);
+  if (config.slugField && typeof values[config.slugField] === "string" && values[config.slugField]) {
+    revalidatePath(`${basePublicHref}/${values[config.slugField]}`);
+  }
 
   redirect(`/admin/content/${collection}?saved=1`);
 }
@@ -222,16 +226,27 @@ export async function deleteItemAction(formData: FormData) {
 
   requireCollectionAccess(collection);
 
+  let deletedSlug = "";
+
   await updateContent((content) => {
     const list = content[collection] as unknown as Array<Record<string, unknown>>;
     const index = list.findIndex((item) => item.id === id);
-    if (index >= 0) list.splice(index, 1);
+    if (index >= 0) {
+      if (config.slugField && typeof list[index][config.slugField] === "string") {
+        deletedSlug = list[index][config.slugField] as string;
+      }
+      list.splice(index, 1);
+    }
   });
 
   revalidateTag("content");
   revalidatePath("/admin");
   revalidatePath(`/admin/content/${collection}`);
-  revalidatePath(config.publicHref.split("#")[0]);
+  const basePublicHref = config.publicHref.split("#")[0];
+  revalidatePath(basePublicHref);
+  if (deletedSlug) {
+    revalidatePath(`${basePublicHref}/${deletedSlug}`);
+  }
 
   redirect(`/admin/content/${collection}?deleted=1`);
 }

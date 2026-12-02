@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { articleSchema, breadcrumbSchema, buildPageMetadata, jsonLd } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
+import { ArticleBody } from "@/components/blog/ArticleBody";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { byNewest, formatDate, paragraphs } from "@/lib/content/presentation";
+import { byNewest, formatDate } from "@/lib/content/presentation";
+import { stripArticleMarkup } from "@/lib/content/rich-article";
 import { published, readContent } from "@/lib/content/store";
 
 export const dynamic = "force-dynamic";
@@ -20,20 +22,17 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const notice = await findNotice(params.slug);
-  if (!notice) return { title: "Notice not found" };
+  if (!notice) {
+    return { title: "Notice not found", robots: { index: false, follow: false } };
+  }
 
-  return {
+  return buildPageMetadata({
     title: notice.title,
     description: notice.summary,
-    alternates: { canonical: `/news/${notice.slug}` },
-    openGraph: { ...openGraphBase,
-      url: `/news/${notice.slug}`,
-      title: `${notice.title} | Aharada Defence Academy`,
-      description: notice.summary,
-      type: "article",
-      publishedTime: notice.date || undefined,
-    },
-  };
+    path: `/news/${notice.slug}`,
+    type: "article",
+    publishedTime: notice.date || undefined,
+  });
 }
 
 export default async function NewsNoticePage({ params }: { params: { slug: string } }) {
@@ -44,6 +43,26 @@ export default async function NewsNoticePage({ params }: { params: { slug: strin
   const others = byNewest(published(content.news))
     .filter((item) => item.id !== notice.id)
     .slice(0, 3);
+
+  const wordCount = stripArticleMarkup(notice.body).split(/\s+/).filter(Boolean).length;
+  const schemas = [
+    articleSchema({
+      baseUrl: content.settings.url,
+      path: `/news/${notice.slug}`,
+      type: "NewsArticle",
+      title: notice.title,
+      description: notice.summary,
+      datePublished: notice.date || undefined,
+      authorName: content.settings.name,
+      section: notice.category,
+      wordCount,
+    }),
+    breadcrumbSchema(content.settings.url, [
+      { name: "Home", path: "/" },
+      { name: "News", path: "/news" },
+      { name: notice.title, path: `/news/${notice.slug}` },
+    ]),
+  ];
 
   return (
     <>
@@ -73,13 +92,7 @@ export default async function NewsNoticePage({ params }: { params: { slug: strin
 
       <section className="bg-paper py-14 lg:py-20">
         <div className="container-x max-w-3xl">
-          <article className="space-y-5">
-            {paragraphs(notice.body).map((paragraph, index) => (
-              <p key={index} className="text-[15px] leading-[1.85] text-forest/80">
-                {paragraph}
-              </p>
-            ))}
-          </article>
+          <ArticleBody body={notice.body} />
 
           <div className="mt-12 border-t border-forest/12 pt-6">
             <p className="text-[12px] leading-relaxed text-steel/80">
@@ -121,6 +134,10 @@ export default async function NewsNoticePage({ params }: { params: { slug: strin
           </div>
         </section>
       ) : null}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(schemas) }}
+      />
     </>
   );
 }

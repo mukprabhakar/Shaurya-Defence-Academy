@@ -10,7 +10,7 @@ import { FaqSection } from "@/components/home/FaqSection";
 import { EnquiryCta } from "@/components/home/EnquiryCta";
 import { published, readContent } from "@/lib/content/store";
 import type { NewsItem } from "@/lib/content/types";
-import { jsonLd, openGraphBase } from "@/lib/seo";
+import { buildPageMetadata, jsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -18,12 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await readContent();
   const title = `${settings.name} — ${settings.tagline}`;
 
-  return {
+  return buildPageMetadata({
     title,
+    absoluteTitle: true,
+    ogTitle: title,
     description: settings.description,
-    alternates: { canonical: "/", languages: { "en-IN": "/", "hi-IN": "/hi" } },
-    openGraph: { ...openGraphBase, url: "/", title, description: settings.description },
-  };
+    path: "/",
+    languages: { "en-IN": "/", "hi-IN": "/hi" },
+  });
 }
 
 export default async function HomePage() {

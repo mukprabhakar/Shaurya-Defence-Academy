@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -9,13 +9,12 @@ import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Cadet Handbook",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Cadet Handbook & Routine",
   description:
-    "Code of conduct, attendance and leave rules, daily routine, weekly training schedule, mess menu and the hostel kit checklist for enrolled cadets.",
-  alternates: { canonical: "/handbook" },
-  openGraph: { ...openGraphBase, url: "/handbook", title: "Cadet Handbook" },
-};
+    "Code of conduct, attendance and leave rules, daily PT and study timetable, weekly routine, mess menu, and hostel kit checklist for enrolled cadets.",
+  path: "/handbook",
+});
 
 const conductSections = [
   "Attendance",

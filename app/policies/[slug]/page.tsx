@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { LegalArticle } from "@/components/legal/LegalArticle";
 import { published, readContent } from "@/lib/content/store";
@@ -16,20 +16,23 @@ async function findDocument(slug: string) {
   };
 }
 
+const canonicalAlias: Record<string, string> = {
+  "privacy-policy": "/privacy",
+  "grievance-redressal": "/grievance",
+  "terms-of-use": "/terms",
+};
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { document } = await findDocument(params.slug);
-  if (!document) return { title: "Policy not found" };
+  if (!document) {
+    return { title: "Policy not found", robots: { index: false, follow: false } };
+  }
 
-  return {
+  return buildPageMetadata({
     title: document.title,
     description: document.summary,
-    alternates: { canonical: `/policies/${document.slug}` },
-    openGraph: { ...openGraphBase,
-      url: `/policies/${document.slug}`,
-      title: `${document.title} | Aharada Defence Academy`,
-      description: document.summary,
-    },
-  };
+    path: canonicalAlias[document.slug] ?? `/policies/${document.slug}`,
+  });
 }
 
 export default async function PolicyDocumentPage({ params }: PageProps) {

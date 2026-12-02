@@ -60,6 +60,7 @@ export function AdminField({ field, value }: { field: Field; value: unknown }) {
           defaultValue={asString(value)}
           placeholder={field.placeholder}
           describedBy={field.help ? `${id}-help` : undefined}
+          templateKind={field.templateKind}
         />
       ) : field.type === "image" ? (
         <ImageFieldInput

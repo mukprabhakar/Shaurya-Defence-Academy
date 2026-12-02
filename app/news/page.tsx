@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Bell, CalendarDays } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -11,13 +11,12 @@ import type { NewsItem } from "@/lib/content/types";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "News",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Academy News & Admission Notices",
   description:
-    "Academy notices — admission updates, examination notices, document checklists and administrative announcements, dated and published by the academy office.",
-  alternates: { canonical: "/news" },
-  openGraph: { ...openGraphBase, url: "/news", title: "News | Aharada Defence Academy" },
-};
+    "Official academy notices — batch intake dates, examination alerts, document checklists, and administrative announcements published by Aharada Defence Academy.",
+  path: "/news",
+});
 
 export default async function NewsPage() {
   const content = await readContent();

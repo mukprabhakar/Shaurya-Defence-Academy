@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, FileText, Lock, ShieldCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -8,18 +8,12 @@ import { published, readContent } from "@/lib/content/store";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Privacy, Policies & Grievance Redressal",
   description:
-    "The academy's privacy and data protection notice, grievance redressal procedure, terms of use and cookie notice, published under the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000.",
-  alternates: { canonical: "/policies" },
-  openGraph: { ...openGraphBase,
-    url: "/policies",
-    title: "Policies | Aharada Defence Academy",
-    description:
-      "Privacy notice, grievance redressal, terms of use and cookie notice for the academy's website.",
-  },
-};
+    "Privacy notice, grievance redressal procedure, terms of use, and cookie notice published under the DPDP Act 2023 and IT Act 2000.",
+  path: "/policies",
+});
 
 export default async function PoliciesPage() {
   const content = await readContent();

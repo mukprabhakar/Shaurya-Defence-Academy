@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Mail, Phone, ShieldCheck } from "lucide-react";
@@ -17,13 +17,12 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Our Team",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Leadership & Training Faculty",
   description:
-    "Academy appointments across leadership, academic faculty, training and ground staff, and admissions administration — with the responsibility each role carries.",
-  alternates: { canonical: "/team" },
-  openGraph: { ...openGraphBase, url: "/team", title: "Our Team | Aharada Defence Academy" },
-};
+    "Academy appointments across leadership, academic faculty, physical training staff, and admissions administration at Aharada Defence Academy.",
+  path: "/team",
+});
 
 const departmentOrder: TeamDepartment[] = [
   "LEADERSHIP",

@@ -2,48 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { readContent } from "@/lib/content/store";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "मेरठ में बेस्ट डिफेंस एकेडमी — अहाराडा डिफेंस अकादमी | NDA, CDS, अग्निवीर, सैनिक स्कूल कोचिंग",
+export const metadata: Metadata = buildPageMetadata({
+  title: "अहाराडा डिफेंस अकादमी — मेरठ | NDA, CDS, अग्निवीर व सैनिक स्कूल कोचिंग",
+  absoluteTitle: true,
+  ogTitle: "अहाराडा डिफेंस अकादमी — मेरठ | NDA, CDS, अग्निवीर व सैनिक स्कूल कोचिंग",
   description:
-    "मेरठ एवं हापुड़ में अग्रणी डिफेंस एकेडमी — एनडीए (NDA), सीडीएस (CDS), आर्मी अग्निवीर भर्ती, सैनिक स्कूल, RIMC और यूपी पुलिस की लिखित परीक्षा व फिजिकल ट्रेनिंग।",
+    "मेरठ एवं हापुड़ में अहाराडा डिफेंस अकादमी — NDA, CDS, आर्मी अग्निवीर, सैनिक स्कूल, RIMC और यूपी पुलिस की लिखित परीक्षा, SSB व फिजिकल ट्रेनिंग।",
+  path: "/hi",
+  locale: "hi_IN",
+  languages: { "en-IN": "/", "hi-IN": "/hi" },
   keywords: [
-    "मेरठ में बेस्ट डिफेंस एकेडमी",
+    "अहाराडा डिफेंस अकादमी",
+    "मेरठ में डिफेंस एकेडमी",
     "मेरठ में एनडीए कोचिंग",
-    "हापुड़ में डिफेंस एकेडमी",
-    "आर्मी भर्ती की तैयारी",
     "अग्निवीर भर्ती की तैयारी",
-    "सैनिक स्कूल प्रवेश परीक्षा की तैयारी",
-    "सेना भर्ती ट्रेनिंग सेंटर",
-    "पुलिस भर्ती की तैयारी",
-    "मेरठ में फौज की तैयारी",
-    "आर्मी फिजिकल ट्रेनिंग सेंटर",
-    "12वीं के बाद आर्मी की तैयारी",
-    "10वीं के बाद डिफेंस की तैयारी",
-    "एनडीए की तैयारी कैसे करें",
     "सैनिक स्कूल कोचिंग मेरठ",
-    "मेरे पास डिफेंस एकेडमी",
-    "Defence Academy in Meerut",
-    "Best NDA Coaching in Meerut",
-    "Agniveer Coaching in Meerut",
-    "Sainik School Coaching in Meerut",
   ],
-  alternates: {
-    canonical: "/hi",
-    languages: { "en-IN": "/", "hi-IN": "/hi" },
-  },
-  openGraph: {
-    ...openGraphBase,
-    url: "/hi",
-    locale: "hi_IN",
-    title: "मेरठ में बेस्ट डिफेंस एकेडमी — अहाराडा डिफेंस अकादमी",
-    description:
-      "मेरठ एवं हापुड़ में अग्रणी डिफेंस एकेडमी — एनडीए (NDA), सीडीएस (CDS), आर्मी अग्निवीर, सैनिक स्कूल और पुलिस भर्ती की तैयारी।",
-  },
-};
+});
 
 const examGroups = [
   {

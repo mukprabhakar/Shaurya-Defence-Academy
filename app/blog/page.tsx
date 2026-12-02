@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, FileText, Timer } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -12,13 +12,12 @@ import type { BlogPost } from "@/lib/content/types";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Blog",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Defence Exam Preparation Blog",
   description:
-    "Guidance notes from the academy on eligibility, physical standards, written preparation and the SSB interview — written by the desk accountable for each subject.",
-  alternates: { canonical: "/blog" },
-  openGraph: { ...openGraphBase, url: "/blog", title: "Blog | Aharada Defence Academy" },
-};
+    "Guidance articles on NDA, CDS, Agniveer, Sainik School eligibility, physical efficiency tests, written strategy, and the five-day SSB interview.",
+  path: "/blog",
+});
 
 function MetaLine({ post }: { post: BlogPost }) {
   return (

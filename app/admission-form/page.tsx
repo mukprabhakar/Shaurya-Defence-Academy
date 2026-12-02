@@ -3,21 +3,16 @@ import Link from "next/link";
 import { ArrowRight, ClipboardList, FileCheck2, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { AdmissionApplicationForm } from "@/components/forms/AdmissionApplicationForm";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Student Admission & Pre-Medical Form",
   description:
-    "Submit the full student admission and pre-medical screening form — target force, program track, personal and guardian details, education, and the candidate undertaking.",
-  alternates: { canonical: "/admission-form" },
-  openGraph: {
-    ...openGraphBase,
-    url: "/admission-form",
-    title: "Student Admission & Pre-Medical Form | Aharada Defence Academy",
-  },
-};
+    "Complete the student admission and pre-medical screening form with target force, program track, guardian details, and education history.",
+  path: "/admission-form",
+});
 
 const documents = [
   "Class 10 marksheet and certificate",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, Calculator, Info, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -11,27 +11,18 @@ import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Eligibility Calculator",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Defence Eligibility Calculator",
   description:
-    "Enter your date of birth, qualification, stream, gender and measurements to see which defence, paramilitary, police and military-school examinations you are eligible for.",
+    "Check which NDA, CDS, AFCAT, Agniveer, CAPF, police, and Sainik School entries match your date of birth, qualification, stream, and height.",
+  path: "/eligibility-calculator",
   keywords: [
-    "How to join Indian Army after 12th",
-    "How to Join the Indian Army After 12th",
+    "Defence Eligibility Calculator",
+    "NDA eligibility check",
+    "Agniveer age limit calculator",
     "Defence Career Opportunities After Class 10",
-    "Defence career after graduation",
-    "Defence Career Opportunities for Girls",
-    "Defence coaching for girls in Meerut",
-    "NDA Physical and Medical Eligibility Requirements",
-    "12वीं के बाद आर्मी की तैयारी",
-    "10वीं के बाद डिफेंस की तैयारी",
   ],
-  alternates: { canonical: "/eligibility-calculator" },
-  openGraph: { ...openGraphBase,
-    url: "/eligibility-calculator",
-    title: "Eligibility Calculator | Aharada Defence Academy",
-  },
-};
+});
 
 const steps = [
   {

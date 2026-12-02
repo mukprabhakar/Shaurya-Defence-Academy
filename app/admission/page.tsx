@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { breadcrumbSchema, buildPageMetadata, jsonLd } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, ClipboardList, Mail, Phone, ShieldAlert } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -10,13 +10,12 @@ import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Admission & Enquiry",
   description:
-    "Submit an admission enquiry for the Foundation, Officer Entry or Soldier & Police batch. Age, qualification and physical benchmarks are confirmed before batch allotment.",
-  alternates: { canonical: "/admission" },
-  openGraph: { ...openGraphBase, url: "/admission", title: "Admission & Enquiry | Aharada Defence Academy" },
-};
+    "Submit an admission enquiry for Foundation, Officer Entry, or Soldier & Police batches. Age, education, and physical benchmarks are checked first.",
+  path: "/admission",
+});
 
 const steps = [
   {
@@ -41,6 +40,28 @@ export default async function AdmissionPage() {
   const content = await readContent();
   const copy = pageCopyFor(content.pages, "admission");
   const { settings } = content;
+
+  const howToSchema = {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: `How to apply for admission at ${settings.name}`,
+    description:
+      "Four-step admission and preliminary screening process for Foundation, Officer Entry, and Soldier & Police batches.",
+    step: steps.map((step, index) => ({
+      "@type": "HowToStep",
+      position: index + 1,
+      name: step.title,
+      text: step.detail,
+    })),
+  };
+
+  const schemas = [
+    howToSchema,
+    breadcrumbSchema(settings.url, [
+      { name: "Home", path: "/" },
+      { name: "Admission", path: "/admission" },
+    ]),
+  ];
 
   return (
     <>
@@ -180,6 +201,10 @@ export default async function AdmissionPage() {
           </aside>
         </div>
       </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(schemas) }}
+      />
     </>
   );
 }

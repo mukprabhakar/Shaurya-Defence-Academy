@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { articleSchema, breadcrumbSchema, buildPageMetadata, jsonLd } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Timer } from "lucide-react";
 import { ArticleBody } from "@/components/blog/ArticleBody";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { byNewest, formatDate, readingMinutes } from "@/lib/content/presentation";
+import { stripArticleMarkup } from "@/lib/content/rich-article";
 import { published, readContent } from "@/lib/content/store";
 
 export const dynamic = "force-dynamic";
@@ -22,20 +23,19 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const post = await findPost(params.slug);
-  if (!post) return { title: "Article not found" };
+  if (!post) {
+    return { title: "Article not found", robots: { index: false, follow: false } };
+  }
 
-  return {
+  return buildPageMetadata({
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { ...openGraphBase,
-      url: `/blog/${post.slug}`,
-      title: `${post.title} | Aharada Defence Academy`,
-      description: post.excerpt,
-      type: "article",
-      publishedTime: post.date || undefined,
-    },
-  };
+    path: `/blog/${post.slug}`,
+    type: "article",
+    image: post.image || undefined,
+    imageAlt: post.title,
+    publishedTime: post.date || undefined,
+  });
 }
 
 export default async function BlogArticlePage({ params }: { params: { slug: string } }) {
@@ -46,6 +46,28 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
   const related = byNewest(published(content.blog))
     .filter((item) => item.id !== post.id && item.category === post.category)
     .slice(0, 2);
+
+  const wordCount = stripArticleMarkup(post.body).split(/\s+/).filter(Boolean).length;
+  const schemas = [
+    articleSchema({
+      baseUrl: content.settings.url,
+      path: `/blog/${post.slug}`,
+      type: "BlogPosting",
+      title: post.title,
+      description: post.excerpt,
+      datePublished: post.date || undefined,
+      authorName: post.author || "Academy Editorial Desk",
+      authorRole: post.authorRole || undefined,
+      image: post.image || undefined,
+      section: post.category,
+      wordCount,
+    }),
+    breadcrumbSchema(content.settings.url, [
+      { name: "Home", path: "/" },
+      { name: "Blog", path: "/blog" },
+      { name: post.title, path: `/blog/${post.slug}` },
+    ]),
+  ];
 
   return (
     <>
@@ -150,6 +172,10 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
           </div>
         </section>
       ) : null}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(schemas) }}
+      />
     </>
   );
 }

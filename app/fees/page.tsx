@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { openGraphBase } from "@/lib/seo";
+import { breadcrumbSchema, buildPageMetadata, jsonLd } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -9,19 +9,17 @@ import { HeadlineLines } from "@/components/site/HeadlineLines";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Fees, Batches & Scholarships",
   description:
-    "Batch durations, day-scholar and residential fee bands, installment plans, kit and hostel charges, scholarship concessions and the refund policy.",
+    "Day-scholar and residential fee bands, batch durations, instalment plans, hostel charges, scholarship concessions, and refund rules.",
+  path: "/fees",
   keywords: [
     "Defence Academy Fees",
     "Defence academy fees in Meerut",
     "NDA coaching fees in Meerut",
-    "Defence academy admission 2027",
   ],
-  alternates: { canonical: "/fees" },
-  openGraph: { ...openGraphBase, url: "/fees", title: "Fees, Batches & Scholarships" },
-};
+});
 
 const termGroups = ["Instalments", "Kit & hostel", "Refund & transfer"] as const;
 
@@ -38,6 +36,27 @@ export default async function FeesPage() {
   const addOnCopy = sectionFor("fees", copy, "addons");
   const policyCopy = sectionFor("fees", copy, "policies");
   const scholarshipCopy = sectionFor("fees", copy, "scholarships");
+
+  const feesFaqSchema =
+    terms.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: terms.map((term) => ({
+            "@type": "Question",
+            name: term.title,
+            acceptedAnswer: { "@type": "Answer", text: term.detail },
+          })),
+        }
+      : null;
+
+  const schemas = [
+    ...(feesFaqSchema ? [feesFaqSchema] : []),
+    breadcrumbSchema(content.settings.url, [
+      { name: "Home", path: "/" },
+      { name: "Fees", path: "/fees" },
+    ]),
+  ];
 
   return (
     <>
@@ -286,6 +305,10 @@ export default async function FeesPage() {
           </div>
         </div>
       </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(schemas) }}
+      />
     </>
   );
 }

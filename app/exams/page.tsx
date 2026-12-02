@@ -8,36 +8,26 @@ import { programLabelMap } from "@/lib/programs";
 import { published, readContent } from "@/lib/content/store";
 import { pageCopyFor } from "@/lib/content/page-copy";
 import { HeadlineLines } from "@/components/site/HeadlineLines";
-import { jsonLd, openGraphBase } from "@/lib/seo";
+import { jsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Defence Examination Directory",
   description:
-    "A data-driven directory of 19 Indian defence, paramilitary, police and military-school entries — age limits, qualifications, physical standards, written papers and selection stages.",
+    "Compare 19 Indian defence, paramilitary, police, and military-school entries — age limits, qualifications, physical standards, and selection stages.",
+  path: "/exams",
+  ogDescription:
+    "Compare NDA, CDS, AFCAT, Agniveer, Navy, Coast Guard, CAPF, SSC, state police, AISSEE, RMS, and RIMC entries in one searchable directory.",
   keywords: [
     "NDA Coaching in Meerut",
-    "Best NDA Coaching in Meerut",
     "CDS Coaching in Meerut",
     "AFCAT Coaching in Meerut",
     "CAPF Coaching in Meerut",
-    "SSC GD Coaching in Meerut",
-    "UP Police Coaching in Meerut",
     "Sainik School Coaching in Meerut",
     "RIMC Coaching in Meerut",
-    "RMS Coaching in Meerut",
-    "NDA vs CDS: Which Examination Should You Choose?",
-    "RIMC vs RMS vs Sainik School",
   ],
-  alternates: { canonical: "/exams" },
-  openGraph: { ...openGraphBase,
-    url: "/exams",
-    title: "Defence Examination Directory | Aharada Defence Academy",
-    description:
-      "Compare NDA, CDS, AFCAT, Agniveer, Navy, Coast Guard, CAPF, SSC, state police, AISSEE, RMS and RIMC entries in one searchable directory.",
-  },
-};
+});
 
 export default async function ExamsPage() {
   const content = await readContent();
